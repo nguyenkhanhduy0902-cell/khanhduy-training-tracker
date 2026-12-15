@@ -1,7 +1,7 @@
 {
-  "latest": "18.23",
+  "latest": "18.24",
   "minRequired": "",
   "maintenance": false,
   "maintenanceMessage": "",
-  "notes": "18.23: Màn Hôm nay tối giản: một hàng Buổi hôm nay với nút Bắt đầu, vòng calo lớn (đã ăn / mục tiêu, còn lại ở dưới kèm nút +), Protein Carb Fat gọn một hàng P C F, Nước và Cân nặng một hàng (bút để ghi cân). Bỏ dải tuần ở Hôm nay (xem ở tab Lịch tập)."
+  "notes": "18.24: Hôm nay có lại thanh Trượt để bắt đầu, thẻ buổi căn giữa, animation mở buổi chạy lại khi trượt hoặc chạm. Ô set: gõ đủ LOAD, REPS, RIR không tự nghỉ nữa, set chốt khi bấm Xong hoặc đóng bàn phím; thêm nút Dùng lại số lần trước; nhãn KG đổi thành LOAD."
 }
