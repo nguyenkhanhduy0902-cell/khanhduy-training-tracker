@@ -1,7 +1,7 @@
 {
-  "latest": "18.24",
+  "latest": "18.25",
   "minRequired": "",
   "maintenance": false,
   "maintenanceMessage": "",
-  "notes": "18.24: Hôm nay có lại thanh Trượt để bắt đầu, thẻ buổi căn giữa, animation mở buổi chạy lại khi trượt hoặc chạm. Ô set: gõ đủ LOAD, REPS, RIR không tự nghỉ nữa, set chốt khi bấm Xong hoặc đóng bàn phím; thêm nút Dùng lại số lần trước; nhãn KG đổi thành LOAD."
+  "notes": "18.25: Màn tập mới: bỏ khung thẻ tên bài, mục tiêu thành chip (Set × Rep, RIR, Nghỉ, PR khi có), thanh tiến độ chia theo từng bài, set đang tập viền lime, ô nhập phẳng số lớn, icon ghi chú mới, set đã xong hiện chênh lệch so với lần trước. Giữ các thay đổi 18.24: Trượt để bắt đầu ở Hôm nay, set chốt khi bấm Xong hoặc đóng bàn phím, nút Dùng lại, nhãn LOAD."
 }
