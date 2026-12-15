@@ -1,7 +1,7 @@
 {
-  "latest": "18.22",
+  "latest": "18.23",
   "minRequired": "",
   "maintenance": false,
   "maintenanceMessage": "",
-  "notes": "18.22: Header logo và Personal chỉ còn ở Hôm nay, các tab khác gọn hơn (nút Hướng dẫn nằm góc phải đầu trang). Ăn theo ngày tập (Ăn uống › Mục tiêu): ngày tập ăn nhiều hơn ngày nghỉ, tổng tuần giữ nguyên, phần chênh vào carb, mặc định tắt. Một mục tiêu calo cho mỗi ngày, dùng chung ở Hôm nay, Ghi món, Lịch sử (đã cộng phần bù tuần). Calo tuần gộp vào Lịch sử, giao diện tối giản: tổng tuần, biểu đồ đã ăn so mục tiêu từng ngày, hôm nay còn ăn được, ghi bù ngày quên. Số \"so mục tiêu\" chỉ tính ngày đã xong. Số lớn dùng chữ mỏng."
+  "notes": "18.23: Màn Hôm nay tối giản: một hàng Buổi hôm nay với nút Bắt đầu, vòng calo lớn (đã ăn / mục tiêu, còn lại ở dưới kèm nút +), Protein Carb Fat gọn một hàng P C F, Nước và Cân nặng một hàng (bút để ghi cân). Bỏ dải tuần ở Hôm nay (xem ở tab Lịch tập)."
 }
