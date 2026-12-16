@@ -1,7 +1,7 @@
 {
-  "latest": "18.25",
+  "latest": "18.26",
   "minRequired": "",
   "maintenance": false,
   "maintenanceMessage": "",
-  "notes": "18.25: Màn tập mới: bỏ khung thẻ tên bài, mục tiêu thành chip (Set × Rep, RIR, Nghỉ, PR khi có), thanh tiến độ chia theo từng bài, set đang tập viền lime, ô nhập phẳng số lớn, icon ghi chú mới, set đã xong hiện chênh lệch so với lần trước. Giữ các thay đổi 18.24: Trượt để bắt đầu ở Hôm nay, set chốt khi bấm Xong hoặc đóng bàn phím, nút Dùng lại, nhãn LOAD."
+  "notes": "18.26: Màn tập: thanh tiến độ đổi thành 5 số bài, bấm số để nhảy bài. Dòng Lần trước nằm cùng hàng SET, nút Dùng lại thành icon. Set đã xong có cây bút để mở lại và sửa. Sửa thẻ sửa set bị tràn mép phải. Giữ toàn bộ thay đổi 18.25."
 }
