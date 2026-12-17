@@ -1,7 +1,7 @@
 {
-  "latest": "18.26",
+  "latest": "18.29",
   "minRequired": "",
   "maintenance": false,
   "maintenanceMessage": "",
-  "notes": "18.26: Màn tập: thanh tiến độ đổi thành 5 số bài, bấm số để nhảy bài. Dòng Lần trước nằm cùng hàng SET, nút Dùng lại thành icon. Set đã xong có cây bút để mở lại và sửa. Sửa thẻ sửa set bị tràn mép phải. Giữ toàn bộ thay đổi 18.25."
+  "notes": "18.29: Avatar đặt lại cạnh chuông. Thêm Chỉnh Home: bật tắt Nhắc lỡ buổi, Cân nặng, Set tuần theo nhóm cơ và đổi thứ tự, có Đặt lại mặc định. Nút Back trên Android đóng màn Thông báo và Chỉnh Home. Giữ toàn bộ thay đổi 18.28."
 }
