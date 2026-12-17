@@ -1,7 +1,7 @@
 {
-  "latest": "18.29",
-  "minRequired": "",
-  "maintenance": false,
-  "maintenanceMessage": "",
-  "notes": "18.29: Avatar đặt lại cạnh chuông. Thêm Chỉnh Home: bật tắt Nhắc lỡ buổi, Cân nặng, Set tuần theo nhóm cơ và đổi thứ tự, có Đặt lại mặc định. Nút Back trên Android đóng màn Thông báo và Chỉnh Home. Giữ toàn bộ thay đổi 18.28."
+ "latest": "18.31",
+ "minRequired": "",
+ "maintenance": false,
+ "maintenanceMessage": "",
+ "notes": "18.31: Superset, tri set, giant set nhập cả nhóm trên một màn theo vòng, hết vòng mới nghỉ. Gồm cả màn tập mới của 18.30."
 }
