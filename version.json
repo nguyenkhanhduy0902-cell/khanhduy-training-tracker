@@ -1,7 +1,7 @@
 {
- "latest": "18.32",
+ "latest": "18.33",
  "minRequired": "",
  "maintenance": false,
  "maintenanceMessage": "",
- "notes": "18.32: Màn tập gọn mới: hàng nút Đặt lại, Lưu, Xong; menu chỉnh set, rep, RIR; tia chớp chọn Drop hoặc Rest-pause cho từng set; dòng Lần trước có sao chép và ghi chú. File nhẹ hơn khoảng 0,9MB."
+ "notes": "18.33: Superset, Tri set, Giant set ghép được bất kỳ bài nào trong buổi mà không đổi thứ tự Lịch tập, hoặc thêm bài mới từ thư viện. Gồm cả màn tập gọn của 18.32."
 }
