@@ -1,7 +1,7 @@
 {
- "latest": "18.33",
+ "latest": "18.36",
  "minRequired": "",
  "maintenance": false,
  "maintenanceMessage": "",
- "notes": "18.33: Superset, Tri set, Giant set ghép được bất kỳ bài nào trong buổi mà không đổi thứ tự Lịch tập, hoặc thêm bài mới từ thư viện. Gồm cả màn tập gọn của 18.32."
+ "notes": "18.36: Lịch tập thêm Tập bù cho buổi bỏ lỡ, nút + ngày nghỉ có 3 cách thêm buổi (Thư viện, Template, Sao chép từ ngày khác), xem nhóm cơ cả tuần, buổi đã xong có nút Xem kết quả."
 }

@@ -4819,7 +4819,7 @@ body.auth-locked #appShell[data-tt-master-ui]{display:none}
   <div class="toast" id="toast"></div>
 
   <script>
-    const APP_VERSION = '18.33';
+    const APP_VERSION = '18.36';
     // V11.1.1 Desktop Stability: core scope is intentionally global so legacy patch layers can extend the same runtime.
     const STORAGE_KEY = 'gymTrackerV1';
     const CLOUD_KEY = 'gymTrackerCloudV1';
@@ -24915,6 +24915,130 @@ html body #appShell #page-schedule#page-schedule .v1b-go{flex:none;color:#6b7076
 html body #appShell #page-schedule#page-schedule .v1b-dock{position:fixed;left:0;right:0;z-index:6;padding:8px 18px 0;background:#0c0d0f;box-sizing:border-box}html body #appShell #page-schedule#page-schedule .v1b-dock::after{content:"";position:absolute;left:0;right:0;top:100%;height:10px;background:#0c0d0f}html body #appShell #page-schedule#page-schedule .v1b-dock{margin:0}html body #appShell #page-schedule#page-schedule .v1630-list{padding-bottom:84px}
 }
 </style>
+<style id="v1834-sched">
+/* 18.34 · Lịch tập Tuần B + màn Buổi phẳng (mockup PROTOTYPE TRUE TRAIN Lịch tập). Chỉ trình bày. Lime chỉ cho nút chính, Xong, chữ HÔM NAY. */
+@media(max-width:760px){
+html body #appShell #page-schedule#page-schedule .v1834-end{height:calc(84px + env(safe-area-inset-bottom,0px));flex:none}
+html body #appShell #page-schedule#page-schedule .v1834-trow{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:30px;font-size:13px;font-weight:700;color:#f2f3f1}
+html body #appShell #page-schedule#page-schedule .v1834-trow em,html body #appShell #page-schedule#page-schedule .v1834-k em{font-style:normal;font-size:11px;font-weight:800;letter-spacing:.08em;color:#c6ff3d;margin-right:8px}
+html body #appShell #page-schedule#page-schedule .v1834-k em{margin:0 0 0 8px}
+html body #appShell #page-schedule#page-schedule .v1834-trow button{height:30px;padding:0 12px;border-radius:9px;border:1px solid #3a3e44;background:transparent;color:#b4b8bd;font-size:12px;font-weight:800;white-space:nowrap}
+html body #appShell #page-schedule#page-schedule .v1834-strip{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+html body #appShell #page-schedule#page-schedule .v1834-chip{min-width:0;border-radius:10px;border:1px solid transparent;background:transparent;padding:8px 0 8px;display:flex;flex-direction:column;align-items:center;color:#f2f3f1}
+html body #appShell #page-schedule#page-schedule .v1834-chip small{font-size:11px;font-weight:700;color:#8b9096}
+html body #appShell #page-schedule#page-schedule .v1834-chip b{font-size:17px;font-weight:800;font-stretch:75%;font-variant-numeric:tabular-nums;margin:2px 0 5px;line-height:1.1}
+html body #appShell #page-schedule#page-schedule .v1834-chip i{display:block;width:6px;height:6px;border-radius:50%;background:#3a3e44}
+html body #appShell #page-schedule#page-schedule .v1834-chip.done i{background:#c6ff3d}
+html body #appShell #page-schedule#page-schedule .v1834-chip.partial i{background:#c9cdd2}
+html body #appShell #page-schedule#page-schedule .v1834-chip.missed i{background:#ff3d8b}
+html body #appShell #page-schedule#page-schedule .v1834-chip.plan i{background:#8b9096}
+html body #appShell #page-schedule#page-schedule .v1834-chip.rest i{background:transparent}
+html body #appShell #page-schedule#page-schedule .v1834-chip.rest b{color:#6b7076}
+html body #appShell #page-schedule#page-schedule .v1834-chip.now b,html body #appShell #page-schedule#page-schedule .v1834-chip.now small{color:#c6ff3d}
+html body #appShell #page-schedule#page-schedule .v1834-chip.sel{background:#f2f3f1;border-color:#f2f3f1}
+html body #appShell #page-schedule#page-schedule .v1834-chip.sel b,html body #appShell #page-schedule#page-schedule .v1834-chip.sel small{color:#0c0d0f}
+html body #appShell #page-schedule#page-schedule .v1834-chip.sel.now b,html body #appShell #page-schedule#page-schedule .v1834-chip.sel.now small{color:#4d6b00}
+html body #appShell #page-schedule#page-schedule .v1834-sc{border-top:1px solid #26292e;padding-top:16px}
+html body #appShell #page-schedule#page-schedule .v1834-k{font-size:12px;font-weight:700;letter-spacing:.02em;color:#8b9096;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body #appShell #page-schedule#page-schedule .v1834-sc h2{margin:6px 0 0;font-family:inherit;font-size:26px;font-weight:800;letter-spacing:-.02em;line-height:1.15;color:#f2f3f1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body #appShell #page-schedule#page-schedule .v1834-sc.rest h2{color:#8b9096}
+html body #appShell #page-schedule#page-schedule .v1834-sc p{margin:6px 0 0;font-size:14px;color:#8b9096}
+html body #appShell #page-schedule#page-schedule .v1834-stat{margin:8px 0 10px;font-size:15px;font-weight:600;color:#8b9096}
+html body #appShell #page-schedule#page-schedule .v1834-stat b{color:#f2f3f1;font-weight:800;font-stretch:75%;font-variant-numeric:tabular-nums}
+html body #appShell #page-schedule#page-schedule .v1834-pv{list-style:none;margin:0;padding:0}
+html body #appShell #page-schedule#page-schedule .v1834-pv li{display:flex;justify-content:space-between;gap:10px;padding:8px 0;font-size:14px;color:#f2f3f1;border-top:1px solid #26292e}
+html body #appShell #page-schedule#page-schedule .v1834-pv li:first-child{border-top:0}
+html body #appShell #page-schedule#page-schedule .v1834-pv li span:first-child{min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body #appShell #page-schedule#page-schedule .v1834-pv li span:last-child{flex:none;color:#8b9096;font-stretch:75%;font-variant-numeric:tabular-nums}
+html body #appShell #page-schedule#page-schedule .v1834-pv li.more span{color:#8b9096}
+html body #appShell #page-schedule#page-schedule .v1834-acts{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+html body #appShell #page-schedule#page-schedule .v1834-btn{width:100%;height:48px;border-radius:10px;border:1px solid #3a3e44;background:transparent;color:#f2f3f1;font-size:15px;font-weight:800;display:flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;padding:0}
+html body #appShell #page-schedule#page-schedule .v1834-btn svg{color:#b4b8bd}
+html body #appShell #page-schedule#page-schedule .v1834-sc.rest .v1834-btn{margin-top:14px;color:#b4b8bd}
+html body #appShell #page-schedule#page-schedule .v1834-btn.pri{background:#c6ff3d;border-color:#c6ff3d;color:#0c0d0f}
+html body #appShell #page-schedule#page-schedule .v1834-btn.pri svg{color:#0c0d0f}
+html body #appShell #page-schedule#page-schedule .v1834-btn.mk{border-color:rgba(255,61,139,.55);color:#ff3d8b}
+html body #appShell #page-schedule#page-schedule .v1834-pct{position:relative;border-top:1px solid #26292e;padding-top:16px;margin-top:4px}
+html body #appShell #page-schedule#page-schedule .v1834-go{position:absolute;right:0;top:14px;color:#6b7076;display:flex}
+html body #appShell #page-schedule#page-schedule .v1834-ph{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#8b9096;margin-bottom:12px}
+html body #appShell #page-schedule#page-schedule .v1834-pr{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+html body #appShell #page-schedule#page-schedule .v1834-dn{display:flex;flex-direction:column;align-items:center;min-width:0}
+html body #appShell #page-schedule#page-schedule .v1834-ring{position:relative;width:96px;height:96px}
+html body #appShell #page-schedule#page-schedule .v1834-ring svg{width:96px;height:96px;transform:rotate(-90deg);display:block}
+html body #appShell #page-schedule#page-schedule .v1834-p{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;font-stretch:75%;font-variant-numeric:tabular-nums;color:#f2f3f1}
+html body #appShell #page-schedule#page-schedule .v1834-p small{font-size:13px;font-weight:700;color:#8b9096;margin-left:1px}
+html body #appShell #page-schedule#page-schedule .v1834-dn b{margin-top:10px;font-size:14px;font-weight:700;color:#f2f3f1}
+html body #appShell #page-schedule#page-schedule .v1834-dn span{margin-top:2px;font-size:12px;color:#8b9096;font-variant-numeric:tabular-nums}
+html body #appShell #page-schedule#page-schedule .v1834-pf{margin-top:12px;padding-top:10px;border-top:1px solid #26292e;font-size:13px;font-weight:600;color:#8b9096;text-align:center}
+html body #appShell #page-schedule#page-schedule .v1834-title{background:transparent!important;border:0!important;padding:0!important;box-shadow:none!important}
+html body #appShell #page-schedule#page-schedule .v1834-title .v1834-stat{margin:6px 0 4px}
+html body #appShell #page-schedule#page-schedule .v1834-mrow{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:12px 0;margin-top:8px;border:0;border-top:1px solid #26292e;border-bottom:1px solid #26292e;border-radius:0;background:transparent;color:#f2f3f1;text-align:left}
+html body #appShell #page-schedule#page-schedule .v1834-mrow .l{flex:none;font-size:11px;font-weight:700;letter-spacing:.08em;color:#8b9096}
+html body #appShell #page-schedule#page-schedule .v1834-mrow .t{flex:1;min-width:0;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body #appShell #page-schedule#page-schedule .v1834-mrow svg{flex:none;color:#6b7076;transition:transform .15s}
+html body #appShell #page-schedule#page-schedule .v1834-mrow.on svg{transform:rotate(90deg)}
+html body #appShell #page-schedule#page-schedule .v1834-title .v190-more,html body #appShell #page-schedule#page-schedule .v1834-title .v190-mt{color:#b4b8bd!important}
+html body #appShell #page-schedule#page-schedule .v1834-title .v190-mb{margin-top:10px;padding:0 8px}
+}
+</style>
+<style id="v1835-mus">
+/* 18.35 · Lịch tập › Nhóm cơ: mô hình 2.5D, Trước + Sau, chip màu từng nhóm. */
+@media(max-width:760px){
+html body #appShell #page-schedule#page-schedule .v1835-bvw{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}
+html body #appShell #page-schedule#page-schedule .v1835-bvw::-webkit-scrollbar{display:none}
+html body #appShell #page-schedule#page-schedule .v1835-bvw button{flex:none;height:34px;padding:0 12px;border-radius:9px;border:1px solid #3a3e44;background:transparent;color:#8b9096;font-size:13px;font-weight:700;white-space:nowrap}
+html body #appShell #page-schedule#page-schedule .v1835-bvw button.on{background:#f2f3f1;border-color:#f2f3f1;color:#0c0d0f}
+html body #appShell #page-schedule#page-schedule .v1835-body{position:relative;display:flex;justify-content:center;align-items:center;min-height:340px}
+html body #appShell #page-schedule#page-schedule #v1835cv{display:block;height:360px;width:auto;max-width:100%}
+html body #appShell #page-schedule#page-schedule .v1835-two{display:none;width:100%;justify-content:center;gap:4px}
+html body #appShell #page-schedule#page-schedule .v1835-two>div{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center}
+html body #appShell #page-schedule#page-schedule .v1835-two canvas{display:block;height:330px;width:auto;max-width:100%}
+html body #appShell #page-schedule#page-schedule .v1835-two small{margin-top:2px;font-size:11px;font-weight:700;letter-spacing:.08em;color:#8b9096}
+html body #appShell #page-schedule#page-schedule .v1835-ld{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:13px;color:#8b9096}
+html body #appShell #page-schedule#page-schedule .v1835-note{font-size:12px;line-height:1.45;color:#8b9096}
+html body #appShell #page-schedule#page-schedule .v1835-lgs{display:flex;flex-wrap:wrap;gap:6px}
+html body #appShell #page-schedule#page-schedule .v1835-lgs button{display:flex;align-items:center;gap:6px;height:32px;padding:0 11px;border-radius:16px;border:1px solid #3a3e44;background:transparent;color:#f2f3f1;font-size:13px;font-weight:600;white-space:nowrap;transition:opacity .15s}
+html body #appShell #page-schedule#page-schedule .v1835-lgs button i{width:9px;height:9px;border-radius:50%;flex:none}
+html body #appShell #page-schedule#page-schedule .v1835-lgs button b{color:#8b9096;font-weight:700;font-stretch:75%;font-variant-numeric:tabular-nums}
+html body #appShell #page-schedule#page-schedule .v1835-lgs button.on{border-color:#f2f3f1}
+html body #appShell #page-schedule#page-schedule .v1835-lgs button.off{opacity:.35}
+html body #appShell #page-schedule#page-schedule .v1835-hint{font-size:12.5px;color:#8b9096}
+html body #appShell #page-schedule#page-schedule .v1835-gp{border-top:1px solid #26292e;padding-top:12px}
+html body #appShell #page-schedule#page-schedule .v1835-gh{display:flex;align-items:center;gap:8px;font-size:17px;color:#f2f3f1}
+html body #appShell #page-schedule#page-schedule .v1835-gh i{width:10px;height:10px;border-radius:50%}
+html body #appShell #page-schedule#page-schedule .v1835-gh span{margin-left:auto;font-size:14px;font-weight:700;color:#8b9096;font-variant-numeric:tabular-nums}
+html body #appShell #page-schedule#page-schedule .v1835-gr{margin:4px 0 6px;font-size:12.5px;color:#8b9096}
+html body #appShell #page-schedule#page-schedule .v1835-gd{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:44px;padding:8px 0;border-bottom:1px solid #26292e;font-size:14px}
+html body #appShell #page-schedule#page-schedule .v1835-gd>span:first-child{min-width:0}
+html body #appShell #page-schedule#page-schedule .v1835-gd b{display:block;font-weight:600;color:#f2f3f1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body #appShell #page-schedule#page-schedule .v1835-gd small{display:block;margin-top:2px;font-size:12px;color:#8b9096}
+html body #appShell #page-schedule#page-schedule .v1835-gd>span:last-child{flex:none;font-size:13px;color:#8b9096;font-variant-numeric:tabular-nums}
+html body #appShell #page-schedule#page-schedule .v1835-gd.s b{color:#b4b8bd;font-weight:500}
+}
+</style>
+<style id="v1836-sched">
+/* 18.36 · Lịch tập: Tập bù, + ngày nghỉ 3 lựa chọn, Sao chép từ ngày khác, nhóm cơ cả tuần, Xem kết quả. */
+@media(max-width:760px){
+html body #appShell #page-schedule#page-schedule .v1834-pct{cursor:pointer}
+html body #appShell #page-schedule#page-schedule .v1836-res{width:100%;height:56px;border-radius:14px;border:1px solid #3a3e44;background:#1c1f23;color:#f2f3f1;font-size:15px;font-weight:800;padding:0}
+html body #v1630Sheet#v1630Sheet .v1836-ops{display:flex;flex-direction:column;border-top:1px solid #26292e;overflow-y:auto;min-height:0}
+html body #v1630Sheet#v1630Sheet .v1836-op{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:62px;padding:10px 0;border:0;border-bottom:1px solid #26292e;border-radius:0;background:transparent;color:#f2f3f1;text-align:left}
+html body #v1630Sheet#v1630Sheet .v1836-op span{display:flex;flex-direction:column;min-width:0}
+html body #v1630Sheet#v1630Sheet .v1836-op b{font-size:16px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body #v1630Sheet#v1630Sheet .v1836-op small{margin-top:2px;font-size:12px;color:#8b9096}
+html body #v1630Sheet#v1630Sheet .v1836-op small.v1836-dk{margin:0 0 2px;font-weight:700;letter-spacing:.04em}
+html body #v1630Sheet#v1630Sheet .v1836-op svg{flex:none;color:#b4b8bd}
+html body #v1630Sheet#v1630Sheet .v1836-op:disabled{opacity:.4;cursor:default}
+html body #v1630Sheet#v1630Sheet .v1836-wl{display:flex;flex-direction:column;gap:12px;overflow-y:auto;min-height:0;padding-bottom:4px}
+html body #v1630Sheet#v1630Sheet .v1836-wr{display:grid;grid-template-columns:84px minmax(0,1fr) 62px;align-items:center;gap:10px}
+html body #v1630Sheet#v1630Sheet .v1836-wr>span{font-size:13px;color:#c9cdd2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body #v1630Sheet#v1630Sheet .v1836-wt{position:relative;height:8px;border-radius:4px;background:#24272c}
+html body #v1630Sheet#v1630Sheet .v1836-wt i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:#f2f3f1}
+html body #v1630Sheet#v1630Sheet .v1836-wt u{position:absolute;top:-4px;bottom:-4px;width:2px;margin-left:-1px;border-radius:1px;background:#8b9096}
+html body #v1630Sheet#v1630Sheet .v1836-wr b{text-align:right;font-size:14px;font-weight:700;color:#f2f3f1;font-variant-numeric:tabular-nums;white-space:nowrap}
+html body #v1630Sheet#v1630Sheet .v1836-wr b small{font-weight:500;color:#8b9096}
+}
+</style>
 <script id="v1630-sched-js">
 /* 16.30 · Schedule mobile 3c: Tuần (7 dòng) → Buổi (Sửa tại chỗ, bút sửa bài, Thêm bài từ thư viện / tự tạo).
    Chỉ trình bày và gọi lại hàm có sẵn (renderSchedule, saveState, invalidateWorkoutFor, confirmBox, openExerciseDetail,
@@ -24928,6 +25052,8 @@ const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+Stri
 const SHORT={'Thứ 2':'T2','Thứ 3':'T3','Thứ 4':'T4','Thứ 5':'T5','Thứ 6':'T6','Thứ 7':'T7','Chủ nhật':'CN'};
 const ST={done:['Xong','s-done'],partial:['Một phần','s-partial'],missed:['Bỏ lỡ','s-missed'],today:['Hôm nay','s-today'],rest:['Nghỉ','s-rest'],'':['','']};
 let view='week',edit=false,sheet=null,pickTab='lib',q='',cgrp='',csec=new Set(),libCache=[];
+/* 18.34 · Lịch tập Tuần B: dải T2-CN + card theo ngày chạm (wsel), thẻ tiến độ 2 vòng %. Màn Buổi phẳng, dòng NHÓM CƠ. */
+let wsel=null,mOpen=false,mIso=null,bodyV=null,bodyD=null,twoT=0;
 const keys=()=>Object.keys(g(()=>state.schedule,{})||{});
 const sch=k=>g(()=>state.schedule[k],null);
 const exs=k=>{const s=sch(k);if(!s)return [];if(!Array.isArray(s.exercises))s.exercises=[];return s.exercises;};
@@ -24949,7 +25075,7 @@ const G=new Map();P.forEach(([n,r])=>G.set(n,{n,m:agg(r),s:[]}));S.forEach(([n,r
 const R=[...G.values()].map(x=>({...x,v:sum(x.m)+sum(x.s)*f})).filter(x=>x.m.length||x.v>0);
 R.sort((x,y)=>(y.m.length?1:0)-(x.m.length?1:0)||y.v-x.v);
 if(!R.length)return '';
-const CM=['#c6ff3d','#b2ea34','#9fd62d','#8cc127','#79ad22','#689a1e'],CS=['#a6d8ff','#7fb6e0','#5f98c4','#4d82ad','#406f90'];
+const CM=['#f2f3f1','#e2e4e1','#d2d4d1','#c2c4c1','#b2b4b1','#a2a4a1'],CS=['#7b8086','#6b7076','#5c6167','#51565c','#474b50'];
 let ci=0,si=0;R.forEach(x=>{x.c=x.m.length?CM[ci++%CM.length]:CS[si++%CS.length];});
 const mx=Math.max(...R.map(x=>x.v))||1,TOP=3,more=R.length>TOP,op=more&&!!W.open;
 const line=(e,c,sub,first)=>`<div class="v190-e${sub?' sub':''}${first?' sp':''}"><span class="v190-en">${sub?'<em>PHỤ</em>':''}${esc(e)}</span><span class="v190-q">${sub?`<small>${fv(c)} × ${fv(f)}</small>`:''}<b>${fv(sub?c*f:c)}</b><u>set</u></span></div>`;
@@ -24983,16 +25109,105 @@ function sel(){const ks=keys();let d=g(()=>state.scheduleEditorDay,'');if(!ks.in
 function setDay(k){state.scheduleEditorDay=k;g(()=>saveState({cloudDirty:false}));g(()=>renderSchedule());}
 function commit(k){g(()=>invalidateWorkoutFor(k));g(()=>saveState());g(()=>renderSchedule());}
 /* ---------- màn ---------- */
+function histOf(i){
+  const ks=keys(),k=ks[i],iz=iso(dateOf(i)),ws=iso(dateOf(0)),we=iso(dateOf(6));
+  const H=(g(()=>state.history,[])||[]).filter(h=>h&&h.date&&h.date>=ws&&h.date<=we);
+  const full=h=>h.status==='completed'||(Number(h.totalSets)>0&&Number(h.completedSets)>=Number(h.totalSets));
+  const any=h=>full(h)||Number(h.completedSets)>0;
+  let hs=H.filter(h=>h.day===k&&any(h));if(!hs.length)hs=H.filter(h=>!h.day&&h.date===iz);
+  return hs.find(full)||hs[0]||null;
+}
+const restEff=x=>{if(x&&x._restAuto){const v=Number(g(()=>v1075DefaultRestByRule(x),0));if(v>0)return v;}return restOf(x)||0;};
+const minsOf=a=>Math.max(1,Math.round(a.reduce((n,x)=>n+(Number(x.sets)||0)*(45+restEff(x)),0)/60));
+const todayIdx=()=>{const td=iso(new Date());return keys().findIndex((k,i)=>iso(dateOf(i))===td);};
+const CHEV='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>';
+const PLUS='<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>';
+const SLIDER=k=>`<button type="button" class="v188-sl v189-sl" data-v1630-go="${esc(k)}" aria-label="Bắt đầu buổi tập. Trượt sang phải hoặc chạm"><span class="v188-th" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="v188-lab">Trượt để bắt đầu</span><span class="v188-chev" aria-hidden="true"><i>›</i><i>›</i><i>›</i></span></button>`;
+function ring(pc,t1,t2){const C=2*Math.PI*38,v=Math.max(0,Math.min(100,pc));return `<div class="v1834-dn"><div class="v1834-ring"><svg viewBox="0 0 96 96" aria-hidden="true"><circle cx="48" cy="48" r="38" fill="none" stroke="#24272c" stroke-width="9"/>${v>0?`<circle cx="48" cy="48" r="38" fill="none" stroke="#f2f3f1" stroke-width="9" stroke-linecap="round" stroke-dasharray="${(C*v/100).toFixed(1)} ${C.toFixed(1)}"/>`:''}</svg><div class="v1834-p">${v}<small>%</small></div></div><b>${t1}</b><span>${t2}</span></div>`;}
+function weekStats(){
+  const ks=keys();let done=0,train=0,ps=0,pd=0;
+  ks.forEach((k,i)=>{const a=(sch(k)||{}).exercises||[],r=status(i,a);if(a.length){train++;ps+=sets(a);}if(r.st==='done'&&a.length)done++;
+    if(a.length){const h=histOf(i);if(h){const c=Number(h.completedSets);pd+=Math.min(sets(a),Number.isFinite(c)&&c>0?c:(r.st==='done'?sets(a):0));}}});
+  return {done,train,ps,pd};
+}
 function weekHTML(){
-  const ks=keys(),cur=sel();let done=0,train=0;
-  const sumOf=x=>{const n=x.map(e=>e.name).filter(Boolean);return n.slice(0,2).join(', ')+(n.length>2?' +'+(n.length-2):'');};
-  const dc=(k,i)=>{const d=dateOf(i);return `<span class="v4-d"><small>${esc(SHORT[k]||k.slice(0,3))}</small><b>${d.getDate()}</b></span>`;};
-  const rows=ks.map((k,i)=>{const s=sch(k)||{},a=s.exercises||[],r=status(i,a),st=a.length?r.st:'rest';if(a.length)train++;if(r.st==='done')done++;
-    if(!a.length)return `<div class="v4-r rest" role="button" tabindex="0" data-v1630-day="${esc(k)}">${dc(k,i)}<span class="v1630-c"><b>Nghỉ</b></span><button type="button" class="v4-plus" data-v1630-new="${esc(k)}" aria-label="Thêm buổi cho ${esc(k)}"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></button></div>`;
-    if(r.st==='today')return `<div class="v4-today" role="button" tabindex="0" data-v1630-day="${esc(k)}"><div class="v4-th"><span class="v4-tk">Hôm nay · ${esc(SHORT[k]||k)}</span><span class="v4-tr"><span class="v4-tm">${a.length} bài · ${sets(a)} set</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span></div><b class="v4-tn">${esc(nameOf(s,a))}</b><small class="v4-ts">${esc(sumOf(a))}</small><div class="v4-ta"><button type="button" class="v188-sl v189-sl" data-v1630-go="${esc(k)}" aria-label="Bắt đầu buổi tập. Trượt sang phải hoặc chạm"><span class="v188-th" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="v188-lab">Trượt để bắt đầu</span><span class="v188-chev" aria-hidden="true"><i>›</i><i>›</i><i>›</i></span></button></div></div>`;
-    const tail=r.st==='done'?'<span class="v4-ok" aria-label="Đã tập"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span><span class="v189-go" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>':`${r.st==='missed'||r.st==='partial'?`<span class="v1630-st ${ST[r.st][1]}">${ST[r.st][0]}${r.note?`<small class="v1666-at">${esc(r.note)}</small>`:''}</span>`:''}<span class="v189-go" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></span>`;
-    return `<div class="v4-r${r.st==='done'?' dn':''}" role="button" tabindex="0" data-v1630-day="${esc(k)}">${dc(k,i)}<span class="v1630-c"><b>${esc(nameOf(s,a))}</b><small>${esc(sumOf(a))}</small></span>${tail}</div>`;}).join('');
-  return `<div class="v1630-head"><div><div class="v1630-k">${esc(weekLabel())}</div><h1>Lịch tập</h1></div><div class="v1630-hr"><span class="v1630-sum">${done}/${train} buổi</span><button type="button" class="v1630-info" data-v1630="info" aria-label="Thông tin và hướng dẫn trang"><i class="icon-info"></i></button></div></div><div class="v4-days">${rows}</div>`;
+  const ks=keys(),td=todayIdx();
+  if(wsel==null||wsel<0||wsel>=ks.length){wsel=td>=0?td:Math.max(0,ks.indexOf(sel()));}
+  const CL={done:'done',partial:'partial',missed:'missed',today:'plan','':'plan',rest:'rest'};
+  const chips=ks.map((k,i)=>{const a=(sch(k)||{}).exercises||[],r=status(i,a),st=a.length?r.st:'rest',d=dateOf(i);
+    return `<button type="button" class="v1834-chip ${CL[st]||'plan'}${i===wsel?' sel':''}${i===td?' now':''}" data-v1834-sel="${i}" aria-pressed="${i===wsel?'true':'false'}" aria-label="${esc(k)} ${d.getDate()}/${d.getMonth()+1}"><small>${esc(SHORT[k]||k.slice(0,3))}</small><b>${d.getDate()}</b><i></i></button>`;}).join('');
+  const k=ks[wsel],i=wsel,s=sch(k)||{},a=s.exercises||[],r=status(i,a),st=a.length?r.st:'rest',d=dateOf(i),isT=i===td;
+  const kick=`<div class="v1834-k">${esc(k)} · ${d.getDate()}/${d.getMonth()+1}${a.length&&ST[st][0]&&st!=='today'?` · <span class="${ST[st][1]}">${ST[st][0]}</span>`:''}${r.note?` · ${esc(r.note)}`:''}${isT?'<em>HÔM NAY</em>':''}</div>`;
+  let card;
+  if(!a.length){
+    card=`<div class="v1834-sc rest">${kick}<h2>Nghỉ</h2><p>Hồi phục là một phần của kế hoạch.</p><button type="button" class="v1834-btn" data-v1834-plus="${esc(k)}">${PLUS}Thêm buổi cho ngày này</button></div>`;
+  }else{
+    const pv=a.slice(0,4).map(x=>`<li><span>${esc(x.name)}</span><span>${esc(x.sets??'')} × ${esc(x.reps||'')}</span></li>`).join('')+(a.length>4?`<li class="more"><span>+${a.length-4} bài nữa</span><span></span></li>`:'');
+    const go=r.st==='today'?`<div class="v1834-acts">${SLIDER(k)}<button type="button" class="v1834-btn" data-v1630-day="${esc(k)}">Xem buổi${CHEV}</button></div>`
+      :`<div class="v1834-acts"><button type="button" class="v1834-btn pri" data-v1630-day="${esc(k)}">Xem buổi${CHEV}</button>${r.st==='missed'?`<button type="button" class="v1834-btn mk" data-v1836-mk="${esc(k)}">Tập bù hôm nay</button>`:''}</div>`;
+    card=`<div class="v1834-sc">${kick}<h2>${esc(nameOf(s,a))}</h2><div class="v1834-stat"><b>${a.length}</b> bài · <b>${sets(a)}</b> set · <b>~${minsOf(a)}</b> phút</div><ul class="v1834-pv">${pv}</ul>${go}</div>`;
+  }
+  const W=weekStats(),pb=W.train?Math.round(W.done/W.train*100):0,psp=W.ps?Math.round(W.pd/W.ps*100):0;
+  const pct=`<div class="v1834-pct" data-v1836-wk role="button" tabindex="0" aria-label="Xem nhóm cơ cả tuần"><span class="v1834-go">${CHEV}</span><div class="v1834-ph">Tiến độ ${esc(weekName().toLowerCase())}</div><div class="v1834-pr">${ring(pb,'Buổi',`${W.done}/${W.train} buổi`)}${ring(psp,'Set',`${W.pd}/${W.ps} set`)}</div><div class="v1834-pf">Xem nhóm cơ cả tuần</div></div>`;
+  const tdk=td>=0?ks[td]:'',tdd=td>=0?dateOf(td):null;
+  const trow=td>=0?`<div class="v1834-trow"><span><em>HÔM NAY</em>${esc(SHORT[tdk]||tdk)} ${tdd.getDate()}/${tdd.getMonth()+1}</span>${wsel!==td?'<button type="button" data-v1834-today>Về hôm nay</button>':''}</div>`:'';
+  return `<div class="v1630-head"><div><div class="v1630-k">${esc(weekLabel())}</div><h1>Lịch tập</h1></div><div class="v1630-hr"><button type="button" class="v1630-info" data-v1630="info" aria-label="Thông tin và hướng dẫn trang"><i class="icon-info"></i></button></div></div>${trow}<div class="v1834-strip">${chips}</div>${card}${pct}<div class="v1834-end" aria-hidden="true"></div>`;
+}
+/* NHÓM CƠ: cùng cách tính với khối 19.0 (set chính + set phụ × hệ số cơ phụ). */
+function muscR(a){const f=fac(),{P,S}=mbd(a),agg=r=>{const m=new Map();r.forEach(([e,c])=>m.set(e,(m.get(e)||0)+c));return [...m];},sum=r=>r.reduce((t,y)=>t+y[1],0);
+  const G=new Map();P.forEach(([n,r])=>G.set(n,{n,m:agg(r),s:[]}));S.forEach(([n,r])=>{if(!G.has(n))G.set(n,{n,m:[],s:[]});G.get(n).s=agg(r);});
+  const R=[...G.values()].map(x=>({...x,v:sum(x.m)+sum(x.s)*f})).filter(x=>x.m.length||x.v>0);R.sort((x,y)=>(y.m.length?1:0)-(x.m.length?1:0)||y.v-x.v);return R;}
+const VLn=n=>n==='Trap'?'Cơ thang':n;
+function mrowHTML(a){const R=muscR(a);if(!R.length)return '';
+  return `<button type="button" class="v1834-mrow" data-v1834-mrow aria-label="Xem nhóm cơ của buổi"><span class="l">NHÓM CƠ</span><span class="t">${R.slice(0,3).map(x=>esc(VLn(x.n))+' '+fv(x.v)).join(' · ')}${R.length>3?' · +'+(R.length-3):''}</span>${CHEV}</button>`;}
+/* 18.35 · Trang Nhóm cơ (mở từ dòng NHÓM CƠ): mô hình 2.5D của app, mỗi nhóm 1 màu, đậm nhạt theo set, chip bấm xem bài và vùng tác động. */
+const MAPG={'Ngực':['chest_up','chest_mid','chest_lo'],'Xô/Lưng':['lats','traps'],'Trap':['traps'],'Vai trước':['delt_front'],'Vai giữa':['delt_side'],'Vai sau':['delt_rear'],'Tay trước':['biceps'],'Tay sau':['triceps'],'Cẳng tay':['forearm'],'Đùi trước':['quads'],'Đùi sau':['hams'],'Mông':['glutes'],'Khép đùi':['adductors'],'Bắp chân':['calves'],'Core':['core']};
+const GC={'Ngực':[255,92,98],'Xô/Lưng':[77,163,255],'Trap':[150,128,255],'Vai trước':[255,176,46],'Vai giữa':[255,224,72],'Vai sau':[255,128,48],'Tay trước':[46,230,166],'Tay sau':[255,95,176],'Cẳng tay':[54,209,224],'Đùi trước':[88,214,92],'Đùi sau':[31,168,154],'Mông':[217,107,255],'Khép đùi':[255,170,200],'Bắp chân':[160,190,255],'Core':[235,238,240]};
+const REG={'Ngực':'Ngực trên · giữa · dưới','Xô/Lưng':'Xô (lats) · lưng giữa','Trap':'Cơ thang','Vai trước':'Đầu trước cơ delta','Vai giữa':'Đầu giữa cơ delta','Vai sau':'Đầu sau cơ delta','Tay trước':'Cơ nhị đầu','Tay sau':'Cơ tam đầu','Cẳng tay':'Cẳng tay','Đùi trước':'Cơ tứ đầu','Đùi sau':'Gân kheo','Mông':'Cơ mông','Khép đùi':'Cơ khép đùi','Bắp chân':'Bắp chân','Core':'Cơ bụng · core'};
+const gcs=n=>{const c=GC[n]||[170,174,180];return `rgb(${c[0]},${c[1]},${c[2]})`;};
+const MM=()=>window.TRUE_TRAIN_V1653_MM||null;
+function mStop(){clearInterval(twoT);const m=MM();if(!m||!m.__e)return;const e=m.__e;if(e.cv&&e.cv.closest&&e.cv.closest('#page-schedule'))e.stop();e.wt=null;e.col=null;}
+function bodyData(a){
+  const R=muscR(a),names=R.map(x=>x.n),mx=Math.max(...R.map(x=>x.v),1),wt={},col={},gids={},ids=[];
+  R.forEach(x=>{let L=MAPG[x.n]||[];if(x.n==='Xô/Lưng'&&names.includes('Trap'))L=['lats'];
+    L.forEach(id=>{const w=.3+.7*x.v/mx;if(wt[id]==null||w>wt[id]){wt[id]=w;col[id]=GC[x.n];}(gids[x.n]=gids[x.n]||[]).push(id);if(!ids.includes(id))ids.push(id);});});
+  return {R,ids,wt,col,gids};
+}
+function drawTwo(e){[['v1835A',0],['v1835B',2]].forEach(([id,k])=>{const cv=document.getElementById(id);if(!cv||!e.views)return;if(cv.width!==e.CW){cv.width=e.CW;cv.height=e.H;}const c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);try{e.draw(e.views[k],0,c,1);}catch(_){}});}
+function applyBody(){
+  const m=MM(),e=m&&m.__e,one=document.getElementById('v1835cv'),two=document.getElementById('v1835two');if(!e||!one||!two||!bodyD)return;
+  const ids=mIso?(bodyD.gids[mIso]||[]):bodyD.ids;e.ids=ids;e.wt=bodyD.wt;e.col=bodyD.col;
+  document.querySelectorAll('#page-schedule [data-v1835-bv]').forEach(b=>{const on=b.dataset.v1835Bv===String(bodyV);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false');});
+  clearInterval(twoT);
+  if(bodyV==='dual'){e.stop();one.style.display='none';two.style.display='flex';drawTwo(e);let n=0;twoT=setInterval(()=>{if(!two.isConnected){clearInterval(twoT);return;}drawTwo(e);if(++n>16)clearInterval(twoT);},250);}
+  else{two.style.display='none';one.style.display='';if(e.cv!==one)e.attach(one,ids,null);e.ids=ids;e.ang=Number(bodyV)*120;e.target=null;e.dirty=true;}
+}
+function initBody(){
+  const k=sel(),a=exs(k),m=MM();bodyD=bodyData(a);
+  if(bodyV==null&&m){const F=m.FRONT||{},B=m.BACK||{},fo=bodyD.ids.some(id=>F[id]&&!B[id]),bo=bodyD.ids.some(id=>B[id]&&!F[id]);bodyV=fo&&bo?'dual':bo?'2':'0';}
+  if(bodyV==null)bodyV='0';
+  const ld=document.getElementById('v1835ld');
+  if(!m||!m.engine){if(ld)ld.textContent='Không tải được mô hình';return;}
+  m.engine().then(e=>{m.__e=e;if(view!=='muscle'||!document.getElementById('v1835cv'))return;const l=document.getElementById('v1835ld');if(l)l.remove();applyBody();})
+   .catch(err=>{const l=document.getElementById('v1835ld');if(l)l.textContent='Không tải được mô hình';console.warn('v1835 mm',err&&err.message||err);});
+}
+function gpanel(a){
+  if(!mIso)return '<div class="v1835-hint">Bấm một nhóm để xem bài và vùng tác động.</div>';
+  const R=muscR(a),x=R.find(q=>q.n===mIso);if(!x)return '';
+  const f=fac(),regs=[...new Set(a.filter(e=>String(e.group||'').trim()===mIso).map(e=>String(e.detail||'').trim()).filter(d=>d&&d!==mIso))];
+  const P=a.filter(e=>String(e.group||'').trim()===mIso&&Number(e.sets)),S=a.filter(e=>String(e.group||'').trim()!==mIso&&Number(e.sets)&&g(()=>splitIndirectGroups(e.indirect!=null?e.indirect:defaultIndirectFor(e)),[]).includes(mIso));
+  const row=(e,sec)=>`<div class="v1835-gd${sec?' s':''}"><span><b>${esc(e.name||'Bài tập')}</b>${!sec&&e.detail&&e.detail!==mIso?`<small>${esc(e.detail)}</small>`:''}</span><span>${sec?`phụ ${fv(e.sets)} × ${fv(f)}`:`chính ${fv(e.sets)} set`}</span></div>`;
+  return `<div class="v1835-gp"><div class="v1835-gh"><i style="background:${gcs(mIso)}"></i><b>${esc(VLn(mIso))}</b><span>${fv(x.v)} set</span></div><div class="v1835-gr">Vùng tác động: ${esc(regs.length?regs.join(' · '):(REG[mIso]||VLn(mIso)))}</div>${P.map(e=>row(e,0)).join('')}${S.map(e=>row(e,1)).join('')}</div>`;
+}
+function muscleHTML(){
+  const ks=keys(),k=sel(),s=sch(k)||{},a=s.exercises||[],R=muscR(a);
+  const top=`<div class="v1630-top"><button type="button" class="v1630-back" data-v1630="mback" aria-label="Quay lại buổi tập"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Quay lại</button></div>`;
+  if(!R.length)return top+`<div class="v1630-title v1834-title"><div class="v1630-k2">${esc(k)} · ${esc(nameOf(s,a))}</div><h1>Nhóm cơ</h1><p>Buổi này chưa có bài.</p></div>`;
+  const vb=[['dual','Trước + Sau'],['0','Trước'],['1','Trái'],['2','Sau']].map(([v,t])=>`<button type="button" data-v1835-bv="${v}" class="${String(bodyV)===v?'on':''}" aria-pressed="${String(bodyV)===v?'true':'false'}">${t}</button>`).join('');
+  const chips=R.map(x=>`<button type="button" data-v1835-lg="${esc(x.n)}" class="${mIso&&mIso!==x.n?'off':''}${mIso===x.n?' on':''}" aria-pressed="${mIso===x.n?'true':'false'}"><i style="background:${gcs(x.n)}"></i>${esc(VLn(x.n))}<b>${fv(x.v)}</b></button>`).join('');
+  return top+`<div class="v1630-title v1834-title"><div class="v1630-k2">${esc(k)} · ${esc(nameOf(s,a))}</div><h1>Nhóm cơ</h1><div class="v1834-stat"><b>${R.length}</b> nhóm · <b>${sets(a)}</b> set · chính + phụ × ${fv(fac())}</div></div>`
+   +`<div class="v1835-bvw">${vb}</div><div class="v1835-body"><canvas id="v1835cv"></canvas><div class="v1835-two" id="v1835two"><div><canvas id="v1835A"></canvas><small>TRƯỚC</small></div><div><canvas id="v1835B"></canvas><small>SAU</small></div></div><div class="v1835-ld" id="v1835ld">Đang tải mô hình…</div></div>`
+   +`<div class="v1835-note">Mỗi nhóm 1 màu, đậm hơn là nhiều set hơn. Vai giữa chỉ thấy ở góc Trái.</div><div class="v1835-lgs">${chips}</div><div id="v1835gp">${gpanel(a)}</div><div class="v1834-end" aria-hidden="true"></div>`;
 }
 function dayHTML(){
   const ks=keys(),k=sel(),i=ks.indexOf(k),s=sch(k)||{},a=s.exercises||[],r=status(i,a),st=a.length?r.st:'rest',d=dateOf(i);
@@ -25001,11 +25216,12 @@ function dayHTML(){
   const nv=document.querySelector('.bottom-nav'),off=(()=>{if(!nv)return 12;const r=nv.getBoundingClientRect(),h=innerHeight-r.top;return r.height>20&&h>20&&h<150?Math.round(h)+10:12;})(),mins=Math.max(1,Math.round(a.reduce((n,x)=>n+(Number(x.sets)||0)*(45+(restOf(x)||0)),0)/60));
   const tpl=typeof openWorkoutTemplatePreview==='function';
   return `<div class="v1630-top"><button type="button" class="v1630-back" data-v1630="back" aria-label="Quay lại danh sách tuần"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Quay lại</button><div class="v1630-tools">${edit?'<button type="button" class="v1630-edit on" data-v1630="edit">Xong</button>':''}<button type="button" class="v1630-nav" data-v1630="prev" aria-label="Ngày trước"${i<=0?' disabled':''}><i class="icon-chevron-left"></i></button><button type="button" class="v1630-nav" data-v1630="next" aria-label="Ngày sau"${i>=ks.length-1?' disabled':''}><i class="icon-chevron-right"></i></button></div></div>`
-    +`<div class="v1630-title${a.length&&!edit?' v189-card':''}">${kick}<h1>${esc(nameOf(s,a))}</h1>${a.length?(edit?`<p>${esc(`${a.length} bài · ${sets(a)} set${groups(a)?' · '+groups(a):''}`)}</p>`:`<div class="v1b-st"><div><b>${a.length}</b><span>bài</span></div><div><b>${sets(a)}</b><span>set</span></div><div><b>~${mins}</b><span>phút</span></div></div>${a.length?mbHTML(a):''}`):''}</div>`
+    +`<div class="v1630-title v1834-title">${kick}<h1>${esc(nameOf(s,a))}</h1>${a.length?(edit?`<p>${esc(`${a.length} bài · ${sets(a)} set${groups(a)?' · '+groups(a):''}`)}</p>`:`<div class="v1834-stat"><b>${a.length}</b> bài · <b>${sets(a)}</b> set · <b>~${minsOf(a)}</b> phút</div>${mrowHTML(a)}`):''}</div>`
     +(edit?`<div class="v1630-fields"><label>Tên buổi<input data-v1630-f="name" value="${esc(s.name||'')}" autocomplete="off"></label><label>Focus<input data-v1630-f="focus" value="${esc(s.focus||'')}" autocomplete="off"></label></div>`:'')
     +(!edit&&a.length?'<div class="v1b-lh"><span>Danh sách bài</span><button type="button" data-v1630="edit"><i class="icon-pencil"></i>Sửa buổi</button></div>':'')
     +(a.length?`<div class="v1630-list">${list}</div>${edit&&a.length>1?'<div class="v1630-hint">Giữ tên bài rồi kéo để đổi thứ tự</div>':''}`:`<div class="v1630-empty">${edit?'Chưa có bài. Thêm từ thư viện hoặc tự tạo.':'Ngày nghỉ. Hồi phục là một phần của kế hoạch.'}</div>`)
-    +(!edit&&a.length?`<div class="v1b-dock" style="bottom:${off}px"><button type="button" class="v188-sl v189-sl" data-v1630="start" aria-label="Bắt đầu buổi tập. Trượt sang phải hoặc chạm"><span class="v188-th" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="v188-lab">Trượt để bắt đầu</span><span class="v188-chev" aria-hidden="true"><i>›</i><i>›</i><i>›</i></span></button></div>`:'')
+    +(!edit&&a.length&&st==='done'?`<div class="v1b-dock" style="bottom:${off}px"><button type="button" class="v1836-res" data-v1836-res>Xem kết quả buổi này</button></div>`:'')
+    +(!edit&&a.length&&st!=='done'?`<div class="v1b-dock" style="bottom:${off}px"><button type="button" class="v188-sl v189-sl" data-v1630="start" aria-label="Bắt đầu buổi tập. Trượt sang phải hoặc chạm"><span class="v188-th" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="v188-lab">Trượt để bắt đầu</span><span class="v188-chev" aria-hidden="true"><i>›</i><i>›</i><i>›</i></span></button></div>`:'')
     +(!edit&&!a.length?`<button type="button" class="v1630-btn" data-v1630="edit"><i class="icon-plus"></i>Thêm bài cho ngày này</button>`:'')
     +(edit?`<div class="v1630-acts"${tpl?'':' style="grid-template-columns:1fr"'}><button type="button" class="v1630-btn pri" data-v1630="add"><i class="icon-plus"></i>Thêm bài</button>${tpl?'<button type="button" class="v1630-btn" data-v1630="tpl"><i class="icon-layout-template"></i>Template</button>':''}</div>${a.length?'<button type="button" class="v1630-btn dan" data-v1630="clear">Xóa ngày</button>':''}`:'');
 }
@@ -25040,11 +25256,38 @@ function pickSheet(){
     :`<div class="v1630-cust"><label>Tên bài<input id="v1630CName" placeholder="Ví dụ: Landmine Press" maxlength="80" autocomplete="off"></label><div><div class="v1630-lbl">Nhóm cơ chính</div><div class="v1630-chips">${gl.map(x=>`<button type="button" data-v1630-grp="${esc(x)}" class="${x===cgrp?'on':''}">${esc(x==='Trap'?'Cơ thang':x)}</button>`).join('')}</div></div><div><div class="v1630-lbl">Nhóm cơ phụ · chọn nhiều, không bắt buộc</div>${v190Cust(gl)}</div><div class="v1630-g4"><label>Set<input id="v1630CSets" inputmode="numeric" value="3"></label><label>Reps<input id="v1630CReps" value="8–12"></label><label>RIR<input id="v1630CRir" inputmode="decimal" value="2"></label><label>Nghỉ (s)<input id="v1630CRest" inputmode="numeric" value="${rest}"></label></div><div class="v1630-note">Bài tự tạo được lưu vào thư viện để dùng lại.</div></div><button type="button" class="v1630-btn pri" data-v1630="cadd">${rep?'Đổi sang bài này':'Thêm vào buổi'}</button>`;
   return `<div class="v1630-ov" data-v1630="close"></div><div class="v1630-sh tall" role="dialog" aria-label="${rep?'Đổi bài':'Thêm bài'}"><div class="v1630-grab"></div><div class="v1630-hd"><div><div class="v1630-k">${esc(k)}</div><h3>${rep?'Đổi bài':'Thêm bài'}</h3></div><button type="button" class="v1630-x" data-v1630="close" aria-label="Đóng"><i class="icon-x"></i></button></div><div class="v1630-seg"><button type="button" class="${lib?'on':''}" data-v1630-tab="lib">Thư viện</button><button type="button" class="${lib?'':'on'}" data-v1630-tab="custom">Tự tạo</button></div>${body}</div>`;
 }
+/* 18.36 · Sheet: + ngày nghỉ (Thư viện / Template / Sao chép từ ngày khác), nhóm cơ cả tuần. */
+const SHX=`<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>`;
+function shHead(kick,title,sub){return `<div class="v1630-ov" data-v1630="close"></div><div class="v1630-sh" role="dialog" aria-label="${esc(title)}"><div class="v1630-grab"></div><div class="v1630-hd"><div><div class="v1630-k">${esc(kick)}</div><h3>${esc(title)}</h3>${sub?`<p>${esc(sub)}</p>`:''}</div><button type="button" class="v1630-x" data-v1630="close" aria-label="Đóng">${SHX}</button></div>`;}
+function plusSheet(){const k=sheet.k,i=keys().indexOf(k),d=dateOf(i),tpl=typeof openWorkoutTemplatePreview==='function',src=keys().filter(x=>x!==k&&exs(x).length);
+  const op=(o,t,sm,dis)=>`<button type="button" class="v1836-op" data-v1836-opt="${o}"${dis?' disabled':''}><span><b>${t}</b><small>${sm}</small></span>${CHEV}</button>`;
+  return shHead(`${k} · ${d.getDate()}/${d.getMonth()+1}`,'Thêm buổi cho ngày này','')+`<div class="v1836-ops">${op('lib','Từ thư viện','Chọn từng bài')}${tpl?op('tpl','Template','Dùng buổi mẫu có sẵn'):''}${op('copy','Sao chép từ ngày khác',src.length?'Chép bài, set, reps của một ngày đã có buổi':'Tuần này chưa có ngày nào có buổi',!src.length)}</div></div>`;}
+function copySheet(){const k=sheet.k,src=keys().filter(x=>x!==k&&exs(x).length);
+  const rows=src.map(x=>{const a=exs(x),s=sch(x)||{};return `<button type="button" class="v1836-op" data-v1836-cp="${esc(x)}"><span><small class="v1836-dk">${esc(SHORT[x]||x)}</small><b>${esc(nameOf(s,a))}</b><small>${a.length} bài · ${sets(a)} set</small></span>${PLUS}</button>`;}).join('');
+  return shHead(`Sao chép sang ${k}`,'Chọn ngày để chép','Chỉ chép kế hoạch (bài, set, reps, RIR, nghỉ). Lịch sử đã tập không bị chép.')+`<div class="v1836-ops">${rows}</div><button type="button" class="v1630-btn" data-v1836-back>Quay lại</button></div>`;}
+function copyDay(from,to){
+  const S=sch(from),T=sch(to);if(!S||!T||!to||from===to)return;
+  const a=JSON.parse(JSON.stringify(S.exercises||[]));if(!a.length)return;
+  const map={};a.forEach(x=>{if(x&&x.tech&&x.tech.gid){if(!map[x.tech.gid])map[x.tech.gid]='g'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);x.tech.gid=map[x.tech.gid];}});
+  T.exercises=a;T.name=S.name||'CUSTOM';if(S.focus!=null)T.focus=S.focus;
+  commit(to);closeSheet();view='day';edit=false;setDay(to);const wi=keys().indexOf(to);if(wi>=0)wsel=wi;paint(true);
+  g(()=>toast(`Đã chép ${nameOf(S,a)} sang ${to}`));
+}
+function wkSheet(){
+  const f=fac(),ks=keys(),plan=new Map(),done=new Map(),add=(M,n,v)=>{n=String(n||'').trim()||'Khác';M.set(n,(M.get(n)||0)+v);};
+  const ind=x=>g(()=>splitIndirectGroups(x.indirect!=null&&x.indirect!==''?x.indirect:defaultIndirectFor(x)),[]);
+  ks.forEach(k=>exs(k).forEach(x=>{const c=Number(x.sets)||0;if(!c)return;add(plan,x.group,c);ind(x).forEach(n=>{if(n!==x.group)add(plan,n,c*f);});}));
+  const ws=iso(dateOf(0)),we=iso(dateOf(6)),ok=z=>g(()=>isWorkoutSetComplete(z),!!(z&&z.done));
+  (g(()=>state.history,[])||[]).filter(h=>h&&h.date&&h.date>=ws&&h.date<=we).forEach(h=>(h.exercises||[]).forEach(x=>{const c=(x.sets||[]).filter(ok).length;if(!c)return;add(done,x.group,c);ind(x).forEach(n=>{if(n!==x.group)add(done,n,c*f);});}));
+  const names=[...new Set([...plan.keys(),...done.keys()])].sort((a,b)=>(plan.get(b)||0)-(plan.get(a)||0));
+  const rows=names.map(n=>{const p=plan.get(n)||0,d=done.get(n)||0,mx=Math.max(p,d,1);return `<div class="v1836-wr"><span>${esc(VLn(n))}</span><div class="v1836-wt"><i style="width:${(Math.min(d,mx)/mx*100).toFixed(1)}%"></i>${p>0?`<u style="left:${(p/mx*100).toFixed(1)}%"></u>`:''}</div><b>${fv(d)}<small>/${fv(p)}</small></b></div>`;}).join('');
+  return shHead(weekLabel(),'Nhóm cơ cả tuần','Set đã tập / kế hoạch. Chính + phụ × '+fv(f)+'. Vạch = kế hoạch.')+`<div class="v1836-wl">${rows||'<div class="v1630-none">Tuần này chưa có buổi nào.</div>'}</div></div>`;
+}
 function renderSheet(){
   let box=document.getElementById('v1630Sheet');
   if(!sheet){if(box)box.innerHTML='';return;}
   if(!box){box=document.createElement('div');box.id='v1630Sheet';document.body.appendChild(box);}
-  box.innerHTML=sheet.t==='ex'?exSheet():pickSheet();mark(box);
+  box.innerHTML=sheet.t==='ex'?exSheet():sheet.t==='plus'?plusSheet():sheet.t==='copy'?copySheet():sheet.t==='wk'?wkSheet():pickSheet();mark(box);
 }
 function closeSheet(){sheet=null;renderSheet();}
 /* ---------- hành động ---------- */
@@ -25081,9 +25324,10 @@ function act(a,el){
   const k=sel(),ks=keys(),i=ks.indexOf(k),list=exs(k);
   switch(a){
     case 'info':g(()=>window.TRUE_TRAIN_V152.open('schedule'));break;
-    case 'back':view='week';edit=false;closeSheet();paint(true);break;
+    case 'back':view='week';edit=false;mOpen=false;closeSheet();paint(true);break;
+    case 'mback':mStop();view='day';mIso=null;paint(true);break;
     case 'edit':edit=!edit;view='day';closeSheet();paint(true);break;
-    case 'prev':case 'next':{const j=i+(a==='next'?1:-1);if(j<0||j>=ks.length)return;edit=false;closeSheet();setDay(ks[j]);paint(true);break;}
+    case 'prev':case 'next':{const j=i+(a==='next'?1:-1);if(j<0||j>=ks.length)return;edit=false;mOpen=false;closeSheet();setDay(ks[j]);paint(true);break;}
     case 'start':start();break;
     case 'add':sheet={t:'pick'};pickTab='lib';q='';csec=new Set();v190cv=false;renderSheet();break;
     case 'tpl':g(()=>openWorkoutTemplatePreview('4'));break;
@@ -25101,9 +25345,27 @@ document.addEventListener('click',e=>{
   const root=document.querySelector('#page-schedule > .v1630-sched'),box=document.getElementById('v1630Sheet'),t=e.target;
   if(!((root&&root.contains(t))||(box&&box.contains(t))))return;
   let el;
+  if((el=t.closest('[data-v1834-sel]'))){wsel=Number(el.dataset.v1834Sel);paint(true);return;}
+  if((el=t.closest('[data-v1834-today]'))){wsel=null;paint(true);return;}
+  if((el=t.closest('[data-v1834-mrow]'))){view='muscle';mIso=null;bodyV=null;closeSheet();paint(true);const sc=root.closest('.overflow-y-auto');if(sc)sc.scrollTop=0;window.scrollTo(0,0);return;}
+  if((el=t.closest('[data-v1835-bv]'))){bodyV=el.dataset.v1835Bv;applyBody();return;}
+  if((el=t.closest('[data-v1835-lg]'))){const n=el.dataset.v1835Lg;mIso=mIso===n?null:n;root.querySelectorAll('[data-v1835-lg]').forEach(b=>{const on=b.dataset.v1835Lg===mIso;b.classList.toggle('off',!!mIso&&!on);b.classList.toggle('on',on);b.setAttribute('aria-pressed',on?'true':'false');});const gp=document.getElementById('v1835gp');if(gp){gp.innerHTML=gpanel(exs(sel()));mark(gp);}applyBody();return;}
+  if((el=t.closest('[data-v1834-plus]'))){sheet={t:'plus',k:el.dataset.v1834Plus};renderSheet();return;}
+  if((el=t.closest('[data-v1630-new]'))&&!edit&&view!=='day'){sheet={t:'plus',k:el.dataset.v1630New};renderSheet();return;}
+  if((el=t.closest('[data-v1836-mk]'))){const d=el.dataset.v1836Mk;g(()=>{if(!state.currentWorkout)state.currentDay=d;saveState({cloudDirty:false});});closeSheet();g(()=>showPage('workout'));return;}
+  if((el=t.closest('[data-v1836-wk]'))){sheet={t:'wk'};renderSheet();return;}
+  if((el=t.closest('[data-v1836-res]'))){g(()=>showPage('history'));return;}
+  if((el=t.closest('[data-v1836-opt]'))){const o=el.dataset.v1836Opt,k=sheet&&sheet.k;if(!k)return;
+    if(o==='copy'){sheet={t:'copy',k};renderSheet();return;}
+    view='day';edit=true;closeSheet();setDay(k);paint(true);
+    if(o==='lib'){sheet={t:'pick'};pickTab='lib';q='';csec=new Set();v190cv=false;renderSheet();}
+    else if(o==='tpl')g(()=>openWorkoutTemplatePreview('4'));
+    return;}
+  if((el=t.closest('[data-v1836-cp]'))){copyDay(el.dataset.v1836Cp,sheet&&sheet.k);return;}
+  if((el=t.closest('[data-v1836-back]'))){sheet={t:'plus',k:sheet&&sheet.k};renderSheet();return;}
   if((el=t.closest('[data-v1630-go]'))){setDay(el.dataset.v1630Go);start();return;}
   if((el=t.closest('[data-v1630-new]'))){view='day';edit=true;closeSheet();setDay(el.dataset.v1630New);paint(true);return;}
-  if((el=t.closest('[data-v1630-day]'))){view='day';edit=false;closeSheet();setDay(el.dataset.v1630Day);paint(true);return;}
+  if((el=t.closest('[data-v1630-day]'))){view='day';edit=false;mOpen=false;closeSheet();const wi=keys().indexOf(el.dataset.v1630Day);if(wi>=0)wsel=wi;setDay(el.dataset.v1630Day);paint(true);return;}
   if((el=t.closest('[data-v1630-ex]'))){const n=Number(el.dataset.v1630Ex),x=exs(sel())[n];if(!x)return;if(edit){sheet={t:'ex',i:n};renderSheet();}else if(typeof openExerciseDetail==='function')g(()=>openExerciseDetail(x));return;}
   if((el=t.closest('[data-v1630-tab]'))){pickTab=el.dataset.v1630Tab;renderSheet();return;}
   if((el=t.closest('[data-v1630-lib]'))){const x=libCache[Number(el.dataset.v1630Lib)];if(!x)return;pushEx(refFrom(x,{sets:3,reps:x.reps||'8–12',rir:'2',rest:Number(g(()=>state.settings.restSeconds,90))||90}),true);return;}
@@ -25128,15 +25390,16 @@ function paint(force){
   if(!root){root=document.createElement('div');root.className='v1630-sched';root.setAttribute('data-tt-master-ui','');}
   if(root.parentNode!==page)page.prepend(root);
   const ae=document.activeElement;if(!force&&ae&&root.contains(ae)&&ae.tagName==='INPUT')return;
-  const html=view==='day'?dayHTML():weekHTML();
-  if(force||root._sig!==html){root._sig=html;root.innerHTML=html;mark(root);}
+  if(view!=='muscle')mStop();
+  const html=view==='muscle'?muscleHTML():view==='day'?dayHTML():weekHTML();
+  if(force||root._sig!==html){root._sig=html;root.innerHTML=html;mark(root);if(view==='muscle')initBody();}
 }
 let queued=false;const queue=()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;try{paint();}catch(e){console.error('v1630 sched',e);}});};
 const page=document.getElementById('page-schedule');
 if(page)new MutationObserver(queue).observe(page,{childList:true,subtree:true});
 if(mq.addEventListener)mq.addEventListener('change',queue);else if(mq.addListener)mq.addListener(queue);
 document.addEventListener('visibilitychange',queue);
-const base=showPage;showPage=function(id){if(id==='schedule'){view='week';edit=false;}if(sheet)closeSheet();const out=base.apply(this,arguments);queue();return out;};
+const base=showPage;showPage=function(id){if(id==='schedule'){view='week';edit=false;wsel=null;mOpen=false;}mStop();if(sheet)closeSheet();const out=base.apply(this,arguments);queue();return out;};
 /* 18.12 · Sửa buổi: giữ tên bài rồi kéo để đổi thứ tự (thay nút Lên/Xuống). Chỉ chạy khi đang ở chế độ Sửa buổi trên điện thoại. */
 (function(){var HOLD=320,MOVE=8,st=null,sup=0;
  function items(){return Array.prototype.slice.call(document.querySelectorAll('#page-schedule .v1630-list > .v1630-ex'));}
@@ -26021,7 +26284,7 @@ class MM25 {
   draw(v, delta, ctx, alpha) {
     const { CW, H } = this, { rgb, al, dep, e } = v, L = CW * H - 1;
     if (!this.buf) { this.buf = document.createElement('canvas'); this.buf.width = CW; this.buf.height = H; this.bimg = this.buf.getContext('2d').createImageData(CW, H); }
-    const od = this.bimg.data; od.fill(0); const mm = v.key && this.masks[v.key], mk = mm ? (this.ids || []).map(id => mm[id]).filter(Boolean) : null;
+    const od = this.bimg.data; od.fill(0); const mm = v.key && this.masks[v.key], mk = mm ? (this.ids || []).map(id => mm[id] ? { m: mm[id], w: (this.wt && this.wt[id] != null ? this.wt[id] : 1), c: (this.col && this.col[id]) || null } : null).filter(Boolean) : null;
     const amp = 60 / 100, sh = Math.sin(delta) * amp * 40 * this.sc, dx = Math.sin(delta) * amp;
     for (let y = 0; y < H; y++) for (let x = 0; x < CW; x++) {
       const i = y * CW + x; let xi = Math.round(x - sh * (dep[i] - 0.5));
@@ -26029,7 +26292,7 @@ class MM25 {
       if (!e[j]) { xi = Math.round(x - sh * (dep[j] - 0.5)); if (xi < 0 || xi >= CW) continue; j = y * CW + xi; if (!e[j]) continue; }
       const g = 1 + (dep[Math.min(L, j + 2)] - dep[Math.max(0, j - 2)]) * dx * 2, p = i * 4, q = j * 4;
       let R = rgb[q] * g, G = rgb[q + 1] * g, B = rgb[q + 2] * g;
-      if (mk) for (let n = 0; n < mk.length; n++) { const a = mk[n][q + 3] / 255; if (a > 0) { const l = (rgb[q] + rgb[q + 1] + rgb[q + 2]) / 3 / 190; R += (Math.min(255, mk[n][q] * (0.55 + l * 0.6)) - R) * a * 0.9; G += (Math.min(255, mk[n][q + 1] * (0.55 + l * 0.6)) - G) * a * 0.9; B += (Math.min(255, mk[n][q + 2] * (0.55 + l * 0.6)) - B) * a * 0.9; } }
+      if (mk) for (let n = 0; n < mk.length; n++) { const M = mk[n].m, C = mk[n].c, a = M[q + 3] / 255 * mk[n].w; if (a > 0) { const l = (rgb[q] + rgb[q + 1] + rgb[q + 2]) / 3 / 190; R += (Math.min(255, (C ? C[0] : M[q]) * (0.55 + l * 0.6)) - R) * a * 0.9; G += (Math.min(255, (C ? C[1] : M[q + 1]) * (0.55 + l * 0.6)) - G) * a * 0.9; B += (Math.min(255, (C ? C[2] : M[q + 2]) * (0.55 + l * 0.6)) - B) * a * 0.9; } }
       od[p] = R; od[p + 1] = G; od[p + 2] = B; od[p + 3] = 255 * Math.min(1, al[j] * 1.6 - 0.2);
     }
     this.buf.getContext('2d').putImageData(this.bimg, 0, 0);
@@ -26058,7 +26321,7 @@ var ENG=null,ENGP=null;
 function engine(){if(ENGP)return ENGP;ENGP=new Promise(function(res,rej){var im=new Image();im.onload=function(){try{var e=new MM25();e.build(im);ENG=e;res(e);}catch(err){rej(err);}};im.onerror=function(){rej(new Error('body.jpg'));};im.src='./mm/body.jpg';});ENGP.catch(function(){ENGP=null;});return ENGP;}
 function faceM(w){if(!ENG)return;if(!w.length){ENG.target=0;return;}if(w.length===1&&w[0]==='delt_side')ENG.target=120;else if(w.every(function(k){return BACK[k];}))ENG.target=240;else if(w.every(function(k){return FRONT[k];}))ENG.target=0;}
 function vwBtns(q){if(!root)return;root.querySelectorAll('[data-v53v]').forEach(function(b){b.classList.toggle('on',Number(b.dataset.v53v)===q);});}
-function initM(){var my=root;engine().then(function(e){var cv=$('v53cv');if(root!==my||!cv)return;var w=ids();e.attach(cv,w,vwBtns);faceM(w);if(e.target!==null){e.ang=e.target;e.target=null;}}).catch(function(err){console.warn('v1655 mm',err&&err.message||err);});}
+function initM(){var my=root;engine().then(function(e){var cv=$('v53cv');if(root!==my||!cv)return;e.wt=null;e.col=null;var w=ids();e.attach(cv,w,vwBtns);faceM(w);if(e.target!==null){e.ang=e.target;e.target=null;}}).catch(function(err){console.warn('v1655 mm',err&&err.message||err);});}
 function updM(turn){if(!ENG||!ENG.cv)return;var w=ids();ENG.ids=w;ENG.dirty=true;if(turn)faceM(w);}
 function kill(){if(ENG)ENG.stop();}
 
@@ -26078,7 +26341,7 @@ var bMu=renderCoachMuscle;renderCoachMuscle=function(){var p=pg();if(!mq.matches
 var bEx=renderCoachExerciseLibrary;renderCoachExerciseLibrary=function(){var p=pg();if(mq.matches&&p&&p.id==='page-exercise-library')return render(p,true);return bEx.apply(this,arguments);};
 var bD=destroyMuscle3D;destroyMuscle3D=function(){kill();return bD.apply(this,arguments);};
 var bSP=window.showPage;if(typeof bSP==='function')window.showPage=function(){kill();fresh=true;return bSP.apply(this,arguments);};
-window.TRUE_TRAIN_V1653_MM={version:'16.55',render:render,pick:pick};
+window.TRUE_TRAIN_V1653_MM={version:'16.55',render:render,pick:pick,engine:engine,BACK:BACK,FRONT:FRONT}; /* 18.35: Lịch tập › Nhóm cơ dùng chung engine */
 })();
 </script>
 <script id="v6-collapse-js">
