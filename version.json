@@ -1,7 +1,7 @@
 {
- "latest": "18.36",
+ "latest": "18.40",
  "minRequired": "",
  "maintenance": false,
  "maintenanceMessage": "",
- "notes": "18.36: Lịch tập thêm Tập bù cho buổi bỏ lỡ, nút + ngày nghỉ có 3 cách thêm buổi (Thư viện, Template, Sao chép từ ngày khác), xem nhóm cơ cả tuần, buổi đã xong có nút Xem kết quả."
+ "notes": "18.40: Danh sách Khách có nhãn Chú ý tự hiện khi khách lỡ buổi, ăn lệch mục tiêu 2 ngày, quá 7 ngày chưa cân, hoặc bài chính 3 buổi chưa lên tạ."
 }
