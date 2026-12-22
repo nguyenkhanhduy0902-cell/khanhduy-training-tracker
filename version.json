@@ -1,7 +1,7 @@
 {
- "latest": "18.40",
+ "latest": "18.42",
  "minRequired": "",
  "maintenance": false,
  "maintenanceMessage": "",
- "notes": "18.40: Danh sách Khách có nhãn Chú ý tự hiện khi khách lỡ buổi, ăn lệch mục tiêu 2 ngày, quá 7 ngày chưa cân, hoặc bài chính 3 buổi chưa lên tạ."
+ "notes": "18.42: Lịch tập: chạm vào ngày là thấy ngay nhóm cơ và hình cơ thể. Xem buổi: bài nào cũng có hình cơ chính, Xem kết quả chuyển lên đầu."
 }

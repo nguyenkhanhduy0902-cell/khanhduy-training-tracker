@@ -4819,7 +4819,7 @@ body.auth-locked #appShell[data-tt-master-ui]{display:none}
   <div class="toast" id="toast"></div>
 
   <script>
-    const APP_VERSION = '18.40';
+    const APP_VERSION = '18.42';
     // V11.1.1 Desktop Stability: core scope is intentionally global so legacy patch layers can extend the same runtime.
     const STORAGE_KEY = 'gymTrackerV1';
     const CLOUD_KEY = 'gymTrackerCloudV1';
@@ -25369,8 +25369,26 @@ html body #appShell #page-schedule#page-schedule .v1835-gd.s b{color:#b4b8bd;fon
 <style id="v1836-sched">
 /* 18.36 · Lịch tập: Tập bù, + ngày nghỉ 3 lựa chọn, Sao chép từ ngày khác, nhóm cơ cả tuần, Xem kết quả. */
 @media(max-width:760px){
+/* 18.42 · Xem buổi: ảnh đều mọi bài, Xem kết quả nằm trên đầu (không còn nút nổi che danh sách). */
+html body #appShell #page-schedule#page-schedule .v1842-t{flex:none;display:flex;align-items:center;justify-content:center;width:56px;height:56px;border-radius:10px;overflow:hidden;background:#fff}
+html body #appShell #page-schedule#page-schedule .v1842-t img{display:block;width:56px;height:56px;object-fit:cover}
+html body #appShell #page-schedule#page-schedule .v1842-t:empty,html body #appShell #page-schedule#page-schedule .v1842-t.none{background:#1c1f23}
+html body #appShell #page-schedule#page-schedule .v1842-t.none i{width:10px;height:10px;border-radius:50%}
+html body #appShell #page-schedule#page-schedule .v1842-res{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:48px;padding:12px 0;border:0;border-bottom:1px solid #26292e;border-radius:0;background:transparent;color:#c6ff3d;font-family:inherit;font-size:14px;font-weight:700;text-align:left}
+html body #appShell #page-schedule#page-schedule .v1842-res svg{flex:none;color:#6b7076}
+/* 18.41 · Card ngày kiểu B: danh sách nhóm cơ + hình Trước/Sau. */
+html body #appShell #page-schedule#page-schedule .v1841-mus{display:flex;align-items:center;justify-content:space-between;gap:14px;margin:12px 0 18px}
+html body #appShell #page-schedule#page-schedule .v1841-mus ul{list-style:none;margin:0;padding:0;flex:1 1 auto;min-width:0;max-width:170px}
+html body #appShell #page-schedule#page-schedule .v1841-mus li{display:flex;align-items:center;gap:8px;padding:0;height:26px;font-size:14px;color:#f2f3f1}
+html body #appShell #page-schedule#page-schedule .v1841-mus li i{flex:none;width:8px;height:8px;border-radius:50%}
+html body #appShell #page-schedule#page-schedule .v1841-mus li span{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body #appShell #page-schedule#page-schedule .v1841-mus li b{flex:none;font-weight:700;color:#8b9096;font-stretch:75%;font-variant-numeric:tabular-nums}
+html body #appShell #page-schedule#page-schedule .v1841-mus li.more span{color:#8b9096}
+html body #appShell #page-schedule#page-schedule .v1841-fig{flex:none;display:flex;gap:8px;height:210px}
+html body #appShell #page-schedule#page-schedule .v1841-fig[hidden]{display:none}
+html body #appShell #page-schedule#page-schedule .v1841-fig span{display:block;width:70px;height:210px}
+html body #appShell #page-schedule#page-schedule .v1841-fig img{display:block;width:100%;height:100%;object-fit:contain}
 html body #appShell #page-schedule#page-schedule .v1834-pct{cursor:pointer}
-html body #appShell #page-schedule#page-schedule .v1836-res{width:100%;height:56px;border-radius:14px;border:1px solid #3a3e44;background:#1c1f23;color:#f2f3f1;font-size:15px;font-weight:800;padding:0}
 html body #v1630Sheet#v1630Sheet .v1836-ops{display:flex;flex-direction:column;border-top:1px solid #26292e;overflow-y:auto;min-height:0}
 html body #v1630Sheet#v1630Sheet .v1836-op{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:62px;padding:10px 0;border:0;border-bottom:1px solid #26292e;border-radius:0;background:transparent;color:#f2f3f1;text-align:left}
 html body #v1630Sheet#v1630Sheet .v1836-op span{display:flex;flex-direction:column;min-width:0}
@@ -25492,10 +25510,9 @@ function weekHTML(){
   if(!a.length){
     card=`<div class="v1834-sc rest">${kick}<h2>Nghỉ</h2><p>Hồi phục là một phần của kế hoạch.</p><button type="button" class="v1834-btn" data-v1834-plus="${esc(k)}">${PLUS}Thêm buổi cho ngày này</button></div>`;
   }else{
-    const pv=a.slice(0,4).map(x=>`<li><span>${esc(x.name)}</span><span>${esc(x.sets??'')} × ${esc(x.reps||'')}</span></li>`).join('')+(a.length>4?`<li class="more"><span>+${a.length-4} bài nữa</span><span></span></li>`:'');
     const go=r.st==='today'?`<div class="v1834-acts">${SLIDER(k)}<button type="button" class="v1834-btn" data-v1630-day="${esc(k)}">Xem buổi${CHEV}</button></div>`
       :`<div class="v1834-acts"><button type="button" class="v1834-btn pri" data-v1630-day="${esc(k)}">Xem buổi${CHEV}</button>${r.st==='missed'?`<button type="button" class="v1834-btn mk" data-v1836-mk="${esc(k)}">Tập bù hôm nay</button>`:''}</div>`;
-    card=`<div class="v1834-sc">${kick}<h2>${esc(nameOf(s,a))}</h2><div class="v1834-stat"><b>${a.length}</b> bài · <b>${sets(a)}</b> set · <b>~${minsOf(a)}</b> phút</div><ul class="v1834-pv">${pv}</ul>${go}</div>`;
+    card=`<div class="v1834-sc">${kick}<h2>${esc(nameOf(s,a))}</h2><div class="v1834-stat"><b>${a.length}</b> bài · <b>${sets(a)}</b> set · <b>~${minsOf(a)}</b> phút</div>${dayMus(a)}${go}</div>`;
   }
   const W=weekStats(),pb=W.train?Math.round(W.done/W.train*100):0,psp=W.ps?Math.round(W.pd/W.ps*100):0;
   const pct=`<div class="v1834-pct" data-v1836-wk role="button" tabindex="0" aria-label="Xem nhóm cơ cả tuần"><span class="v1834-go">${CHEV}</span><div class="v1834-ph">Tiến độ ${esc(weekName().toLowerCase())}</div><div class="v1834-pr">${ring(pb,'Buổi',`${W.done}/${W.train} buổi`)}${ring(psp,'Set',`${W.pd}/${W.ps} set`)}</div><div class="v1834-pf">Xem nhóm cơ cả tuần</div></div>`;
@@ -25522,6 +25539,42 @@ function bodyData(a){
   R.forEach(x=>{let L=MAPG[x.n]||[];if(x.n==='Xô/Lưng'&&names.includes('Trap'))L=['lats'];
     L.forEach(id=>{const w=.3+.7*x.v/mx;if(wt[id]==null||w>wt[id]){wt[id]=w;col[id]=GC[x.n];}(gids[x.n]=gids[x.n]||[]).push(id);if(!ids.includes(id))ids.push(id);});});
   return {R,ids,wt,col,gids};
+}
+/* 18.41 · Bộ vẽ hình cơ thể tĩnh, dùng chung cho card ngày (18.41) và ảnh bài (18.42). Vẽ 1 lần, nhớ trong RAM (không ghi storage).
+   HTML chỉ để ô trống có data-v1841-b, hydB() gắn hình vào sau nên màn không phải chờ mô hình. */
+const figC=new Map();
+const figWait=e=>new Promise(res=>{let n=0;(function t(){if((e.ready.f&&e.ready.b)||++n>80)res(e);else setTimeout(t,100);})();});
+function figDraw(e,spec){
+  const old=[e.ids,e.wt,e.col],c=document.createElement('canvas');c.width=e.CW;c.height=e.H;
+  try{e.ids=spec.ids;e.wt=spec.wt;e.col=spec.col;e.draw(e.views[spec.v],0,c.getContext('2d'),1);}finally{[e.ids,e.wt,e.col]=old;}
+  const d=c.getContext('2d').getImageData(0,0,c.width,c.height).data;let a=c.width,b=c.height,r=0,t=0;
+  for(let y=0;y<c.height;y++)for(let x=0;x<c.width;x++)if(d[(y*c.width+x)*4+3]>20){if(x<a)a=x;if(x>r)r=x;if(y<b)b=y;if(y>t)t=y;}
+  if(spec.crop){const h=t-b,z=h*spec.crop[1],q=document.createElement('canvas');q.width=q.height=168;const w=q.getContext('2d');w.fillStyle='#fff';w.fillRect(0,0,168,168);w.imageSmoothingQuality='high';w.drawImage(c,(a+r)/2-z/2,b+h*spec.crop[0],z,z,0,0,168,168);return q.toDataURL('image/jpeg',.9);}
+  const o=document.createElement('canvas');o.width=r-a+1;o.height=t-b+1;o.getContext('2d').drawImage(c,a,b,o.width,o.height,0,0,o.width,o.height);return o.toDataURL();
+}
+/* 18.42 · Ảnh bài: bài đã có ảnh động tác dùng ảnh đó (khối 16.40 gắn), bài chưa có thì cắt hình cơ thể tô cơ chính (x.group). crop = [đỉnh, cạnh] theo chiều cao người. */
+const THM={'Ngực':['chest_mid',0,.1,.34],'Xô/Lưng':['lats',2,.1,.34],'Trap':['traps',2,.08,.34],'Vai trước':['delt_front',0,.1,.34],'Vai giữa':['delt_side',1,.1,.34],'Vai sau':['delt_rear',2,.1,.34],'Tay trước':['biceps',0,.12,.34],'Tay sau':['triceps',2,.12,.34],'Cẳng tay':['forearm',0,.2,.34],'Core':['core',0,.16,.34],'Mông':['glutes',2,.32,.34],'Đùi trước':['quads',0,.42,.34],'Đùi sau':['hams',2,.42,.34],'Bắp chân':['calves',2,.62,.36]};
+function thumbHTML(x){
+  if(g(()=>window.TRUE_TRAIN_EX_IMAGES.thumb(x.name),''))return '';
+  const n=String(x.group||'').trim(),t=THM[n];if(!t)return `<span class="v1842-t none" aria-hidden="true"><i style="background:${gcs(n)}"></i></span>`;
+  let id=t[0];if(n==='Ngực'){const d=String(x.detail||'').toLowerCase();id=/trên|upper/.test(d)?'chest_up':/dưới|lower/.test(d)?'chest_lo':'chest_mid';}
+  return `<span class="v1842-t" aria-hidden="true" data-v1841-b="${esc(figKey({v:t[1],ids:[id],wt:{[id]:1},col:{[id]:GC[n]},crop:[t[2],t[3]]}))}"></span>`;
+}
+let figS=new Map();
+const figKey=o=>{const k=JSON.stringify(o);figS.set(k,o);return k;};
+function hydB(root){
+  const L=[...root.querySelectorAll('[data-v1841-b]')];if(!L.length)return;
+  const put=el=>{const u=figC.get(el.dataset.v1841B);if(!u||el.firstChild)return !!u;const im=new Image();im.alt='';im.decoding='sync';im.src=u;im.setAttribute('data-tt-master-ui','');el.appendChild(im);return true;};
+  const rest=L.filter(el=>!put(el));if(!rest.length)return;
+  const m=MM();if(!m||!m.engine)return;
+  setTimeout(()=>{if(!rest.some(el=>el.isConnected))return;
+    m.engine().then(figWait).then(e=>{const step=()=>{const el=rest.shift();if(!el)return;if(el.isConnected){const k=el.dataset.v1841B;if(!figC.has(k)&&figS.has(k)){if(figC.size>60)figC.clear();figC.set(k,figDraw(e,figS.get(k)));}put(el);}setTimeout(step,0);};step();})
+     .catch(err=>{root.querySelectorAll('.v1841-fig').forEach(x=>{x.hidden=true;});console.warn('v1841 mm',err&&err.message||err);});},60);
+}
+function dayMus(a){
+  const D=bodyData(a),R=D.R;if(!R.length)return '';
+  const TOP=R.length>9?8:9,fig=v=>`<span data-v1841-b="${esc(figKey({v,ids:D.ids,wt:D.wt,col:D.col}))}"></span>`;
+  return `<div class="v1841-mus"><ul>${R.slice(0,TOP).map(x=>`<li><i style="background:${gcs(x.n)}"></i><span>${esc(VLn(x.n))}</span><b>${fv(x.v)}</b></li>`).join('')}${R.length>TOP?`<li class="more"><span>+${R.length-TOP} nhóm</span></li>`:''}</ul>${D.ids.length?`<div class="v1841-fig" aria-hidden="true">${fig(0)}${fig(2)}</div>`:''}</div>`;
 }
 function drawTwo(e){[['v1835A',0],['v1835B',2]].forEach(([id,k])=>{const cv=document.getElementById(id);if(!cv||!e.views)return;if(cv.width!==e.CW){cv.width=e.CW;cv.height=e.H;}const c=cv.getContext('2d');c.clearRect(0,0,cv.width,cv.height);try{e.draw(e.views[k],0,c,1);}catch(_){}});}
 function applyBody(){
@@ -25562,15 +25615,14 @@ function muscleHTML(){
 function dayHTML(){
   const ks=keys(),k=sel(),i=ks.indexOf(k),s=sch(k)||{},a=s.exercises||[],r=status(i,a),st=a.length?r.st:'rest',d=dateOf(i);
   const kick=edit?`<div class="v1630-k2 p">Đang sửa · ${esc(k)}</div>`:`<div class="v1630-k2">${esc(k)} · ${d.getDate()}/${d.getMonth()+1}${ST[st][0]?` · <span class="${ST[st][1]}">${ST[st][0]}</span>`:''}${r.note?` · ${esc(r.note)}`:''}</div>`;
-  const list=a.map((x,j)=>`<button type="button" class="v1630-ex" data-v1630-ex="${j}"><span class="v1630-n">${j+1}</span><span class="v1630-c"><b>${esc(x.name)}</b><small>${esc(srOf(x))}${restOf(x)?` · nghỉ ${restOf(x)}s`:''}</small></span>${edit?'<span class="v1630-pen" aria-label="Sửa bài"><i class="icon-pencil"></i></span>':'<span class="v1b-go"><i class="icon-chevron-right"></i></span>'}</button>`).join('');
+  const list=a.map((x,j)=>`<button type="button" class="v1630-ex" data-v1630-ex="${j}"><span class="v1630-n">${j+1}</span>${thumbHTML(x)}<span class="v1630-c"><b>${esc(x.name)}</b><small>${esc(srOf(x))}${restOf(x)?` · nghỉ ${restOf(x)}s`:''}</small></span>${edit?'<span class="v1630-pen" aria-label="Sửa bài"><i class="icon-pencil"></i></span>':'<span class="v1b-go"><i class="icon-chevron-right"></i></span>'}</button>`).join('');
   const nv=document.querySelector('.bottom-nav'),off=(()=>{if(!nv)return 12;const r=nv.getBoundingClientRect(),h=innerHeight-r.top;return r.height>20&&h>20&&h<150?Math.round(h)+10:12;})(),mins=Math.max(1,Math.round(a.reduce((n,x)=>n+(Number(x.sets)||0)*(45+(restOf(x)||0)),0)/60));
   const tpl=typeof openWorkoutTemplatePreview==='function';
   return `<div class="v1630-top"><button type="button" class="v1630-back" data-v1630="back" aria-label="Quay lại danh sách tuần"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"/></svg>Quay lại</button><div class="v1630-tools">${edit?'<button type="button" class="v1630-edit on" data-v1630="edit">Xong</button>':''}<button type="button" class="v1630-nav" data-v1630="prev" aria-label="Ngày trước"${i<=0?' disabled':''}><i class="icon-chevron-left"></i></button><button type="button" class="v1630-nav" data-v1630="next" aria-label="Ngày sau"${i>=ks.length-1?' disabled':''}><i class="icon-chevron-right"></i></button></div></div>`
-    +`<div class="v1630-title v1834-title">${kick}<h1>${esc(nameOf(s,a))}</h1>${a.length?(edit?`<p>${esc(`${a.length} bài · ${sets(a)} set${groups(a)?' · '+groups(a):''}`)}</p>`:`<div class="v1834-stat"><b>${a.length}</b> bài · <b>${sets(a)}</b> set · <b>~${minsOf(a)}</b> phút</div>${mrowHTML(a)}`):''}</div>`
+    +`<div class="v1630-title v1834-title">${kick}<h1>${esc(nameOf(s,a))}</h1>${a.length?(edit?`<p>${esc(`${a.length} bài · ${sets(a)} set${groups(a)?' · '+groups(a):''}`)}</p>`:`<div class="v1834-stat"><b>${a.length}</b> bài · <b>${sets(a)}</b> set · <b>~${minsOf(a)}</b> phút</div>${mrowHTML(a)}${st==='done'?`<button type="button" class="v1842-res" data-v1836-res>Xem kết quả buổi này${CHEV}</button>`:''}`):''}</div>`
     +(edit?`<div class="v1630-fields"><label>Tên buổi<input data-v1630-f="name" value="${esc(s.name||'')}" autocomplete="off"></label><label>Focus<input data-v1630-f="focus" value="${esc(s.focus||'')}" autocomplete="off"></label></div>`:'')
     +(!edit&&a.length?'<div class="v1b-lh"><span>Danh sách bài</span><button type="button" data-v1630="edit"><i class="icon-pencil"></i>Sửa buổi</button></div>':'')
     +(a.length?`<div class="v1630-list">${list}</div>${edit&&a.length>1?'<div class="v1630-hint">Giữ tên bài rồi kéo để đổi thứ tự</div>':''}`:`<div class="v1630-empty">${edit?'Chưa có bài. Thêm từ thư viện hoặc tự tạo.':'Ngày nghỉ. Hồi phục là một phần của kế hoạch.'}</div>`)
-    +(!edit&&a.length&&st==='done'?`<div class="v1b-dock" style="bottom:${off}px"><button type="button" class="v1836-res" data-v1836-res>Xem kết quả buổi này</button></div>`:'')
     +(!edit&&a.length&&st!=='done'?`<div class="v1b-dock" style="bottom:${off}px"><button type="button" class="v188-sl v189-sl" data-v1630="start" aria-label="Bắt đầu buổi tập. Trượt sang phải hoặc chạm"><span class="v188-th" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><span class="v188-lab">Trượt để bắt đầu</span><span class="v188-chev" aria-hidden="true"><i>›</i><i>›</i><i>›</i></span></button></div>`:'')
     +(!edit&&!a.length?`<button type="button" class="v1630-btn" data-v1630="edit"><i class="icon-plus"></i>Thêm bài cho ngày này</button>`:'')
     +(edit?`<div class="v1630-acts"${tpl?'':' style="grid-template-columns:1fr"'}><button type="button" class="v1630-btn pri" data-v1630="add"><i class="icon-plus"></i>Thêm bài</button>${tpl?'<button type="button" class="v1630-btn" data-v1630="tpl"><i class="icon-layout-template"></i>Template</button>':''}</div>${a.length?'<button type="button" class="v1630-btn dan" data-v1630="clear">Xóa ngày</button>':''}`:'');
@@ -25742,7 +25794,7 @@ function paint(force){
   const ae=document.activeElement;if(!force&&ae&&root.contains(ae)&&ae.tagName==='INPUT')return;
   if(view!=='muscle')mStop();
   const html=view==='muscle'?muscleHTML():view==='day'?dayHTML():weekHTML();
-  if(force||root._sig!==html){root._sig=html;root.innerHTML=html;mark(root);if(view==='muscle')initBody();}
+  if(force||root._sig!==html){root._sig=html;root.innerHTML=html;mark(root);if(view==='muscle')initBody();else hydB(root);}
 }
 let queued=false;const queue=()=>{if(queued)return;queued=true;requestAnimationFrame(()=>{queued=false;try{paint();}catch(e){console.error('v1630 sched',e);}});};
 const page=document.getElementById('page-schedule');
@@ -26621,14 +26673,15 @@ class MM25 {
       this.masks[v.key][id] = x.getImageData(0, 0, this.CW, this.H).data;
     }
   }
+  ready = { l: 1 };
   loadMasks(v) {
     const k = v.key, ld = u => new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = u; });
     ld('./mm/base-' + k + '.png').then(b => {
-      if (!b) return; const c = document.createElement('canvas'); c.width = b.width; c.height = b.height; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(b, 0, 0);
+      if (!b) { this.ready[k] = 1; return; } const c = document.createElement('canvas'); c.width = b.width; c.height = b.height; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(b, 0, 0);
       const d = x.getImageData(0, 0, c.width, c.height).data; let ax = 1e9, bx = -1, ay = 1e9, by = -1;
       for (let y = 0; y < c.height; y++) for (let xx = 0; xx < c.width; xx++) { const i = (y * c.width + xx) * 4; if ((d[i] + d[i + 1] + d[i + 2]) / 3 < 222) { if (xx < ax) ax = xx; if (xx > bx) bx = xx; if (y < ay) ay = y; if (y > by) by = y; } }
       const sc = (v.bb[3] - v.bb[2]) / (by - ay), tx = (v.bb[0] + v.bb[1]) / 2 - (ax + bx) / 2 * sc, ty = v.bb[2] - ay * sc;
-      HAS[k].forEach(id => ld('./mm/' + id + '-' + k + '.png').then(im => { if (!im) return; const m = document.createElement('canvas'); m.width = this.CW; m.height = this.H; const mx = m.getContext('2d', { willReadFrequently: true }); mx.imageSmoothingQuality = 'high'; mx.setTransform(sc, 0, 0, sc, tx, ty); mx.drawImage(im, 0, 0); this.masks[k][id] = mx.getImageData(0, 0, this.CW, this.H).data; this.dirty = true; }));
+      Promise.all(HAS[k].map(id => ld('./mm/' + id + '-' + k + '.png').then(im => { if (!im) return; const m = document.createElement('canvas'); m.width = this.CW; m.height = this.H; const mx = m.getContext('2d', { willReadFrequently: true }); mx.imageSmoothingQuality = 'high'; mx.setTransform(sc, 0, 0, sc, tx, ty); mx.drawImage(im, 0, 0); this.masks[k][id] = mx.getImageData(0, 0, this.CW, this.H).data; this.dirty = true; }))).then(() => { this.ready[k] = 1; });
     });
   }
   draw(v, delta, ctx, alpha) {
