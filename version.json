@@ -1,7 +1,7 @@
 {
- "latest": "18.42",
+ "latest": "18.43",
  "minRequired": "",
  "maintenance": false,
  "maintenanceMessage": "",
- "notes": "18.42: Lịch tập: chạm vào ngày là thấy ngay nhóm cơ và hình cơ thể. Xem buổi: bài nào cũng có hình cơ chính, Xem kết quả chuyển lên đầu."
+ "notes": "18.43: Màn Tập có hình cạnh tên bài, chạm vào xem hình lớn, cơ chính và cơ phụ. Có cả ở superset, tri set và khi kèm khách."
 }
