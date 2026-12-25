@@ -1,7 +1,7 @@
 {
- "latest": "18.43",
+ "latest": "18.45",
  "minRequired": "",
  "maintenance": false,
  "maintenanceMessage": "",
- "notes": "18.43: Màn Tập có hình cạnh tên bài, chạm vào xem hình lớn, cơ chính và cơ phụ. Có cả ở superset, tri set và khi kèm khách."
+ "notes": "18.45: Home hiện hình nhóm cơ của buổi. Lịch tập có nút Nhóm cơ: xem set còn lại trong tuần và nhóm nào đang lên, đang tụt."
 }
