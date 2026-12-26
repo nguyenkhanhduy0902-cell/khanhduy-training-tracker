@@ -1,7 +1,7 @@
 {
- "latest": "18.51",
+ "latest": "18.52",
  "minRequired": "",
  "maintenance": false,
  "maintenanceMessage": "",
- "notes": "18.51: Sửa app bị khựng ở Tiến độ và Ăn uống. Home có thanh calo đã ăn và còn lại, nước nằm cùng thẻ, cân nặng có biểu đồ 4 tuần. Chia bữa có nút cộng trừ, sửa ô nào chỉ ô đó đổi. Gồm cả màn Ăn uống mới của 18.49."
+ "notes": "18.52: Mục tiêu calo trên Home luôn đúng số đã chốt. Tuần ăn thiếu hoặc dư thì có chấm cạnh số calo và thông báo, tự chọn có bù (trừ) hay không."
 }

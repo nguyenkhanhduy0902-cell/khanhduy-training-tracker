@@ -4819,7 +4819,7 @@ body.auth-locked #appShell[data-tt-master-ui]{display:none}
   <div class="toast" id="toast"></div>
 
   <script>
-    const APP_VERSION = '18.51';
+    const APP_VERSION = '18.52';
     // V11.1.1 Desktop Stability: core scope is intentionally global so legacy patch layers can extend the same runtime.
     const STORAGE_KEY = 'gymTrackerV1';
     const CLOUD_KEY = 'gymTrackerCloudV1';
@@ -12969,7 +12969,7 @@ window.TRUE_TRAIN_CLOCK=(()=>{
 </script>
 <script id="tt1822-core">
 /* 18.22 · Một mục tiêu calo cho mỗi ngày, dùng chung cho Home, Ghi món, Lịch sử:
-   mục tiêu gốc (± Ăn theo ngày tập) + bù tuần cho hôm nay và các ngày còn lại.
+   mục tiêu gốc (± Ăn theo ngày tập). 18.52: bù tuần chỉ là ĐỀ XUẤT, chỉ cộng vào hôm nay khi người dùng chọn Có (personalNutrition.weekChoice).
    Ăn theo ngày tập: 1 số chênh lệch, tổng tuần giữ nguyên, phần chênh dồn vào carb; mặc định tắt.
    Ngày đã qua giữ phần chênh đã chốt (personalNutrition.trainingDayCycle.frozen) nên đổi cài đặt/lịch sau này không làm sai số cũ. */
 (()=>{'use strict';
@@ -13007,19 +13007,29 @@ function freeze(all){const c=cfg(),n=pn();if(!n||(!c.on&&!all))return 0;const t=
 function goalFor(k){const b=baseET(k)||{},off=offsetFor(k);
  return Object.assign({},b,{calories:R(+b.calories||0)+off,protein:R(+b.protein||0),carb:Math.max(0,R((+b.carb||0)+off/4)),fat:R(+b.fat||0)});}
 function mealsOf(log){return new Set((log.entries||[]).map(e=>String(e&&e.meal||''))).size;}
-function week(anchor){const t=todayK(),m=monOf(isK(anchor)?anchor:t),n=pn()||{},logs=n.dailyLogs||{};freeze(false);const days=[];
+/* 18.52 · Bù tuần theo lựa chọn từng ngày. Chỉ tính các ngày từ lần đổi mục tiêu gần nhất (targetMeta.at). */
+const MINADJ=50;
+function startK(){try{const a=pn().targetMeta.at,d=new Date(a);return a&&!isNaN(d)?ymd(d):'';}catch(_){return '';}}
+function choices(){const n=pn(),c=n&&n.weekChoice;return c&&typeof c==='object'&&!Array.isArray(c)?c:{};}
+function picked(prop){const c=choices()[todayK()];return c&&prop&&c.s===Math.sign(prop)?(c.v==='y'?'y':'n'):'';}
+function choose(v){const n=pn(),t=todayK(),W=week(t);if(!n||!W.prop)return false;const c=Object.assign({},choices()),lim=ymd(add(pd(t),-14)),had=n.weekChoice;
+ Object.keys(c).forEach(k=>{if(k<lim)delete c[k];});c[t]={v:v==='y'?'y':'n',s:Math.sign(W.prop),adj:W.prop,at:new Date().toISOString()};n.weekChoice=c;
+ let ok=true;try{ok=saveState()!==false;}catch(e){ok=false;console.error('tt1852 save',e);}if(!ok){if(had===undefined)delete n.weekChoice;else n.weekChoice=had;}return ok;}
+/* phần bù đã nhận của một ngày cũ, để không báo "ăn dư" khi ăn đúng số đã bù */
+function takenOn(k){const c=choices()[k];return c&&c.v==='y'&&k<todayK()?R(+c.adj||0):0;}
+function week(anchor){const t=todayK(),st=startK(),m=monOf(isK(anchor)?anchor:t),n=pn()||{},logs=n.dailyLogs||{};freeze(false);const days=[];
  for(let i=0;i<7;i++){const d=add(m,i),k=ymd(d),log=logs[k],has=!!(log&&Array.isArray(log.entries)&&log.entries.length),s=has?(API.totals(k)||{}):{},g=goalFor(k),kcal=R(+s.calories||0);
   days.push({k,i,d,name:DN[i],date:d.getDate()+'/'+(d.getMonth()+1),past:k<t,today:k===t,type:typeOf(k),off:offsetFor(k),goal:R(+g.calories||0),goalP:R(+g.protein||0),kcal,protein:+s.protein||0,meals:has?mealsOf(log):0,has,blank:k<t&&kcal<(+g.calories||0)*.3});}
- const done=days.filter(x=>x.past&&!x.blank),left=days.filter(x=>!x.past),diff=done.reduce((a,x)=>a+x.goal-x.kcal,0),raw=left.length?diff/left.length:0,adj=left.length?R(Math.max(-300,Math.min(300,raw))):0;
- return {mon:m,days,adj,diff:R(diff),nLeft:left.length,capped:Math.abs(raw)>300,budget:days.reduce((a,x)=>a+x.goal,0),used:days.filter(x=>x.past||x.today).reduce((a,x)=>a+x.kcal,0)};}
-function targetFor(k){const g=goalFor(k),t=todayK();if(k<t||pd(k)>add(monOf(t),6))return g;
+ const done=days.filter(x=>x.past&&!x.blank&&x.k>=st),left=days.filter(x=>!x.past),diff=done.reduce((a,x)=>a+x.goal-x.kcal,0),raw=left.length?diff/left.length:0,p0=left.length&&left[0].today?R(Math.max(-300,Math.min(300,raw))):0,prop=Math.abs(p0)>=MINADJ?p0:0,pick=picked(prop),adj=pick==='y'?prop:0;
+ return {mon:m,days,adj,prop,pick,diff:R(diff),nLeft:left.length,capped:Math.abs(raw)>300,budget:days.reduce((a,x)=>a+x.goal,0),used:days.filter(x=>x.past||x.today).reduce((a,x)=>a+x.kcal,0)};}
+function targetFor(k){const g=goalFor(k),t=todayK();if(k!==t)return g;
  const adj=week(t).adj;if(!adj)return g;const C=+g.carb||0,F=+g.fat||0,ek=C*4+F*9;
  return Object.assign({},g,{calories:g.calories+adj,carb:ek?Math.max(0,R(C+adj*(C*4/ek)/4)):C,fat:ek?Math.max(0,R(F+adj*(F*9/ek)/9)):F});}
 function setCycle(patch){const c=cfg();freeze(true);if(patch&&Number.isFinite(+patch.delta))c.delta=Math.max(0,Math.min(800,R(+patch.delta)));
  try{saveState();}catch(e){console.error('tt1822 save',e);}return c;}
 API.effectiveTarget=function(date){try{if(!isK(date))return baseET.apply(this,arguments);const b=baseET(date);if(!b||!(+b.calories>0))return b;return targetFor(date);}
  catch(e){console.error('tt1822 target',e);return baseET.apply(this,arguments);}};
-window.TT1822={version:'18.22',cfg,counts,offsets,typeOf,offsetFor,goalFor,targetFor,week,setCycle,baseTarget:k=>baseET(k),todayK,ymd,pd,monOf,add};
+window.TT1822={version:'18.52',choose,takenOn,cfg,counts,offsets,typeOf,offsetFor,goalFor,targetFor,week,setCycle,baseTarget:k=>baseET(k),todayK,ymd,pd,monOf,add};
 })();
 </script>
 
@@ -24631,6 +24641,21 @@ html body #appShell #page-dashboard#page-dashboard#page-dashboard .t49 .bx{backg
 html body #appShell #page-dashboard#page-dashboard#page-dashboard .t49 .gl{display:flex;justify-content:space-between;align-items:baseline;gap:8px;color:#b9bdb5}
 html body #appShell #page-dashboard#page-dashboard#page-dashboard .t49 .gl b{font-size:34px;line-height:1.1;font-weight:700;color:#F5F6F2}
 html body #appShell #page-dashboard#page-dashboard#page-dashboard .t49 .br{display:flex;gap:8px;margin-top:10px}
+/* 18.52 · số mục tiêu chạm được, chấm đề xuất, câu hỏi bù / trừ */
+html body #appShell #page-dashboard#page-dashboard#page-dashboard .t49 .gl .t52-n{text-align:right;color:#b9bdb5;font-size:14px;min-height:44px;margin:-4px 0}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard .t49 .gl .t52-n span{display:block;white-space:nowrap}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard .t49 .gl .t52-n i{display:inline-block;width:9px;height:9px;margin-left:5px;border-radius:50%;background:#C6FF3D;vertical-align:14px}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard .t49 .gl .t52-n small{display:block;font-size:13px;color:#b9bdb5}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard .t49 .gl .t52-n small em{font-style:normal;font-weight:600;color:#C6FF3D}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard .t49 .t52-q{margin-top:10px;padding:14px;border-radius:14px;background:#1D201D}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard .t49 .t52-q>b{display:block;font-size:15px;line-height:1.4;font-weight:600}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard .t49 .t52-q>small{display:block;margin-top:4px;font-size:13px;color:#b9bdb5}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard .t49 .t52-two button.no{background:#34383a;color:#F5F6F2}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard .t49 .t52-two button.ye{background:#C6FF3D;color:#131700}
+html body .t52-two{display:flex;gap:8px;margin-top:12px}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard .t52-two button,html body .t28-pn .t52-two button{flex:1;height:44px;padding:0;border:0;border-radius:12px;font-size:15px;font-weight:600;text-align:center}
+html body .t28-pn .t52-two button.no{background:#34383a;color:#F5F6F2}
+html body .t28-pn .t52-two button.ye{background:#C6FF3D;color:#131700}
 html body #appShell #page-dashboard#page-dashboard#page-dashboard .t49 .br .tk{position:relative;flex:1;min-width:0;height:56px;border-radius:18px;background:#292c26;overflow:hidden;font-size:19px;font-weight:700}
 html body #appShell #page-dashboard#page-dashboard#page-dashboard .t49 .br .tk i{position:absolute;left:0;top:0;bottom:0;min-width:max-content;padding:0 9px;box-sizing:border-box;border-radius:18px;background:#C6FF3D;color:#131700;font-style:normal;display:flex;align-items:center;justify-content:center}
 html body #appShell #page-dashboard#page-dashboard#page-dashboard .t49 .br .tk u{position:absolute;right:14px;top:0;bottom:0;display:flex;align-items:center;text-decoration:none;color:#F5F6F2}
@@ -24985,7 +25010,7 @@ function setTab(t){U.tab=t;const n=pn(),a={log:'today',menu:'today',goal:'macro'
 function setTarget(v,source,extra){const n=pn(),t=today(),old=clone(n.currentTarget),bk=clone({t:n.currentTarget,m:n.targetMeta,g:n.goalSet,w:n.weightPlan,mc:n.macro,td:n.tdee,mp:n.mealPlan}),snap=[],had=!isNew(),td=n.dailyLogs[t],ts=td?clone(td.targetSnapshot):undefined;
  try{if(had)Object.keys(n.dailyLogs||{}).forEach(k=>{const d=n.dailyLogs[k];if(k<t&&d&&Array.isArray(d.entries)&&d.entries.length&&!d.targetSnapshot){d.targetSnapshot={calories:R(num(old.calories)),protein:R(num(old.protein)),carb:R(num(old.carb)),fat:R(num(old.fat))};snap.push(k);}});
   n.currentTarget=Object.assign({},n.currentTarget,v);if(td&&td.targetSnapshot)Object.assign(td.targetSnapshot,v);
-  n.targetMeta={source,values:{calories:v.calories,protein:v.protein,carb:v.carb,fat:v.fat},at:new Date().toISOString(),v:1};n.goalSet=true;if(extra)extra(n);if(!save())throw new Error('save');return true;}
+  n.targetMeta={source,values:{calories:v.calories,protein:v.protein,carb:v.carb,fat:v.fat},at:had&&n.targetMeta&&n.targetMeta.at&&['calories','protein','carb','fat'].every(k=>R(num(old&&old[k]))===R(num(v[k])))?n.targetMeta.at:new Date().toISOString(),v:1};n.goalSet=true;if(extra)extra(n);if(!save())throw new Error('save');return true;}
  catch(e){console.error('tt46 target',e);n.currentTarget=bk.t;if(bk.m===undefined)delete n.targetMeta;else n.targetMeta=bk.m;n.goalSet=bk.g;if(bk.w===undefined)delete n.weightPlan;else n.weightPlan=bk.w;if(bk.mp===undefined)delete n.mealPlan;else n.mealPlan=bk.mp;n.macro=bk.mc;n.tdee=bk.td;snap.forEach(k=>{n.dailyLogs[k].targetSnapshot=null;});if(td)td.targetSnapshot=ts;say('Không lưu được, mục tiêu cũ vẫn giữ nguyên');return false;}}
 /* ---------- mở màn ---------- */
 function openTdee(){const t=g(()=>pn().tdee,{})||{},nw=isNew(),v=(k)=>nw&&!pn().tdeeFilled&&!g(()=>TRUE_TRAIN_PROFILE.read()[k],'')?'':(t[k]==null?'':String(R(num(t[k])*10)/10).replace('.',',')),w=curW();
@@ -25069,7 +25094,7 @@ const M=window.TRUE_TRAIN_V179_MEAL;if(M){const oS=M.openSearch,oW=M.openWater;
  M.openSearch=function(meal,date){if(!mq.matches)return oS.apply(M,arguments);if(!nutActive())g(()=>showPage('nutrition'));if(pn().activeTab==='library')setTab('log');openAdd(date||null);};
  M.openWater=function(){if(!mq.matches)return oW.apply(M,arguments);openWater(true);};}
 function start(){ensure();const p=document.getElementById('page-nutrition');if(p)new MutationObserver(queue).observe(p,{attributes:true,attributeFilter:['class']});mq.addEventListener&&mq.addEventListener('change',queue);document.addEventListener('visibilitychange',queue);setInterval(queue,2000);queue();}
-window.TT1846={version:'18.51',paint:()=>paint(true),openAdd,openTdee:()=>{g(()=>showPage('nutrition'));openTdee();},setTarget,weighs,curW,plan:wplan,dayPlan,groups,state:()=>U};
+window.TT1846={version:'18.52',paint:()=>paint(true),openAdd,openTdee:()=>{g(()=>showPage('nutrition'));openTdee();},setTarget,weighs,curW,plan:wplan,dayPlan,groups,state:()=>U};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();
 </script>
@@ -27060,7 +27085,7 @@ function notes(){
     const d=at(k),date=iso(d),di=(d.getDay()+6)%7,day=FULL[di],when=k===1?'Hôm qua':SHORT[di]+' '+dm(d),pre=k===1?'Hôm qua ':day+' ';
     const p=planOf(day);
     if(p&&!trainedOn(date,day))out.push({id:'miss:'+date,k,type:'miss',when,date,day,name:p.name||day,title:pre+'lỡ '+(p.name||'buổi tập'),text:'Tập bù vào hôm nay hoặc bỏ qua buổi này.',act:'Tập bù'});
-    const n=nut(date),eat=num(n.s.calories),tk=num(n.t.calories),sp=num(n.s.protein),tp=num(n.t.protein);
+    const n=nut(date),eat=num(n.s.calories),tk=num(n.t.calories)+num(g(()=>window.TT1822.takenOn(date),0)),sp=num(n.s.protein),tp=num(n.t.protein);
     if(tk>0&&anyLog){
       if(eat<tk*0.3)out.push({id:'low:'+date,k,type:'low',when,date,title:pre+'chưa ghi đủ bữa ăn',text:(eat>0?'Mới ghi '+f0(eat)+' kcal. ':'Chưa ghi món nào. ')+'Ghi bù để calo tuần tính đúng.',act:'Ghi bù'});
       else{
@@ -27069,23 +27094,35 @@ function notes(){
       }
     }
   }
+  const w52=wk52();if(w52)out.push({id:'wk52:'+iso(td0),k:0,type:'wk52',when:'Hôm nay',title:w52.title,text:w52.text,html:w52.btns,ans:!!w52.pick});
   const ws=weekStart(),lm=new Date(ws.getTime()-7*864e5);let pl=0,dn=0;
   for(let i=0;i<7;i++){const d=new Date(lm.getTime()+i*864e5);if(planOf(FULL[i])){pl++;if(trainedOn(iso(d),FULL[i]))dn++;}}
   const ls=new Date(lm.getTime()+6*864e5),kk=Math.round((td0-ls)/864e5);
   if(pl>0&&dn>=pl&&kk>=1&&kk<=7)out.push({id:'week:'+iso(lm),k:kk,type:'week',when:'CN '+dm(ls),title:'Tuần trước tập đủ '+dn+'/'+pl+' buổi',text:'Giữ nhịp này cho tuần này nha.'});
   return out.sort((a,b)=>a.k-b.k);
 }
+/* 18.52 · Đề xuất bù / trừ calo tuần: dùng chung cho chấm trên Home và màn Thông báo */
+let ask52=false;
+function wk52(){const X=window.TT1822,W=g(()=>X.week(),null);if(!W||!W.prop)return null;const b=num(g(()=>X.goalFor(X.todayK()).calories,0));if(!(b>0))return null;
+  const p=W.prop,up=p>0,to=b+p,vb=up?'bù':'trừ',d=f0(Math.abs(W.diff)),a=f0(Math.abs(p)),B=(k,t,c)=>'<button type="button" class="'+c+'" data-t52="'+k+'">'+t+'</button>';
+  return {p,up,b,to,pick:W.pick,title:'Tuần này '+(up?'còn thiếu ':'ăn dư ')+d+' kcal',
+    q:'Tuần này '+(up?'còn thiếu ':'ăn dư ')+d+' kcal, có muốn '+vb+' không?',
+    text:W.pick==='y'?'Đã '+vb+'. Hôm nay '+f0(to)+' kcal.':W.pick==='n'?'Không '+vb+'. Hôm nay giữ '+f0(b)+' kcal.':(W.nLeft>1?(up?'Bù':'Trừ')+' mỗi ngày '+a+' kcal: hôm nay ':(up?'Bù':'Trừ')+' '+a+' kcal: hôm nay ')+f0(b)+' → '+f0(to)+'.'+(W.capped?' Tối đa 300 kcal mỗi ngày.':''),
+    two:'<div class="t52-two">'+B('n','Không','no')+B('y','Có, '+vb,'ye')+'</div>',
+    btns:W.pick&&!re52?'<button type="button" class="ac" data-t52="re">Đổi lại</button>':'<div class="t52-two">'+B('n','Không','no')+B('y','Có, '+vb,'ye')+'</div>'};}
+let re52=false;
+function choose52(v){const ok=g(()=>window.TT1822.choose(v),false);re52=false;ask52=false;if(!ok)g(()=>toast('Chưa lưu được, thử lại'));else if(!bellOpen)markRead(['wk52:'+iso(new Date())]);if(bellOpen)paintPanel();paint(true);}
 let bellOpen=false,panelEl=null;
 function panelHTML(){
   const st=nst(),L=notes(),nw=L.filter(x=>!st.read.includes(x.id)),old=L.filter(x=>st.read.includes(x.id));
-  const it=x=>'<div class="it"><i class="'+(x.type==='miss'?'miss':'')+'"'+(st.read.includes(x.id)?' style="visibility:hidden"':'')+'></i><div><div class="tr"><b>'+esc(x.title)+'</b><small>'+esc(x.when)+'</small></div><p>'+esc(x.text)+'</p>'+(x.act?'<button type="button" class="ac" data-t28-act="'+esc(x.id)+'">'+esc(x.act)+'</button>':'')+'</div></div>';
+  const it=x=>'<div class="it"><i class="'+(x.type==='miss'?'miss':'')+'"'+(st.read.includes(x.id)||x.ans?' style="visibility:hidden"':'')+'></i><div><div class="tr"><b>'+esc(x.title)+'</b><small>'+esc(x.when)+'</small></div><p>'+esc(x.text)+'</p>'+(x.act?'<button type="button" class="ac" data-t28-act="'+esc(x.id)+'">'+esc(x.act)+'</button>':'')+(x.html||'')+'</div></div>';
   const back='<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
   return '<div class="hd"><button type="button" class="bk" data-t28="close" aria-label="Quay lại">'+back+'</button><button type="button" class="all" data-t28="all"'+(nw.length?'':' disabled')+'>Đọc hết</button></div><h2>Thông báo</h2><div class="ls">'
     +(L.length?(nw.length?'<div class="cap">MỚI</div><div class="box">'+nw.map(it).join('')+'</div>':'')+(old.length?'<div class="cap'+(nw.length?' b':'')+'">TRƯỚC ĐÓ</div>'+old.map(it).join(''):''):'<div class="em">Chưa có thông báo nào trong 7 ngày qua.</div>')+'</div>';
 }
 function paintPanel(){if(!bellOpen){if(panelEl){panelEl.remove();panelEl=null;}return;}if(!panelEl){panelEl=document.createElement('div');panelEl.className='t28-pn';panelEl.setAttribute('role','dialog');panelEl.setAttribute('aria-label','Thông báo');panelEl.setAttribute('data-tt-master-ui','');document.body.appendChild(panelEl);}panelEl.innerHTML=panelHTML();mark(panelEl);}
 function markRead(ids){const st=nst();ids.forEach(id=>{if(!st.read.includes(id))st.read.push(id);});nsave(st);}
-function closeBell(){if(!bellOpen)return;markRead(notes().map(x=>x.id));bellOpen=false;paintPanel();paint(true);}
+function closeBell(){if(!bellOpen)return;markRead(notes().map(x=>x.id));bellOpen=false;re52=false;paintPanel();paint(true);}
 function doAct(x){
   markRead([x.id]);bellOpen=false;paintPanel();
   if(x.type==='miss'){g(()=>{if(!state.currentWorkout)state.currentDay=x.day;saveState({cloudDirty:false});});g(()=>showPage('workout'));}
@@ -27094,6 +27131,7 @@ function doAct(x){
 }
 document.addEventListener('click',e=>{
   if(!panelEl||!(e.target instanceof Element)||!panelEl.contains(e.target))return;
+  const c52=e.target.closest('[data-t52]');if(c52){if(c52.dataset.t52==='re'){re52=true;paintPanel();}else choose52(c52.dataset.t52);return;}
   const b=e.target.closest('[data-t28],[data-t28-act]');if(!b)return;
   if(b.dataset.t28==='close'){if(!popBack())closeBell();}
   else if(b.dataset.t28==='all'){markRead(notes().map(x=>x.id));paintPanel();}
@@ -27142,7 +27180,7 @@ function html(page){
   /* 18.27 · Home v3: đọc dữ liệu có sẵn (TRUE_TRAIN_DS_DASH.weekRows, historyThisWeek, state.currentWorkout, nutrition, bodyProgress). Không ghi dữ liệu. */
   const now=new Date(),n=name(),hr=hero(page),ti=todayIdx();
   if(sel==null||sel<0||sel>6)sel=ti;
-  const st28=nst(),L28=notes(),unread=L28.some(x=>!st28.read.includes(x.id)),ym=L28.find(x=>x.type==='miss'&&x.k===1);
+  const st28=nst(),L28=notes(),unread=L28.some(x=>!x.ans&&!st28.read.includes(x.id)),ym=L28.find(x=>x.type==='miss'&&x.k===1);
   const missRow=ym&&!hl().hidden.includes('miss')&&st28.hide!==iso(now)?'<div class="t28-miss" role="status"><i></i><span>'+esc(ym.title)+'</span><button type="button" data-v1631="makeup">Tập bù</button><button type="button" class="x" data-v1631="hidemiss" aria-label="Ẩn nhắc lỡ buổi">×</button></div>':'';
   const head='<div class="v1631-head"><div style="min-width:0"><div class="v1631-k">'+esc(FULL[ti].toUpperCase())+' · '+dm(now)+'</div><h1>'+(n?'Chào '+esc(n):'Hôm nay')+'</h1></div><div class="t29-hr"><button type="button" class="t28-bell" data-v1631="bell" aria-label="Thông báo'+(unread?', có tin chưa đọc':'')+'"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7M10 20a2 2 0 0 0 4 0"/></svg>'+(unread?'<i></i>':'')+'</button><button type="button" class="v1631-av" data-v1631="profile" aria-label="Mở hồ sơ">'+esc((Array.from(n)[0]||'T').toLocaleUpperCase('vi-VN'))+'</button></div></div>'+missRow;
   const rows=week(),hw=g(()=>historyThisWeek(),[])||[],cw=g(()=>state.currentWorkout,null);
@@ -27177,7 +27215,8 @@ function html(page){
   const wm=num(g(()=>window.TRUE_TRAIN_MEAL_UI_V1519.day(dt,false).waterMl,0)),wg=num(g(()=>state.personalNutrition.currentTarget.waterMl,0))||num(g(()=>state.personalNutrition.waterTargetMl,0))||2500;
   const HD=hl().hidden,L49=window.TT1849,pc=[['Protein','protein'],['Carb','carb'],['Fat','fat']].map(([l,k])=>'<div><b>'+f0(nu.s[k])+'</b>'+(num(nu.t[k])>0?' <em>/ '+f0(nu.t[k])+' g</em>':' <em>g</em>')+'<small>'+l+'</small></div>').join('');
   /* 18.50 · Thẻ calo (mục tiêu, thanh đã ăn / còn lại, nước, P C F), thẻ cân, rồi kết luận tuần */
-  const inR=tk>0&&left>=0&&fr<=.68,calo='<section class="t49"><div class="bx"><div class="gl"><span>'+(tk>0?'Mục tiêu':'Chưa đặt mục tiêu')+'</span>'+(tk>0?'<span><b>'+f0(tk)+'</b> kcal</span>':'')+'</div>'
+  const w52=tk>0?wk52():null,num52=w52?'<button type="button" class="t52-n" data-v1631="wk52" aria-expanded="'+ask52+'" aria-label="Mục tiêu '+f0(tk)+' kcal. '+esc(w52.pick?w52.text+' Chạm để đổi':w52.title+'. Chạm để chọn')+'"><span><b>'+f0(tk)+'</b> kcal'+(w52.pick?'':'<i></i>')+'</span>'+(w52.pick==='y'?'<small>'+f0(w52.b)+' <em>'+(w52.up?'+':'−')+f0(Math.abs(w52.p))+'</em></small>':'')+'</button>':'';
+  const inR=tk>0&&left>=0&&fr<=.68,calo='<section class="t49"><div class="bx"><div class="gl"><span>'+(tk>0?'Mục tiêu':'Chưa đặt mục tiêu')+'</span>'+(num52||(tk>0?'<span><b>'+f0(tk)+'</b> kcal</span>':''))+'</div>'+(w52&&ask52?'<div class="t52-q"><b>'+esc(w52.q)+'</b><small>'+f0(w52.b)+' → '+f0(w52.to)+' kcal'+(w52.pick?'':', chỉ áp dụng hôm nay')+'</small>'+w52.two+'</div>':'')
    +'<div class="br"><button type="button" class="tk" data-v1631="food" aria-label="Đã ăn '+f0(eat)+' kcal, thêm món ăn">'+(inR?'<u>'+f0(left)+'</u>':'')+'<i style="width:'+(fr*100).toFixed(1)+'%">'+f0(eat)+'</i></button><button type="button" class="pl" data-v1631="food" aria-label="Thêm món ăn">+</button></div>'
    +'<div class="cp"><span>Đã ăn</span>'+(tk>0?'<span class="'+(left<0?'ov':'')+'">'+(left<0?'Vượt '+f0(-left):inR?'Còn lại':'Còn lại '+f0(left))+'</span>':'')+'</div>'
    +'<button type="button" class="ww" data-v1631="water" aria-label="Thêm nước"><u><i style="width:'+Math.min(100,wg>0?wm/wg*100:0).toFixed(1)+'%"></i></u><span>Nước <b>'+String(Math.round(wm/10)/100).replace('.',',')+'</b> / '+f1(wg/1000)+' L</span><em aria-hidden="true">+</em></button><div class="pc">'+pc+'</div></div>'
@@ -27205,12 +27244,14 @@ document.addEventListener('click',e=>{
   if((el=t.closest('[data-v1631-tab]'))){tab=el.dataset.v1631Tab;paint(true);return;}
   if((el=t.closest('[data-v1631-sel]'))){sel=Number(el.dataset.v1631Sel);paint(true);return;}
   if((el=t.closest('[data-v1631-day]'))){const k=el.dataset.v1631Day;g(()=>{state.scheduleEditorDay=k;saveState({cloudDirty:false});});g(()=>showPage('schedule'));/* 18.8: lớp lịch cũ tự nhảy về hôm nay ở khung hình đầu sau showPage, nên mở ngày đã chọn sau đó */requestAnimationFrame(()=>requestAnimationFrame(()=>setTimeout(()=>g(()=>window.TRUE_TRAIN_V1630_SCHED.open(k)),0)));return;}
+  if((el=t.closest('[data-t52]'))){choose52(el.dataset.t52);return;}
   if(!(el=t.closest('[data-v1631]')))return;
   switch(el.dataset.v1631){
     case 'primary':{const b=page.querySelector('.ttds-dash [data-ttds-primary]');if(b)b.click();else g(()=>showPage('workout'));break;}
     case 'food':{const b=page.querySelector('.ttds-dash [data-ttds-addfood]');if(b)b.click();else g(()=>showPage('nutrition'));break;}
     case 'profile':g(()=>window.TRUE_TRAIN_PROFILE.open(false));break;
     case 'fig':if(selM)g(()=>window.TRUE_TRAIN_V1844.open(selM.title,selM.src));break;
+    case 'wk52':ask52=!ask52;paint(true);break;
     case 'bell':bellOpen=true;paintPanel();pushBack();break;
     case 'edit':editOpen=true;paintEdit();pushBack();break;
     case 'makeup':{const x=notes().find(n=>n.type==='miss'&&n.k===1);if(x)doAct(x);break;}
@@ -27251,7 +27292,7 @@ const page=document.getElementById('page-dashboard');
 if(page)new MutationObserver(queue).observe(page,{childList:true,subtree:true});
 if(mq.addEventListener)mq.addEventListener('change',queue);else if(mq.addListener)mq.addListener(queue);
 document.addEventListener('visibilitychange',queue);
-const base=showPage;showPage=function(id){document.documentElement.classList.remove('v1800-wlog');if(bellOpen&&id!=='dashboard'){bellOpen=false;paintPanel();}if(editOpen&&id!=='dashboard'){editOpen=false;paintEdit();}if(id==='dashboard')sel=null;const out=base.apply(this,arguments);queue();return out;};
+const base=showPage;showPage=function(id){document.documentElement.classList.remove('v1800-wlog');if(bellOpen&&id!=='dashboard'){bellOpen=false;paintPanel();}if(editOpen&&id!=='dashboard'){editOpen=false;paintEdit();}if(id==='dashboard')sel=null;ask52=false;const out=base.apply(this,arguments);queue();return out;};
 /* 18.7: Home vẽ lại sau mỗi lần lưu dữ liệu (thêm món, nước, đồng bộ), trước đây chỉ vẽ lại khi đổi trang nên số calo bị cũ. paint() tự bỏ qua khi không ở Home. */
 const baseSave187=saveState;saveState=function(){const out=baseSave187.apply(this,arguments);queue();return out;};
 window.TRUE_TRAIN_V1631_DASH={version:'16.31',paint,logWeight};
