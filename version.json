@@ -1,7 +1,7 @@
 {
- "latest": "18.49",
+ "latest": "18.50",
  "minRequired": "",
  "maintenance": false,
  "maintenanceMessage": "",
- "notes": "18.49: Màn Ăn uống mới: chia bữa, thực đơn gợi ý sẵn, ăn lệch tự chia lại. Mục tiêu tính theo cân mong muốn. Home có kết luận tuần: nên ăn thêm hay bớt."
+ "notes": "18.50: Home có thanh calo đã ăn và còn lại, nước nằm cùng thẻ, cân nặng có biểu đồ 4 tuần. Chia bữa có nút cộng trừ, sửa ô nào chỉ ô đó đổi. Gồm cả màn Ăn uống mới của 18.49."
 }
