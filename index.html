@@ -4819,7 +4819,7 @@ body.auth-locked #appShell[data-tt-master-ui]{display:none}
   <div class="toast" id="toast"></div>
 
   <script>
-    const APP_VERSION = '18.50';
+    const APP_VERSION = '18.51';
     // V11.1.1 Desktop Stability: core scope is intentionally global so legacy patch layers can extend the same runtime.
     const STORAGE_KEY = 'gymTrackerV1';
     const CLOUD_KEY = 'gymTrackerCloudV1';
@@ -6374,7 +6374,8 @@ body.auth-locked #appShell[data-tt-master-ui]{display:none}
 
 
     /* ===== COACH TOOLS ===== */
-    function normalizeSearch(v=''){return String(v).normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase().trim();}
+    const ttNormMemo=new Map(); /* 18.51 */
+    function normalizeSearch(v=''){const s=String(v),hit=ttNormMemo.get(s);if(hit!==undefined)return hit;const out=s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/đ/g,'d').replace(/Đ/g,'D').toLowerCase().trim();if(s.length<200){if(ttNormMemo.size>6000)ttNormMemo.clear();ttNormMemo.set(s,out);}return out;}
     function normalizeVietnamese(v=''){return String(v).normalize('NFC').toLowerCase().trim().replace(/\s+/g,' ');}
     function queryHasVietnameseMarks(v=''){return /[àáạảãăằắặẳẵâầấậẩẫèéẹẻẽêềếệểễìíịỉĩòóọỏõôồốộổỗơờớợởỡùúụủũưừứựửữỳýỵỷỹđ]/i.test(String(v));}
     function foodSearchScore(food,query=''){
@@ -14778,7 +14779,7 @@ body:has(#page-dashboard.active) .app:not([data-tt-master-ui]){background:transp
   function searchIcon(){return `<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="8"></circle><path d="M21 21l-4.35 -4.35"></path></svg>`;}
   function aliasBlob(name){
     const key=v109Key(name),parts=[String(name||'')];
-    const add=ex=>{if(!ex||v109Key(ex.name)!==key)return;parts.push(ex.canonicalName||'');if(Array.isArray(ex.aliases))parts.push(...ex.aliases);};
+    const add=ex=>{if(!ex||(!ex.canonicalName&&!Array.isArray(ex.aliases))||v109Key(ex.name)!==key)return;parts.push(ex.canonicalName||'');if(Array.isArray(ex.aliases))parts.push(...ex.aliases);};
     (state.history||[]).forEach(h=>(h.exercises||[]).forEach(add));
     Object.values(state.schedule||{}).forEach(d=>(d.exercises||[]).forEach(add));
     return normalizeSearch(parts.filter(Boolean).join(' '));
@@ -15034,7 +15035,11 @@ body:has(#page-dashboard.active) .app:not([data-tt-master-ui]){background:transp
   function tt181CompletedSet(set){return typeof v109CompletedSet==='function'?v109CompletedSet(set):!!set?.done;}
 
   // Identity-aware Progress/PR read path. No History rewrite and no storage migration.
-  v109Key=function(ref=''){return tt181Resolve(state,ref).key;};
+  /* 18.51 · v109Key hay được gọi hàng nghìn lần một lượt: dùng chung một bảng tra, bỏ ngay khi lượt chạy kết thúc hoặc khi lưu */
+  let tt1851Idx=null,tt1851For=null;const tt1851Drop=()=>{tt1851Idx=tt1851For=null;};
+  const tt1851Shared=()=>{if(!tt1851Idx||tt1851For!==state){tt1851Idx=tt181BuildIndex(state);tt1851For=state;Promise.resolve().then(tt1851Drop);}return tt1851Idx;};
+  window.TT1851_DROP=tt1851Drop;
+  v109Key=function(ref=''){return tt181Resolve(state,ref,tt1851Shared()).key;};
   v109ExerciseHistory=function(ref){
     const idx=tt181BuildIndex(state),target=tt181Resolve(state,ref,idx),rows=[];
     (state.history||[]).forEach((h,historyIndex)=>{
@@ -15830,7 +15835,7 @@ body :is(.auth-logo,.sidebar-logo,.m116-mark,.logo):not([data-tt-master-ui]){bac
     root.querySelectorAll('button,input[type="button"]').forEach(button=>{
       const text=(button.textContent||button.value||'').trim(),label=button.getAttribute('aria-label')||'',attrs=button.getAttributeNames().join(' '),id=button.id||'';
       const destructive=/^\s*(?:delete|clear(?:\s+all)?|remove|xóa|xoá)\b/i.test(text)||/delete|xóa|xoá/i.test(label)||/data-[\w-]*(?:delete|clear|remove|del)(?:\s|$)/i.test(attrs)||/(?:delete|clear|resetAll|resetWorkout)/i.test(id)||button.classList.contains('danger')||button.matches('[data-train-timer-hide]');
-      if(destructive&&!button.classList.contains('tt153-profile-close'))button.classList.add('tt153-danger');
+      if(destructive&&!button.classList.contains('tt153-profile-close')&&!button.classList.contains('tt153-danger'))button.classList.add('tt153-danger');
     });
     const confirm=document.getElementById('confirmOk'),title=document.getElementById('confirmTitle');if(confirm){const destructive=/xóa|xoá|delete|clear|reset/i.test(title?.textContent||'');confirm.classList.toggle('tt153-danger',destructive);confirm.classList.toggle('danger',destructive);}
   }
@@ -15890,7 +15895,7 @@ body :is(.auth-logo,.sidebar-logo,.m116-mark,.logo):not([data-tt-master-ui]){bac
     const more=document.querySelector('#page-more .ttmore111');
     if(more){const label=more.querySelector('.ttmore111-label');if(label&&label.textContent!=='TRAINING & PROGRESS')label.textContent='TRAINING & PROGRESS';let footer=more.querySelector('.tt153-more-footer');if(!footer){footer=document.createElement('p');footer.className='tt153-more-footer';more.appendChild(footer);}const text=`TRUE TRAIN · ${VERSION} · ${status()}`;if(footer.textContent!==text)footer.textContent=text;}
     const coachMore=document.querySelector('#page-coach .m118-page:has([data-m118-tool]),#page-coach .m116-more');if(coachMore){addProfileCard(coachMore);if(!coachMore.querySelector('[data-tt153-settings]')){const links=document.createElement('div');links.className='tt153-coach-system';links.innerHTML='<button type="button" class="btn" data-tt153-settings>Settings</button> <button type="button" class="btn" data-tt153-data>Manage Data</button>';coachMore.appendChild(links);links.querySelector('[data-tt153-settings]').onclick=()=>{activePage='more';document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id==='page-more'));window.TRUE_TRAIN_V15111?.renderMobileSettings?.();decorate();};links.querySelector('[data-tt153-data]').onclick=()=>showPage('data');}}
-    document.querySelectorAll('[data-tt153-brand],.auth-logo img,.brand-logo-img,.sidebar-logo img,.m116-mark img,.ttset111-brand img,.ttset110-brand img,.v84-detail-brand img').forEach(img=>{img.classList.add('tt153-app-symbol');});
+    document.querySelectorAll('[data-tt153-brand],.auth-logo img,.brand-logo-img,.sidebar-logo img,.m116-mark img,.ttset111-brand img,.ttset110-brand img,.v84-detail-brand img').forEach(img=>{if(!img.classList.contains('tt153-app-symbol'))img.classList.add('tt153-app-symbol');});
     if(!owner())closeProfile(true);
   }
   function queueDecorate(){if(decorationQueued)return;decorationQueued=true;requestAnimationFrame(()=>{decorationQueued=false;decorate();});}
@@ -16439,7 +16444,7 @@ html body:not(.tt-ds-x) :is(#appShell,#authGate,.modal,.mobile-sheet,.tt111-shee
   if(!title){title=document.createElement('h2');title.setAttribute('data-tt-master-title','');title.innerHTML='<i class="fa-solid fa-chart-pie" aria-hidden="true"></i><span></span>';bar.prepend(title);mark(title);classes(title,'text-lg font-bold text-white flex items-center gap-2');}
   const label=bar.dataset.pageTitle||'Home';if(title.lastElementChild.textContent!==label)title.lastElementChild.textContent=label;
   const sync=document.getElementById('sidebarSync');if(sync&&!sync.querySelector('[data-tt-master-version]')){const badge=document.createElement('small');badge.setAttribute('data-tt-master-version','');badge.textContent=(typeof APP_VERSION!=='undefined'?APP_VERSION:'16.5')+' · UI2';sync.append(badge);mark(badge);}
-  for(const e of shell.querySelectorAll('.sidebar-nav button')){classes(e,'tab-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl font-medium text-sm transition-all duration-200');e.setAttribute('aria-current',e.classList.contains('active')?'page':'false');}
+  for(const e of shell.querySelectorAll('.sidebar-nav button')){classes(e,'tab-btn w-full flex items-center space-x-3 px-4 py-3 rounded-xl font-medium text-sm transition-all duration-200');const ac=e.classList.contains('active')?'page':'false';if(e.getAttribute('aria-current')!==ac)e.setAttribute('aria-current',ac);}
   icons(shell.querySelector('#desktopSidebar'));icons(bar);icons(document.getElementById('bottomNav'));
   for(const [id,name] of [['installBtn','download'],['cloudStatusBtn','cloud-arrow-up'],['backupBtn','floppy-disk'],['mobileDataBtn','gear']]){
    const button=document.getElementById(id);if(!button||button.querySelector('[data-tt-master-action-icon]'))continue;
@@ -17099,7 +17104,7 @@ html body .ttn19-sheet:not([data-tt-master-ui]){background:rgba(1,7,12,.72)!impo
     const l=page.querySelector('.ttn19-hero .ttn19-label');if(l&&l.textContent!=='Kcal hôm nay')l.textContent='Kcal hôm nay';
     const w=page.querySelector('.ttn19-water-copy > span');if(w&&w.textContent!=='Nước')w.textContent='Nước';
     const a=page.querySelector('#ttn19AddMeal > span:last-child');if(a&&a.textContent!=='Thêm bữa')a.textContent='Thêm bữa';
-    const t=page.querySelector('.ttn19-water-actions [data-water-custom]');if(t&&t.textContent!=='Tùy chỉnh')t.textContent='Tùy chỉnh';
+    const t=page.querySelector('.ttn19-water-actions [data-water-custom]');if(t&&t.textContent!=='Tùy chỉnh'&&t.textContent.trim()!=='Khác')t.textContent='Tùy chỉnh';
     page.querySelectorAll('.ttn19-group-copy b').forEach(b=>{const s=b.textContent.trim();const f=s.charAt(0)+s.slice(1).toLowerCase();if(b.textContent!==f)b.textContent=f;});
   }
   function paint(){
@@ -18262,7 +18267,7 @@ html body #appShell #page-progress .tti .tti-big.set{font-size:15px;line-height:
   /* ---------- Strength ---------- */
   function searchBlob(name){
     const key=v109Key(name),parts=[String(name||'')];
-    const add=ex=>{if(!ex||v109Key(ex.name)!==key)return;parts.push(ex.canonicalName||'');if(Array.isArray(ex.aliases))parts.push(...ex.aliases);};
+    const add=ex=>{if(!ex||(!ex.canonicalName&&!Array.isArray(ex.aliases))||v109Key(ex.name)!==key)return;parts.push(ex.canonicalName||'');if(Array.isArray(ex.aliases))parts.push(...ex.aliases);};
     (state.history||[]).forEach(h=>(h.exercises||[]).forEach(add));
     Object.values(state.schedule||{}).forEach(d=>(d.exercises||[]).forEach(add));
     return normalizeSearch(parts.filter(Boolean).join(' '));
@@ -24263,7 +24268,7 @@ html body.tt37-nohead #appShell .app-content>main{padding-top:calc(16px + env(sa
   }
   function draw(){
     q=0;var bn=document.getElementById('bottomNav');if(!bn)return;
-    if(!mq.matches){bn.classList.remove('tt37c1');last='';return;}
+    if(!mq.matches){if(bn.classList.contains('tt37c1'))bn.classList.remove('tt37c1');last='';return;}
     if(!bn.classList.contains('tt37c1'))bn.classList.add('tt37c1');
     /* Coach: route Today đã gộp vào Khách */
     if(bn.classList.contains('m116-coach-nav')){var td=bn.querySelector('[data-m116-route="today"].active'),cl=bn.querySelector('[data-m116-route="clients"]');if(td&&cl){cl.click();return;}}
@@ -25059,12 +25064,12 @@ function bind(el){
 /* ---------- nối vào app ---------- */
 let qd=0;const queue=()=>{if(!qd)qd=requestAnimationFrame(()=>{qd=0;try{paint(false);}catch(e){console.error('tt46',e);}});};
 const bShow=showPage;showPage=function(id){const out=bShow.apply(this,arguments);if(id==='nutrition'){reset({tab:'log'});lastTab='';last='';}else if(U.screen!=='main')reset();queue();return out;};
-const bSave=saveState;saveState=function(){const out=bSave.apply(this,arguments);queue();return out;};
+const bSave=saveState;saveState=function(){g(()=>window.TT1851_DROP());const out=bSave.apply(this,arguments);queue();return out;};
 const M=window.TRUE_TRAIN_V179_MEAL;if(M){const oS=M.openSearch,oW=M.openWater;
  M.openSearch=function(meal,date){if(!mq.matches)return oS.apply(M,arguments);if(!nutActive())g(()=>showPage('nutrition'));if(pn().activeTab==='library')setTab('log');openAdd(date||null);};
  M.openWater=function(){if(!mq.matches)return oW.apply(M,arguments);openWater(true);};}
 function start(){ensure();const p=document.getElementById('page-nutrition');if(p)new MutationObserver(queue).observe(p,{attributes:true,attributeFilter:['class']});mq.addEventListener&&mq.addEventListener('change',queue);document.addEventListener('visibilitychange',queue);setInterval(queue,2000);queue();}
-window.TT1846={version:'18.50',paint:()=>paint(true),openAdd,openTdee:()=>{g(()=>showPage('nutrition'));openTdee();},setTarget,weighs,curW,plan:wplan,dayPlan,groups,state:()=>U};
+window.TT1846={version:'18.51',paint:()=>paint(true),openAdd,openTdee:()=>{g(()=>showPage('nutrition'));openTdee();},setTarget,weighs,curW,plan:wplan,dayPlan,groups,state:()=>U};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();
 </script>
