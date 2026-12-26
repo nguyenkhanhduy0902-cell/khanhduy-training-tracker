@@ -1,7 +1,7 @@
 {
- "latest": "18.45",
+ "latest": "18.49",
  "minRequired": "",
  "maintenance": false,
  "maintenanceMessage": "",
- "notes": "18.45: Home hiện hình nhóm cơ của buổi. Lịch tập có nút Nhóm cơ: xem set còn lại trong tuần và nhóm nào đang lên, đang tụt."
+ "notes": "18.49: Màn Ăn uống mới: chia bữa, thực đơn gợi ý sẵn, ăn lệch tự chia lại. Mục tiêu tính theo cân mong muốn. Home có kết luận tuần: nên ăn thêm hay bớt."
 }
