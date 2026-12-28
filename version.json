@@ -1,7 +1,7 @@
 {
- "latest": "18.52",
+ "latest": "18.53",
  "minRequired": "",
  "maintenance": false,
  "maintenanceMessage": "",
- "notes": "18.52: Mục tiêu calo trên Home luôn đúng số đã chốt. Tuần ăn thiếu hoặc dư thì có chấm cạnh số calo và thông báo, tự chọn có bù (trừ) hay không."
+ "notes": "18.53: Giao diện mới cho Hôm nay, Lịch tập, màn đang tập và Ghi món, thanh dưới bo tròn nổi. Bản sáng có màu riêng: Thêm, Cài đặt, Giao diện, chọn Sáng."
 }

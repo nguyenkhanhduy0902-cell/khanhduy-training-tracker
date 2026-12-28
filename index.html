@@ -4819,7 +4819,7 @@ body.auth-locked #appShell[data-tt-master-ui]{display:none}
   <div class="toast" id="toast"></div>
 
   <script>
-    const APP_VERSION = '18.52';
+    const APP_VERSION = '18.53';
     // V11.1.1 Desktop Stability: core scope is intentionally global so legacy patch layers can extend the same runtime.
     const STORAGE_KEY = 'gymTrackerV1';
     const CLOUD_KEY = 'gymTrackerCloudV1';
@@ -7577,8 +7577,8 @@ body.auth-locked #appShell[data-tt-master-ui]{display:none}
       download(`nhat_ky_tap_${isoDate()}.csv`,'\uFEFF'+rows.map(r=>r.map(csvCell).join(',')).join('\n'),'text/csv;charset=utf-8');
     }
 
-    function confirmBox(title,text,onOk){
-      const m=document.getElementById('confirmModal'); document.getElementById('confirmTitle').textContent=title;document.getElementById('confirmText').textContent=text;m.classList.add('open');
+    function confirmBox(title,text,onOk,lab){ /* 18.53: lab = {no,ok} đổi chữ 2 nút */
+      const m=document.getElementById('confirmModal'); document.getElementById('confirmTitle').textContent=title;document.getElementById('confirmText').textContent=text;document.getElementById('confirmCancel').textContent=(lab&&lab.no)||'Hủy';document.getElementById('confirmOk').textContent=(lab&&lab.ok)||'Xác nhận';m.classList.toggle('del53',/^(Xóa|Đặt lại|Reset|Delete)/.test(String(title||'')));m.classList.add('open');
       const close=()=>m.classList.remove('open'); document.getElementById('confirmCancel').onclick=close; document.getElementById('confirmOk').onclick=()=>{close();onOk();};
     }
 
@@ -8670,7 +8670,7 @@ body.auth-locked #appShell[data-tt-master-ui]{display:none}
       const items=v108HistoryItems();
       page.innerHTML=`<section class="v108-page v108-history-page">
         <div class="v108-page-head"><div><div class="v108-kicker">RECENT SESSIONS</div><h2>History</h2><p>${items.length} saved session${items.length===1?'':'s'} • mở buổi cần xem, không phải đào dữ liệu.</p></div>${items.length?'<button class="v108-clear-history" id="clearHistory">CLEAR ALL</button>':''}</div>
-        <div class="v108-history-timeline" id="historyList">${items.length?items.map(({h,index})=>{const completed=Number(h.completedSets)||0,total=Number(h.totalSets)||0,pct=total?Math.round(completed/total*100):0,status=v108HistoryStatus(h);return `<details class="v108-history-entry ${status==='PARTIAL'?'partial':''}"><summary><div class="v108-history-date"><b>${v108DateLabel(h)}</b><span></span></div><div class="v108-history-summary"><div><small>${escapeHtml(h.day||'SESSION')}</small><h3>${escapeHtml(h.title||h.day||'WORKOUT')}</h3><p>${v108DurationLabel(h)} • ${completed} / ${total} sets</p></div><div class="v108-history-score"><b>${pct}%</b><span class="${status.toLowerCase()}">${status}</span></div><i class="v108-history-chevron">⌄</i></div></summary><div class="v108-history-detail">${v108HistoryDetails(h)}<div class="v108-history-foot"><span>Saved ${h.savedAt?new Date(h.savedAt).toLocaleString('vi-VN') : formatDate(h.date)}</span><button type="button" data-delete-history="${index}">Delete session</button></div></div></details>`;}).join(''):emptyState('history','Chưa có nhật ký','Hoàn thành và lưu buổi tập đầu tiên.')}</div>
+        <div class="v108-history-timeline" id="historyList">${items.length?items.map(({h,index})=>{const completed=Number(h.completedSets)||0,total=Number(h.totalSets)||0,pct=total?Math.round(completed/total*100):0,status=v108HistoryStatus(h);return `<details class="v108-history-entry ${status==='PARTIAL'?'partial':''}"><summary><div class="v108-history-date"><b>${v108DateLabel(h)}</b><span></span></div><div class="v108-history-summary"><div><small>${escapeHtml(h.day||'SESSION')}</small><h3>${escapeHtml(h.title||h.day||'WORKOUT')}</h3><p>${v108DurationLabel(h)} • ${completed} / ${total} sets</p></div><div class="v108-history-score"><b>${pct}%</b><span class="${status.toLowerCase()}">${status}</span></div><i class="v108-history-chevron">⌄</i></div></summary><div class="v108-history-detail">${v108HistoryDetails(h)}<div class="v108-history-foot"><span>Saved ${h.savedAt?new Date(h.savedAt).toLocaleString('vi-VN') : formatDate(h.date)}</span><button type="button" data-delete-history="${index}">Xóa buổi tập</button></div></div></details>`;}).join(''):emptyState('history','Chưa có nhật ký','Hoàn thành và lưu buổi tập đầu tiên.')}</div>
       </section>`;
       const clear=document.getElementById('clearHistory');if(clear)clear.onclick=()=>confirmBox('Xóa toàn bộ nhật ký','Thao tác này không thể hoàn tác.',()=>{(state.history||[]).forEach(v108DropHistorySession);state.history=[];saveState();renderHistory();toast('Đã xóa nhật ký');});
       page.querySelectorAll('[data-delete-history]').forEach(btn=>btn.onclick=e=>{e.preventDefault();e.stopPropagation();const i=Number(btn.dataset.deleteHistory),h=state.history[i];if(!h)return;confirmBox('Xóa buổi tập',`Xóa buổi ${h.day||h.title||''} ngày ${formatDate(h.date)}?`,()=>{v108DropHistorySession(h);state.history.splice(i,1);saveState();renderHistory();toast('Đã xóa buổi tập');});});
@@ -9366,7 +9366,7 @@ syncInstallButtons();
       document.getElementById('coachContent').innerHTML=v11ProfileShell(client,body);v11BindProfileShell(client);const sel=document.getElementById('v11ProgressSelect');if(sel)sel.onchange=e=>{client.settings.progressExerciseId=e.target.value;saveState({cloudDirty:false});v11RenderProgress(client);};v111BindBodyProgress(client,'client',()=>v11RenderProgress(client));
     }
 
-    function v11RenderHistory(client){const st=v11WeekStats(client),items=(client.history||[]).slice().sort((a,b)=>v11DateTs(b)-v11DateTs(a));const body=`<div class="v11-history-summary"><div><small>PLANNED</small><b>${st.plannedSessions}</b></div><div><small>COMPLETED</small><b>${st.completedSessions}</b></div><div><small>MISSED</small><b>${st.missed}</b></div><div class="accent"><small>COMPLIANCE</small><b>${st.compliance}%</b></div></div><div class="v11-history">${items.length?items.map((h,idx)=>`<details><summary><div class="date"><b>${new Date(`${h.date}T12:00:00`).toLocaleDateString('en-US',{month:'short',day:'numeric'}).toUpperCase()}</b><span>${escapeHtml(h.day||'')}</span></div><div><small>${escapeHtml(h.day||'SESSION')}</small><h3>${escapeHtml(h.title||'Workout')}</h3><p>${v11Duration(h)} • ${Number(h.completedSets)||0}/${Number(h.totalSets)||0} sets</p></div><strong>${v11SessionPct(h)}%</strong></summary><div class="v11-history-detail">${(h.exercises||[]).map(ex=>`<section><div><b>${escapeHtml(ex.name)}</b><span>${escapeHtml(ex.group||'')}</span></div>${(ex.sets||[]).map(s=>`<p><span>SET ${s.index}</span><b>${escapeHtml(s.weight||'-')}kg × ${escapeHtml(s.reps||'-')} @ RIR ${escapeHtml(s.rir||'-')}</b><small>${escapeHtml(s.note||'')}</small></p>`).join('')}</section>`).join('')}<button class="v11-delete-session" data-v11-delete-session="${idx}">Delete session</button></div></details>`).join(''):'<div class="v11-empty-card"><b>No history yet</b><span>Log a client workout from the Program tab.</span></div>'}</div>`;document.getElementById('coachContent').innerHTML=v11ProfileShell(client,body);v11BindProfileShell(client);document.querySelectorAll('[data-v11-delete-session]').forEach(b=>b.onclick=e=>{e.preventDefault();e.stopPropagation();const h=items[Number(b.dataset.v11DeleteSession)],real=client.history.indexOf(h);if(real<0)return;confirmBox('Delete client session',`Delete ${h.title||h.day} on ${formatDate(h.date)}?`,()=>{client.history.splice(real,1);saveState();v11RenderHistory(client);});});}
+    function v11RenderHistory(client){const st=v11WeekStats(client),items=(client.history||[]).slice().sort((a,b)=>v11DateTs(b)-v11DateTs(a));const body=`<div class="v11-history-summary"><div><small>PLANNED</small><b>${st.plannedSessions}</b></div><div><small>COMPLETED</small><b>${st.completedSessions}</b></div><div><small>MISSED</small><b>${st.missed}</b></div><div class="accent"><small>COMPLIANCE</small><b>${st.compliance}%</b></div></div><div class="v11-history">${items.length?items.map((h,idx)=>`<details><summary><div class="date"><b>${new Date(`${h.date}T12:00:00`).toLocaleDateString('en-US',{month:'short',day:'numeric'}).toUpperCase()}</b><span>${escapeHtml(h.day||'')}</span></div><div><small>${escapeHtml(h.day||'SESSION')}</small><h3>${escapeHtml(h.title||'Workout')}</h3><p>${v11Duration(h)} • ${Number(h.completedSets)||0}/${Number(h.totalSets)||0} sets</p></div><strong>${v11SessionPct(h)}%</strong></summary><div class="v11-history-detail">${(h.exercises||[]).map(ex=>`<section><div><b>${escapeHtml(ex.name)}</b><span>${escapeHtml(ex.group||'')}</span></div>${(ex.sets||[]).map(s=>`<p><span>SET ${s.index}</span><b>${escapeHtml(s.weight||'-')}kg × ${escapeHtml(s.reps||'-')} @ RIR ${escapeHtml(s.rir||'-')}</b><small>${escapeHtml(s.note||'')}</small></p>`).join('')}</section>`).join('')}<button class="v11-delete-session" data-v11-delete-session="${idx}">Xóa buổi tập</button></div></details>`).join(''):'<div class="v11-empty-card"><b>No history yet</b><span>Log a client workout from the Program tab.</span></div>'}</div>`;document.getElementById('coachContent').innerHTML=v11ProfileShell(client,body);v11BindProfileShell(client);document.querySelectorAll('[data-v11-delete-session]').forEach(b=>b.onclick=e=>{e.preventDefault();e.stopPropagation();const h=items[Number(b.dataset.v11DeleteSession)],real=client.history.indexOf(h);if(real<0)return;confirmBox('Xóa buổi tập?',`${h.title||h.day} ngày ${formatDate(h.date)} sẽ bị xóa khỏi lịch sử của khách. Không thể hoàn tác.`,()=>{client.history.splice(real,1);saveState();v11RenderHistory(client);},{no:'Giữ lại',ok:'Xóa buổi tập'});});}
 
     function v11RenderClientManager(){const c=document.getElementById('coachContent');if(!c)return;const client=v11ClientById();if(!client){v11RenderClientList();return;}const tab=state.coach.clientProfileTab||'overview';if(tab==='program')v11RenderProgram(client);else if(tab==='progress')v11RenderProgress(client);else if(tab==='history')v11RenderHistory(client);else if(tab==='workout')v11RenderClientWorkout(client);else v11RenderOverview(client);}
 
@@ -12038,9 +12038,9 @@ if(cloudLoggedIn()){
     const items=(c.history||[]).slice().sort((a,b)=>v11DateTs(b)-v11DateTs(a)),x=st(c);
     const body=`<div class="m118-kpis"><div class="m118-kpi"><small>COMPLETED</small><b>${x.completedSessions}/${x.plannedSessions}</b><span>this week</span></div><div class="m118-kpi"><small>COMPLIANCE</small><b>${x.compliance}%</b><span>${x.missed} missed</span></div></div>${items.length?'<button id="m118ClearHistory" class="m118-primary" style="margin-top:8px">CLEAR ALL HISTORY</button>':''}<div class="m118-history-list" style="margin-top:8px">${items.length?items.map((h,idx)=>`<details class="m118-history-card"><summary><div><b>${escapeHtml(h.title||h.day||'Workout')}</b><span>${formatDate(h.date)} • ${Number(h.completedSets)||0}/${Number(h.totalSets)||0} sets • ${v11Duration(h)}</span></div><b class="m118-history-score">${v11SessionPct(h)}%</b></summary><div class="m118-history-detail">${(h.exercises||[]).map(ex=>`<div class="m118-history-ex"><div><b>${escapeHtml(ex.name)}</b><span>${escapeHtml(ex.group||'')}</span></div>${(ex.sets||[]).map(s=>`<p>SET ${s.index}: <b>${escapeHtml(s.weight||'-')}kg × ${escapeHtml(s.reps||'-')} @ RIR ${escapeHtml(s.rir||'-')}</b>${s.note?`<br>${escapeHtml(s.note)}`:''}</p>`).join('')}</div>`).join('')}</div></details>`).join(''):'<div class="m118-empty">Chưa có history.</div>'}</div>`;
     pSet(shell(c,body,'history'));bindShell(c);
-    document.getElementById('m118ClearHistory')?.addEventListener('click',()=>confirmBox('Delete all client history?','Only this client history will be removed.',()=>{c.history=[];saveState();renderHistory(c);toast('Cleared client history');}));
+    document.getElementById('m118ClearHistory')?.addEventListener('click',()=>confirmBox('Xóa toàn bộ lịch sử của khách?','Chỉ xóa lịch sử của khách này. Không thể hoàn tác.',()=>{c.history=[];saveState();renderHistory(c);toast('Cleared client history');}));
     document.querySelectorAll('.m118-history-card').forEach((card,i)=>{card.insertAdjacentHTML('beforeend',`<button class="v1201-delete-history" data-v1201-delete="${i}">DELETE SESSION</button>`);});
-    document.querySelectorAll('[data-v1201-delete]').forEach(btn=>btn.onclick=e=>{e.preventDefault();e.stopPropagation();const h=items[Number(btn.dataset.v1201Delete)];if(!h)return;confirmBox('Delete client session',`Delete ${h.title||h.day}?`,()=>{const real=c.history.indexOf(h);if(real>=0)c.history.splice(real,1);saveState();renderHistory(c);});});
+    document.querySelectorAll('[data-v1201-delete]').forEach(btn=>btn.onclick=e=>{e.preventDefault();e.stopPropagation();const h=items[Number(btn.dataset.v1201Delete)];if(!h)return;confirmBox('Xóa buổi tập?',`${h.title||h.day} sẽ bị xóa khỏi lịch sử của khách. Không thể hoàn tác.`,()=>{const real=c.history.indexOf(h);if(real>=0)c.history.splice(real,1);saveState();renderHistory(c);},{no:'Giữ lại',ok:'Xóa buổi tập'});});
   }
 
   function renderCompliance(c){
@@ -12784,7 +12784,7 @@ Last Safe Snapshot: ${snap?.at||'none'}`;};}
   const baseRenderWorkout147=renderWorkout;renderWorkout=function(){const w=state.currentWorkout;if(w)ensureManual(w);const out=baseRenderWorkout147();try{const live=state.currentWorkout;if(live){ensureManual(live);decorate(live);const sel=document.getElementById('workoutDay');if(sel){sel.onchange=e=>{const next=e.target.value,p=progress(live);if(p.done>0)confirmBox('Workout in progress',`${live.title||live.day} • ${p.done}/${p.total} sets. Đổi session sẽ bỏ workout đang nhập.`,()=>{state.currentDay=next;state.currentWorkout=null;ux().currentExercise=0;saveState();renderWorkout();});else{state.currentDay=next;state.currentWorkout=null;ux().currentExercise=0;saveState();renderWorkout();}};}}}catch(e){console.warn('V14.7 render workout',e);}return out;};
   function finishModal(copy){let m=document.getElementById('v147FinishModal');if(!m){document.body.insertAdjacentHTML('beforeend','<div class="v147-finish-modal" id="v147FinishModal"><div class="v147-finish-card" id="v147FinishCard"></div></div>');m=document.getElementById('v147FinishModal');}const done=Number(copy.completedSets)||0,total=Number(copy.totalSets)||0,exDone=(copy.exercises||[]).filter(ex=>(ex.sets||[]).length&&(ex.sets||[]).every(isWorkoutSetComplete)).length,dur=Number(copy.durationSec)||0;document.getElementById('v147FinishCard').innerHTML=`<small>WORKOUT COMPLETE • V14.7.1</small><h3>${escapeHtml(copy.title||copy.day||'Workout')}</h3><div class="v147-finish-summary"><div><span>SETS</span><b>${done}/${total}</b></div><div><span>EXERCISES</span><b>${exDone}/${(copy.exercises||[]).length}</b></div><div><span>TIME</span><b>${dur?Math.round(dur/60)+'m':'—'}</b></div></div><div class="v147-finish-actions"><button class="btn" data-v147-done>DONE</button><button class="btn primary" data-v147-history>VIEW HISTORY</button></div>`;m.classList.add('open');m.querySelector('[data-v147-done]').onclick=()=>{m.classList.remove('open');showPage('dashboard');};m.querySelector('[data-v147-history]').onclick=()=>{m.classList.remove('open');showPage('history');};}
   function commitFinish(){if(finishLock)return;const w=state.currentWorkout;if(!w?.exercises?.length){toast('Đây là ngày nghỉ');return;}finishLock=true;try{const st=syncWorkoutCompletion(w),copy=deepClone(w),savedAt=new Date().toISOString();copy.savedAt=savedAt;copy.completedSets=st.done;copy.totalSets=st.total;const started=Date.parse(copy.startedAt||''),finished=Date.parse(savedAt);copy.durationSec=(Number.isFinite(started)&&finished>=started)?Math.min(43200,Math.round((finished-started)/1000)):null;state.history.unshift(copy);state.currentWorkout=null;ux().currentExercise=0;saveState();finishModal(copy);toast(st.complete?'Workout complete':'Đã lưu workout chưa hoàn tất');}finally{setTimeout(()=>{finishLock=false;},600);}}
-  saveWorkoutToHistory=function(){if(finishLock)return;const w=state.currentWorkout;if(!w){toast('Không có workout đang tập');return;}ensureManual(w);const p=progress(w);if(!w.exercises.length){toast('Đây là ngày nghỉ');return;}if(p.done<p.total){confirmBox('Finish workout?',`${p.done}/${p.total} sets completed • ${p.total-p.done} set chưa hoàn thành.`,commitFinish);}else commitFinish();};
+  saveWorkoutToHistory=function(){if(finishLock)return;const w=state.currentWorkout;if(!w){toast('Không có workout đang tập');return;}ensureManual(w);const p=progress(w);if(!w.exercises.length){toast('Đây là ngày nghỉ');return;}if(p.done<p.total){confirmBox('Kết thúc buổi?',`Đã xong ${p.done}/${p.total} set, còn ${p.total-p.done} set chưa tập.`,commitFinish);}else commitFinish();};
   const dev=window.TRUE_TRAIN_DEV;if(dev){const baseReport=dev.diagnosticReport;dev.diagnosticReport=()=>`${baseReport()}\nWorkout UX: V14.7.1`;dev.version=V147;}
   window.TRUE_TRAIN_WORKOUT_UX={version:V147,progress,setIndex};
   try{if(document.getElementById('page-workout')?.classList.contains('active'))renderWorkout();}catch(e){console.warn('V14.7 init',e);}
@@ -13626,7 +13626,7 @@ html body #appShell #page-workout#page-workout .tt16 #trainFinish.is-done *{colo
   }
   function addSet(w,ei){if(daily()){render();return;}if(terminal(w))return;const ex=w.exercises[ei];ex.sets.push({index:ex.sets.length+1,weight:'',reps:'',rir:'',note:'',done:false,_uxManualDone:false,_restTriggered:false});syncSetCount(w,ei);saveState();keepScroll(()=>render(w));toast(`Đã thêm set • ${ex.sets.length} sets`);}
   function removeSet(w,ei){if(daily()){render();return;}if(terminal(w))return;const ex=w.exercises[ei];if(!ex.sets.length){toast('Bài này chưa có set để xóa');return;}const last=ex.sets[ex.sets.length-1],logged=['weight','reps','rir','note'].some(k=>String(last?.[k]??'').trim()!=='');const run=()=>{const removed=ex.sets.pop();if(logged)ex._archivedSets=(ex._archivedSets||[]).concat([deepClone(removed)]);ex.sets.forEach((s,i)=>s.index=i+1);syncSetCount(w,ei);saveState();keepScroll(()=>render(w));toast(`Đã xóa set • ${ex.sets.length} sets`);};if(logged)confirmBox('Xóa set đã có dữ liệu',`Set ${ex.sets.length} của “${displayName(ex)}” đã có dữ liệu. Xóa set này?`,run);else run();}
-  function copyPrevious(w,ei){if(daily()){render();return;}if(terminal(w))return;const ex=w.exercises[ei],p=previous(ex);if(!p?.sets?.length){toast('Chưa có dữ liệu lần trước');return;}const run=()=>{let n=0;ex.sets.forEach((s,si)=>{const old=previousSet(ex,si);if(!old)return;Object.assign(s,{weight:old.weight??'',reps:old.reps??'',rir:old.rir??'',done:false,_uxManualDone:false});n++;});saveState();keepScroll(()=>render(w));toast(n?`Đã copy ${n} set. Chỉnh giá trị khi bắt đầu tập.`:'Chưa có set phù hợp để copy');};if(ex.sets.some(s=>['weight','reps','rir'].some(k=>String(s?.[k]??'').trim()!=='')))confirmBox('Copy previous?', 'Thay KG, REPS và RIR hiện tại bằng dữ liệu buổi trước?',run);else run();}
+  function copyPrevious(w,ei){if(daily()){render();return;}if(terminal(w))return;const ex=w.exercises[ei],p=previous(ex);if(!p?.sets?.length){toast('Chưa có dữ liệu lần trước');return;}const run=()=>{let n=0;ex.sets.forEach((s,si)=>{const old=previousSet(ex,si);if(!old)return;Object.assign(s,{weight:old.weight??'',reps:old.reps??'',rir:old.rir??'',done:false,_uxManualDone:false});n++;});saveState();keepScroll(()=>render(w));toast(n?`Đã copy ${n} set. Chỉnh giá trị khi bắt đầu tập.`:'Chưa có set phù hợp để copy');};if(ex.sets.some(s=>['weight','reps','rir'].some(k=>String(s?.[k]??'').trim()!=='')))confirmBox('Dùng số lần trước?', 'Thay KG, REPS và RIR hiện tại bằng dữ liệu buổi trước?',run);else run();}
   function modal(){let m=document.getElementById('ttTrainModal');if(m)return m;document.body.insertAdjacentHTML('beforeend','<div class="tt-train-modal" id="ttTrainModal"><div class="tt-train-modal-card" id="ttTrainModalCard"></div></div>');m=document.getElementById('ttTrainModal');m.addEventListener('pointerdown',e=>{if(e.target===m)m.classList.remove('open');});return m;}
   function showFinishSummary(copy,complete){const m=modal(),card=document.getElementById('ttTrainModalCard'),done=Number(copy.completedSets)||0,total=Number(copy.totalSets)||0,exDone=(copy.exercises||[]).filter(ex=>(ex.sets||[]).length&&(ex.sets||[]).every(isWorkoutSetComplete)).length,dur=Number(copy.durationSec)||0;card.innerHTML=`<small>${complete?'WORKOUT COMPLETE':'WORKOUT PARTIAL'} • V${VERSION}</small><h3>${esc(copy.title||copy.day||'Workout')}</h3><p>${complete?'Tất cả sets đã hoàn thành và buổi tập đã được lưu vào History.':`${done}/${total} sets đã hoàn thành. Buổi tập đã kết thúc sớm và được lưu là PARTIAL.`}</p><div class="tt-train-modal-stats"><div><span>SETS</span><b>${done}/${total}</b></div><div><span>EXERCISES</span><b>${exDone}/${(copy.exercises||[]).length}</b></div><div><span>TIME</span><b>${dur?Math.round(dur/60)+'m':'—'}</b></div></div><div class="tt-train-modal-actions"><button data-train-modal-done>Done</button><button class="primary" data-train-modal-history>View History</button></div>`;m.classList.add('open');card.querySelector('[data-train-modal-done]').onclick=()=>{m.classList.remove('open');showPage('dashboard');};card.querySelector('[data-train-modal-history]').onclick=()=>{m.classList.remove('open');showPage('history');};}
   function commitFinish(){if(finishLock)return;if(daily()){render();return;}const w=state.currentWorkout;if(!w?.exercises?.length){toast('Đây là ngày nghỉ');return;}if(terminal(w))return;finishLock=true;const oldHistory=state.history.slice(),before=deepClone(w),oldDaily=deepClone(dailyStore());try{const st=stats(w);if(st.done<1){toast('Hoàn thành ít nhất 1 set trước khi kết thúc buổi.');return;}const savedAt=new Date().toISOString();w.sessionId=w.sessionId||w.id||uid();w.durationSec=activeDurationSeconds(w,savedAt);delete w._activeSegmentStartedAt;w.status=st.complete?'completed':'partial';w.finishedAt=savedAt;w.savedAt=savedAt;w.completedSets=st.done;w.totalSets=st.total;const copy=deepClone(w),at=state.history.findIndex(h=>(h.sessionId||h.id)===w.sessionId);if(at<0)state.history.unshift(copy);else state.history[at]=copy;checkpoint(w);if(saveState()===false)throw new Error('save failed');try{closeRestTimer();}catch(_){}render(w);showFinishSummary(copy,st.complete);toast(st.complete?'Workout complete':'Workout saved as PARTIAL');}catch(err){state.history=oldHistory;Object.keys(w).forEach(k=>delete w[k]);Object.assign(w,before);state.currentWorkout=w;ux().dailyState=oldDaily;toast('Không thể lưu workout. Dữ liệu vẫn còn; hãy thử lại.');render(w);}finally{finishLock=false;}}
@@ -13657,8 +13657,8 @@ html body #appShell #page-workout#page-workout .tt16 #trainFinish.is-done *{colo
       return `<article class="tt2-ex-card active ${stateClass}" data-train-card="${i}">${summary}<div class="tt2-ex-active" id="trainExercise${i}"><div class="tt2-ex-metrics"><div><span>Mục tiêu buổi này</span><b>${esc(x.targetReps||'—')} reps • RIR ${esc(x.targetRir??'—')}</b></div><div><span>Tốt nhất lần trước</span><b>${previous(x)?esc(prev):'Chưa có dữ liệu'}</b></div><div class="tt154-pr-block"><span class="tt154-pr-label">${appIcon('trophy')} BEST PR</span><b data-train-best-pr>${esc(performanceText(bestPR(x),'Chưa có PR'))}</b><small class="tt154-pr-e1rm" data-train-pr-e1rm>${bestPR(x)?`e1RM ${v109Fmt(v109E1RM(bestPR(x).weight,bestPR(x).reps))} kg`:'—'}</small></div><div><span>Nghỉ</span><b id="trainRestSeconds">${restOf(x)}s</b></div></div><div class="tt-train-table"><div class="tt-train-set-head"><span>SET</span><span>KG</span><span>REPS</span><button type="button" class="tt-rir-help" data-rir-help aria-expanded="false" title="Số reps còn có thể thực hiện">RIR</button><span aria-label="Hoàn thành" title="Hoàn thành">✓</span></div><p class="tt-rir-hint" data-rir-hint hidden><b>RIR</b> là số rep bạn còn làm thêm được trước khi hết sức. RIR 2 nghĩa là dừng khi còn sức làm thêm 2 rep.</p><div class="tt-train-sets">${setRows}</div></div><div class="tt2-ex-tools"><button type="button" id="trainAddSet">${appIcon('plus')}<span>Thêm set</span></button><button type="button" id="trainCopy">${appIcon('copy')}<span>Chép lần trước</span></button><button type="button" class="quiet" id="trainRemoveSet">${appIcon('minus')}<span>Xóa set cuối</span></button></div><details class="tt2-ex-details"><summary>Kỹ thuật · Thiết lập</summary><div class="tt2-performance"><div><small>Kỹ thuật</small><p>${esc(x.detail||'Xem hướng dẫn kỹ thuật của bài tập.')}</p><button type="button" id="trainTechnique">${appIcon('info')}<span>Xem kỹ thuật</span></button></div>${target?`<div class="tt2-target-detail"><small>Đề xuất tăng tiến</small><b>${esc(target.title||'Target')}</b><p>${esc(target.detail||'')}</p><button type="button" id="trainTargetSettings">${appIcon('target')}<span>Thiết lập</span></button></div>`:''}</div></details><div class="tt2-ex-nav"><button type="button" id="trainPrev" ${i===0?'disabled':''}>${appIcon('back')}<span>Bài trước</span></button><button type="button" class="next" id="trainNext" ${i===w.exercises.length-1?'disabled':''}><span>Bài tiếp</span>${appIcon('forward')}</button></div></div></article>`;
     }).join('');
     if(isMobileUI()&&window.TT1611_MW)page.innerHTML=window.TT1611_MW.page({w,p,ei,ex,options,esc,VERSION,displayName,previous,previousSet,previousSummary,bestPR,performanceText,restOf,terminal,trainDateLabel,validSet});else page.innerHTML=`<div class="tt-train tt2-workout"><header class="tt2-workout-head"><div class="tt2-workout-title"><small>PERSONAL WORKOUT</small><h2>${esc(w.title||w.day||'Workout')}</h2><span>${esc(w.focus||'')}</span></div><div class="tt-workout-head-actions"><span class="tt-train-version">V${VERSION}</span><button class="tt2-manage" id="trainHistory">${appIcon('history')}<span>Lịch sử</span></button></div></header><section class="tt2-session-strip"><label><span>Buổi tập</span><select id="trainSession">${options}</select></label><label class="tt-train-date-field"><span>Ngày tập</span><div class="tt-train-date-control"><b id="trainDateText">${esc(trainDateLabel(w.date))}</b><input id="trainDate" type="date" value="${esc(w.date)}" aria-label="Workout date"></div></label><div class="tt2-session-progress"><div><b id="trainProgressText">${p.done} / ${p.total} sets</b><span id="trainProgressPct">${p.pct}%</span></div><div class="tt-train-track"><i id="trainProgressBar" style="width:${p.pct}%"></i></div></div></section>${w.status==='partial'?`<section class="tt-partial-resume" aria-label="Buổi tập PARTIAL"><div><small>PARTIAL WORKOUT</small><b>Buổi tập đã tạm kết thúc</b><span>Các set đã hoàn thành vẫn được giữ nguyên. Tiếp tục khi bạn sẵn sàng tập phần còn lại.</span></div><button type="button" id="trainResumePartial">${appIcon('forward')}<span>TIẾP TỤC BUỔI TẬP</span></button></section>`:''}<section class="tt2-ex-list">${exerciseCards}</section>${w.status==='partial'?'':`<div class="tt2-session-actions"><button type="button" class="tt-train-save" id="trainSaveLater">${appIcon('bookmark')}<span>Lưu để tập tiếp</span></button><button type="button" class="tt-train-finish" id="trainFinish">${appIcon('finish')}<span>${terminal(w)?'✓ Đã kết thúc':'Kết thúc buổi'}</span></button><details><summary>Tùy chọn buổi tập</summary><button type="button" class="tt-train-reset" id="trainReset">${appIcon('reset')}<span>Đặt lại buổi tập</span></button></details></div>`}</div>`;
-    document.getElementById('trainSession').onchange=e=>{const day=e.target.value;e.target.value=w.day;const change=()=>{state.currentDay=day;state.currentWorkout=null;ux().currentExercise=0;saveState();render();};if(hasWorkoutData(w)&&!terminal(w))confirmBox('Change workout?','The current workout has logged data. Cancel to keep it, or confirm to switch session.',change);else change();};
-    document.getElementById('trainDate').onchange=e=>{const selected=e.target.value;e.target.value=w.date;if(!/^\d{4}-\d{2}-\d{2}$/.test(selected))return;const nextDay=scheduleDayForDate(selected);if(!nextDay)return;const apply=()=>{if(nextDay===w.day){w.date=selected;saveState();render(w);return;}state.currentDay=nextDay;state.currentWorkout=null;ux().currentExercise=0;const next=ensureCurrentWorkout();next.date=selected;saveState();render(next);};if(nextDay!==w.day&&hasWorkoutData(w))confirmBox('Change workout date?',`${trainDateLabel(selected)} uses ${nextDay}. The current workout will be replaced by that scheduled session.`,apply);else apply();};
+    document.getElementById('trainSession').onchange=e=>{const day=e.target.value;e.target.value=w.day;const change=()=>{state.currentDay=day;state.currentWorkout=null;ux().currentExercise=0;saveState();render();};if(hasWorkoutData(w)&&!terminal(w))confirmBox('Đổi buổi tập?','Buổi đang tập đã có số. Bấm Hủy để giữ lại, Xác nhận để đổi buổi.',change);else change();};
+    document.getElementById('trainDate').onchange=e=>{const selected=e.target.value;e.target.value=w.date;if(!/^\d{4}-\d{2}-\d{2}$/.test(selected))return;const nextDay=scheduleDayForDate(selected);if(!nextDay)return;const apply=()=>{if(nextDay===w.day){w.date=selected;saveState();render(w);return;}state.currentDay=nextDay;state.currentWorkout=null;ux().currentExercise=0;const next=ensureCurrentWorkout();next.date=selected;saveState();render(next);};if(nextDay!==w.day&&hasWorkoutData(w))confirmBox('Đổi ngày tập?',`${trainDateLabel(selected)} là lịch ${nextDay}. Buổi đang mở sẽ được thay bằng buổi đó.`,apply);else apply();};
     page.querySelectorAll('[data-train-card-open]').forEach(btn=>btn.onclick=()=>selectExercise(w,Number(btn.dataset.trainCardOpen)));
     document.getElementById('trainHistory').onclick=()=>showPage('history');
     /* 16.10 · Bấm chữ RIR để hiện hoặc ẩn dòng giải thích. Chỉ đổi hiển thị. */
@@ -13667,10 +13667,10 @@ html body #appShell #page-workout#page-workout .tt16 #trainFinish.is-done *{colo
     const PEND=window.__tt1824Pend||(window.__tt1824Pend=new WeakSet());
     document.querySelectorAll('[data-train-input]').forEach(inp=>{const handler=(ev)=>{if(daily()){render();return;}if(terminal(w))return;const si=Number(inp.dataset.si),k=inp.dataset.k,X=inp.dataset.ex!=null?w.exercises[Number(inp.dataset.ex)]:ex,set=X&&X.sets[si];if(!set)return;const was=validSet(set),value=inp.value,commit=!!ev&&ev.type==='input'&&ev.isTrusted===false,same=String(set[k]??'')===value;if(same&&!(commit&&k!=='note'&&PEND.has(set)))return;if(!same)set[k]=value;if(k!=='note'){const complete=validSet(set);set._uxManualDone=complete;set.done=complete;if(!was&&complete){if(!w._firstCompletedAtLocked){const now=new Date().toISOString();w.startedAt=now;w._activeSegmentStartedAt=now;w._firstCompletedAtLocked=true;}}if(!complete)PEND.delete(set);else if(!set._restTriggered&&(!was||PEND.has(set))){if(commit){PEND.delete(set);set._restTriggered=true;if(inp.dataset.ex!=null&&window.TT30_rest)window.TT30_rest(Number(inp.dataset.ex),si);else startRestTimer(restOf(X));}else PEND.add(set);}}const p=stats(w);w.status=p.done>0?'in_progress':'not_started';checkpoint(w);saveState();update(w);};inp.addEventListener('input',handler);inp.addEventListener('change',handler);inp.addEventListener('blur',e=>{if(inp.dataset.k==='note')return;const cs=(inp.dataset.ex!=null?w.exercises[Number(inp.dataset.ex)]:ex)?.sets[Number(inp.dataset.si)],row=inp.closest('[data-train-row],.tt30-row'),to=e.relatedTarget;if(!cs||!PEND.has(cs)||(to&&row&&row.contains(to)))return;setTimeout(()=>{const a=document.activeElement;if(!PEND.has(cs)||!validSet(cs)||(row&&a&&row.contains(a)))return;inp.dispatchEvent(new Event('input',{bubbles:true}));},0);});inp.addEventListener('keydown',e=>{if(e.key!=='Enter'||inp.dataset.k==='note')return;e.preventDefault();const cs=(inp.dataset.ex!=null?w.exercises[Number(inp.dataset.ex)]:ex)?.sets[Number(inp.dataset.si)];if(cs&&PEND.has(cs)&&validSet(cs)){inp.dispatchEvent(new Event('input',{bubbles:true}));inp.blur();return;}const fields=[...page.querySelectorAll('[data-train-input]')].filter(x=>x.dataset.k!=='note'),next=fields[fields.indexOf(inp)+1];if(next){next.focus();next.select?.();}else inp.blur();});});
     page.querySelectorAll('[data-train-reuse]').forEach(btn=>btn.onclick=ev=>{ev.preventDefault();ev.stopPropagation();if(daily()||terminal(w))return;const si=Number(btn.dataset.trainReuse),old=previousSet(ex,si),row=btn.closest('[data-train-row]');if(!old||!row)return;['weight','reps','rir'].forEach(k=>{const x=row.querySelector('input[data-k="'+k+'"]');if(!x)return;x.value=String(old[k]??'');x.dispatchEvent(new Event('input',{bubbles:true}));});});
-    document.querySelectorAll('[data-train-clear]').forEach(btn=>btn.onclick=()=>{if(daily()){render();return;}if(terminal(w))return;const si=Number(btn.dataset.trainClear);confirmBox('Clear set?',`Clear KG, reps, RIR and note for set ${si+1}?`,()=>{Object.assign(ex.sets[si],{weight:'',reps:'',rir:'',note:'',done:false,_uxManualDone:false});saveState();keepScroll(()=>render(w));});});
+    document.querySelectorAll('[data-train-clear]').forEach(btn=>btn.onclick=()=>{if(daily()){render();return;}if(terminal(w))return;const si=Number(btn.dataset.trainClear);confirmBox('Xóa số của set?',`Xóa KG, rep, RIR và ghi chú của set ${si+1}?`,()=>{Object.assign(ex.sets[si],{weight:'',reps:'',rir:'',note:'',done:false,_uxManualDone:false});saveState();keepScroll(()=>render(w));});});
     window.__tt30Sync=i=>syncSetCount(w,i);document.getElementById('trainTechnique')?.addEventListener('click',()=>openExerciseDetail(ex));document.getElementById('trainTargetSettings')?.addEventListener('click',()=>window.TRUE_TRAIN_WORKOUT_INTELLIGENCE?.openSettings?.(ex,w));
     document.getElementById('trainAddSet')?.addEventListener('click',()=>addSet(w,ei));document.getElementById('trainRemoveSet')?.addEventListener('click',()=>removeSet(w,ei));document.getElementById('trainTech')?.addEventListener('click',()=>{const d=document.querySelector('#page-workout .tt16-det');if(d)d.open=!d.open;});document.getElementById('trainPrev')?.addEventListener('click',()=>selectExercise(w,ei-1));document.getElementById('trainNext')?.addEventListener('click',()=>selectExercise(w,ei+1,true));
-    document.getElementById('trainSaveLater')?.addEventListener('click',()=>{if(daily()){render();return;}const p=stats(w);w.status=p.done>0?'in_progress':'not_started';checkpoint(w);if(saveState()===false)return;showPage('dashboard');toast(p.done>0?'Workout saved. Resume from Home anytime.':'Workout draft saved. Home will still show START WORKOUT until a set is complete.');});document.getElementById('trainFinish')?.addEventListener('click',finishWorkout);document.getElementById('trainResumePartial')?.addEventListener('click',()=>resumePartial(w));document.getElementById('trainReset')?.addEventListener('click',()=>confirmBox('Reset workout?','Clear all entered data for the current workout?',()=>{delete dailyStore().sessions[w.sessionId||w.id];state.currentWorkout=null;ux().currentExercise=0;saveState();render();}));
+    document.getElementById('trainSaveLater')?.addEventListener('click',()=>{if(daily()){render();return;}const p=stats(w);w.status=p.done>0?'in_progress':'not_started';checkpoint(w);if(saveState()===false)return;showPage('dashboard');toast(p.done>0?'Workout saved. Resume from Home anytime.':'Workout draft saved. Home will still show START WORKOUT until a set is complete.');});document.getElementById('trainFinish')?.addEventListener('click',finishWorkout);document.getElementById('trainResumePartial')?.addEventListener('click',()=>resumePartial(w));document.getElementById('trainReset')?.addEventListener('click',()=>confirmBox('Đặt lại buổi tập?','Xóa hết KG, rep, RIR và ghi chú đã nhập trong buổi này. Không thể hoàn tác.',()=>{delete dailyStore().sessions[w.sessionId||w.id];state.currentWorkout=null;ux().currentExercise=0;saveState();render();},{ok:'Đặt lại'}));
     if(terminal(w)){page.querySelectorAll('[data-train-input],[data-train-clear],#trainAddSet,#trainCopy,#trainRemoveSet,#trainDate,#trainFinish,#trainSaveLater,#trainTargetSettings').forEach(el=>el.disabled=true);if(w.status==='completed')document.getElementById('trainReset').disabled=true;}update(w);syncRestTimerUI();paintRest();
   }
   installRestSheet();
@@ -20386,7 +20386,7 @@ function act(a){
     case'rep-inc':rep.inc=!rep.inc;return paint(true);
     case'rep-copy':return copyReport();
     case'del-sess':{const h=g(()=>state.history[sess],null);if(!h)return;const run=()=>{state.history.splice(sess,1);g(()=>saveState());go('history');};
-      if(typeof confirmBox==='function')confirmBox(T('Xóa buổi tập','Delete session'),T('Xóa buổi này khỏi lịch sử? Không thể hoàn tác.','Delete this session from history? This can’t be undone.'),run);else if(window.confirm(T('Xóa buổi này?','Delete this session?')))run();return;}
+      if(typeof confirmBox==='function')confirmBox(T('Xóa buổi tập?','Delete session?'),T((h.title||h.day||'Buổi này')+' ngày '+DM(pd(h.date))+' sẽ bị xóa khỏi lịch sử. Không thể hoàn tác.','This session will be removed from history. This can’t be undone.'),run,{no:T('Giữ lại','Keep'),ok:T('Xóa buổi tập','Delete session')});else if(window.confirm(T('Xóa buổi này?','Delete this session?')))run();return;}
   }
 }
 function paint(force){
@@ -24864,17 +24864,24 @@ const waterRow=()=>'<div class="wat"><span>Nước</span><span><b>'+D2(waterOf()
 function dots(){const W=g(()=>T22().week(),null);if(!W)return '';return '<div class="wk">'+W.days.map(d=>'<button type="button" data-a="day" data-v="'+d.k+'"'+(d.past?'':' disabled')+' class="'+(d.today?'now':'')+(d.has&&!d.blank?' on':d.kcal?' lo':'')+'" aria-label="'+WD[d.d.getDay()]+' '+d.date+(d.past?(d.has?', '+d.kcal+' kcal, chạm để xem':', chưa ghi, chạm để ghi bù'):'')+'">'+d.name+'<i></i></button>').join('')+'</div>';}
 function eatenRow(q){const on=U.row===q.key;return '<div class="eat"><button type="button" class="hd" data-a="row" data-v="'+esc(q.key)+'" aria-expanded="'+on+'"><span><i>✓</i> <b>'+esc(q.name)+'</b> <small>đã ăn'+(q.time&&q.time!=='—'?' '+esc(q.time):'')+'</small></span><span><b class="k">'+VN(q.k)+'</b><em>'+(on?'⌃':'⌄')+'</em></span></button>'+(on?'<div class="bd"><p>'+q.rows.map(e=>esc(short({id:e.foodId,name:e.foodName||e.name}))+(e.manual?'':' '+R(num(e.grams))+' g')).join(', ')+'</p><small>'+mline(q)+'</small><div class="two">'+btn('editmeal','Sửa','ol',' data-v="'+esc(q.key)+'"')+btn('delmeal','Bỏ đã ăn','ol',' data-v="'+esc(q.key)+'"')+'</div></div>':'')+'</div>';}
 function sugList(P){if(!P)return [];const a=P.open.map(i=>P.meals[i]);if(P.snack)a.push(P.snack);return a;}
-function logHtml(){const D=dayGoal(),G=groups(today()),S=C.sum(G),P=dayPlan(),nw=isNew(),lab=P&&P.changed?'Ăn theo gợi ý mới':'Ăn theo gợi ý';
- const left=D.k-S.k;
- let h=dots()+'<section class="kc"><div class="big">'+ring(116,8,S.k,D.k,'#c6ff3d')+'<div><b>'+VN(nw?S.k:Math.abs(left))+'</b><span>'+(nw?'kcal đã ăn':left<0?'kcal vượt':'kcal còn lại')+'</span></div></div>'
-  +[['Protein','p'],['Carb','c'],['Fat','f']].map(([l,k])=>'<div class="mc"><div>'+ring(60,5,S[k],D[k],'#f2f3f1')+'<b>'+R(S[k])+'</b></div><span>'+l+'</span><small>'+(nw?'g':'/ '+D[k]+' g')+'</small>'+(nw?'':btn('tip',BULB,'',' data-v="'+k+'" aria-label="Gợi ý món giàu '+l+'"'))+'</div>').join('')+'</section>'+waterRow();
- h+='<div class="list">'+G.map(eatenRow).join('');
- sugList(P).forEach((m,j)=>{const nm=slotName(m.slot),shut=j>0&&U.peek!==m.slot;
-  if(shut)h+='<button type="button" class="shut" data-a="peek" data-v="'+m.slot+'" aria-expanded="false"><b>'+nm+'</b><span><b class="k">'+VN(m.k)+'</b><em>⌄</em></span></button>';
-  else h+='<div class="sug"><div class="r"><div><b>'+nm+'</b><p>'+(m.full?'Đã đủ calo hôm nay':esc(itemsText(m.items)))+'</p></div><div class="n"><b>'+VN(m.k)+'</b><small>'+mline(m)+'</small>'+(j>0?btn('peek','⌃','x',' data-v="'+m.slot+'" aria-label="Thu gọn '+nm+'"'):'')+'</div></div>'+(m.full?'':btn('eat',lab,'wh',' data-v="'+m.slot+'"'))+'</div>';});
- if(nw)h+='<div class="emp"><b>Chưa có mục tiêu calo</b><p>Đặt mục tiêu để app tính bạn còn ăn được bao nhiêu. Ghi món trước vẫn được.</p>'+btn('gotdee','Đặt mục tiêu','ol')+'</div>';
- else if(!P)h+='<div class="emp"><b>Chưa có thực đơn gợi ý</b><p>Chia bữa một lần, mỗi ngày app gợi ý sẵn từng bữa.</p>'+btn('gosplit','Chia bữa','ol')+'</div>';
- return h+'</div>';}
+/* 18.53 · Ghi món theo mockup đã chốt: cung calo to, mỗi bữa một thẻ tô nền theo trạng thái, bỏ dãy thứ (ghi bù ngày cũ nằm trong Lịch sử). */
+const arc53=(v,t,over)=>{const L=2*Math.PI*75,A=L*.75,p=t>0?Math.min(1,v/t):0;return '<svg viewBox="0 0 164 164" aria-hidden="true"><circle cx="82" cy="82" r="75" class="tr" stroke-dasharray="'+A.toFixed(1)+' '+L.toFixed(1)+'" transform="rotate(135 82 82)"/>'+(p>0?'<circle cx="82" cy="82" r="75" class="fi'+(over?' ov':'')+'" stroke-dasharray="'+(A*p).toFixed(1)+' '+L.toFixed(1)+'" transform="rotate(135 82 82)"/>':'')+'</svg>';};
+const li53=(n,g)=>'<div class="li53"><span>'+esc(n)+'</span><b>'+g+'</b></div>';
+function eat53(q){const on=U.row===q.key;return '<div class="m53 done"><button type="button" class="hd" data-a="row" data-v="'+esc(q.key)+'" aria-expanded="'+on+'"><span class="t"><b>'+esc(q.name)+'</b><em>✓ Đã ăn</em></span><span class="k"><b>'+VN(q.k)+'</b> kcal</span></button><button type="button" class="its" data-a="row" data-v="'+esc(q.key)+'" tabindex="-1" aria-hidden="true">'+q.rows.map(e=>li53(short({id:e.foodId,name:e.foodName||e.name}),e.manual?VN(e.calories)+' kcal':R(num(e.grams))+' g')).join('')+'</button>'
+ +(on?'<div class="ex"><small>Đạm '+R(q.p)+' g · Tinh bột '+R(q.c)+' g · Béo '+R(q.f)+' g'+(q.time&&q.time!=='—'?' · lúc '+esc(q.time):'')+'</small><div class="two">'+btn('editmeal','Sửa','s2',' data-v="'+esc(q.key)+'"')+btn('delmeal','Bỏ đã ăn','s2',' data-v="'+esc(q.key)+'"')+'</div></div>':'')+'</div>';}
+function logHtml(){const D=dayGoal(),G=groups(today()),S=C.sum(G),P=dayPlan(),nw=isNew(),lab=P&&P.changed?'Ăn theo gợi ý mới':'Ăn theo gợi ý',left=D.k-S.k,wt=waterOf(),wg=waterGoal();
+ let h='<div class="n53"><section class="cal53"><div class="arc">'+arc53(S.k,D.k,left<0&&!nw)+'<div><b class="'+(VN(nw?S.k:Math.abs(left)).length>4?'sm':'')+'">'+VN(nw?S.k:Math.abs(left))+'</b><small>'+(nw?'kcal đã ăn':left<0?'kcal vượt':'kcal còn lại')+'</small></div></div><div class="mac">'
+  +['p','c','f'].map(k=>'<button type="button" data-a="tip" data-v="'+k+'"'+(nw?' disabled':'')+' aria-label="'+MAC[k][0]+' '+R(S[k])+(nw?'':' trên '+D[k])+' g'+(nw?'':', chạm xem món gợi ý')+'"><small>'+MAC[k][0]+'</small><span><b>'+R(S[k])+'</b>'+(nw?' g':' / '+D[k]+' g')+'</span><u><i style="width:'+(D[k]>0?Math.min(100,S[k]/D[k]*100):0).toFixed(1)+'%"></i></u></button>').join('')+'</div></section>'
+  +'<div class="c53 wa53"><button type="button" class="wl" data-a="water" aria-label="Nước '+D2(wt/1000)+' trên '+D2(wg/1000)+' lít, chạm để sửa"><span>Nước <b>'+D2(wt/1000)+' / '+D2(wg/1000)+' L</b></span><u><i style="width:'+Math.min(100,wg?wt/wg*100:0).toFixed(1)+'%"></i></u></button>'+btn('w250','+ 250 ml','wp')+'</div>';
+ h+=G.map(eat53).join('');
+ sugList(P).forEach((m,j)=>{const nm=slotName(m.slot),shut=j>0&&U.peek!==m.slot,its=m.items||[];
+  if(shut)h+='<button type="button" class="m53 later" data-a="peek" data-v="'+m.slot+'" aria-expanded="false"><span class="t"><b>'+nm+'</b><small>'+(m.full?'Đã đủ calo hôm nay':esc(its.map(x=>x.n).join(', ')))+'</small></span><span class="k"><b>'+VN(m.k)+'</b> kcal ▾</span></button>';
+  else h+='<div class="m53 next'+(j>0?' pk':'')+'">'+(j>0?'<button type="button" class="hd" data-a="peek" data-v="'+m.slot+'" aria-expanded="true">':'<div class="hd">')+'<span class="t"><b>'+nm+'</b>'+(j>0?'':'<em>Tiếp theo</em>')+'</span><span class="k"><b>'+VN(m.k)+'</b> kcal'+(j>0?' ▴':'')+'</span>'+(j>0?'</button>':'</div>')
+   +(m.full?'<div class="its"><small>Đã đủ calo hôm nay</small></div>':'<div class="its">'+its.map(x=>li53(x.n,x.g+' g')).join('')+li53('Rau','tùy ý')+'</div><div class="two w">'+btn('eat',lab,'p2',' data-v="'+m.slot+'"')+btn('swap','Đổi món','s2',' data-v="'+m.slot+'"')+'</div>')+'</div>';});
+ if(nw)h+='<div class="c53 em53"><b>Chưa có mục tiêu calo</b><small>Đặt mục tiêu để app tính bạn còn ăn được bao nhiêu. Ghi món trước vẫn được.</small>'+btn('gotdee','Đặt mục tiêu','p2')+'</div>';
+ else if(!P)h+='<div class="c53 em53"><b>Chưa có thực đơn gợi ý</b><small>Chia bữa một lần, mỗi ngày app gợi ý sẵn từng bữa.</small>'+btn('gosplit','Chia bữa','p2')+'</div>';
+ return h+btn('add','+ Thêm món','ad53')+'</div>';}
+function w250(){const e=g(()=>API().addWater(today(),250),null);if(!e){say('Chưa lưu được, thử lại');return;}g(()=>API().render());paint(true);g(()=>window.TRUE_TRAIN_V1631_DASH.paint(true));note('Đã thêm 250 ml nước',()=>{g(()=>API().removeWater(today(),e.id));g(()=>API().render());paint(true);g(()=>window.TRUE_TRAIN_V1631_DASH.paint(true));});}
 function menuHtml(){if(isNew())return '<div class="emp"><b>Chưa có mục tiêu calo</b><p>Có mục tiêu rồi app mới chia được thực đơn.</p>'+btn('gotdee','Đặt mục tiêu','ol')+'</div>';
  const P=dayPlan();if(!P)return '<div class="emp"><b>Chưa có thực đơn</b><p>Chọn số bữa và số gam mỗi bữa, app xếp món sẵn.</p>'+btn('gosplit','Chia bữa','li')+'</div>';
  const G=groups(today()),n=plan().n,lab=P.changed?'Ăn theo gợi ý mới':'Ăn theo gợi ý',rows=[];
@@ -24911,7 +24918,7 @@ function histHtml(){if(isNew())return '<div class="emp"><b>Chưa có mục tiêu
   +'<div class="hs"><div><b>'+ok+' / '+done.length+'</b>ngày đủ</div><div><b>'+(av?VN(av):'—')+'</b>trung bình ngày</div><div><b>'+(done.length?(diff>0?'+':diff<0?'−':'')+VN(Math.abs(diff)):'—')+'</b>so mục tiêu</div></div>'
   +'<div class="hc"><s style="bottom:'+(24+gl/mx*H).toFixed(0)+'px"></s>'+days.map(x=>'<button type="button" data-a="day" data-v="'+x.k+'"'+(x.k>t?' disabled':'')+' class="'+(x.today?'now':'')+'" aria-label="'+WD[x.d.getDay()]+' '+x.date+': '+x.kcal+' kcal"><i class="'+(x.kcal?'on':'')+'" style="height:'+Math.max(3,x.kcal/mx*H).toFixed(0)+'px"></i>'+x.name+'</button>').join('')+'</div><small class="ln">nét đứt: mục tiêu '+VN(gl)+'</small>';
  if(isCur){const S=C.sum(groups(t)),D=dayGoal(),rem=D.k-S.k,B=baseGoal();h+='<button type="button" class="hr" data-a="why" aria-expanded="'+U.why+'"><span>'+(rem<0?'Hôm nay đã vượt':'Hôm nay còn ăn được')+'</span><b class="'+(rem<0?'ov':'')+'">'+VN(Math.abs(rem))+' <em>'+(U.why?'⌃':'⌄')+'</em></b></button>'+(U.why?'<div class="hy"><div><span>Mục tiêu gốc</span><b>'+VN(B.k)+'</b></div>'+(D.k!==B.k?'<div><span>'+(D.k>B.k?'Bù phần ăn thiếu ':'Bớt phần ăn dư ')+VN(Math.abs(W.diff))+', chia '+W.nLeft+' ngày'+(W.capped?', tối đa 300':'')+'</span><b>'+(D.k>B.k?'+':'−')+VN(Math.abs(D.k-B.k))+'</b></div>':'')+'<div><span>Mục tiêu hôm nay</span><b>'+VN(D.k)+'</b></div></div>':'');}
- h+='<div class="hl">'+days.filter(x=>x.past||(x.today&&x.has)).reverse().map(x=>{const s=judge(x);return '<button type="button" data-a="day" data-v="'+x.k+'"><span><b>'+WD[x.d.getDay()]+'</b><small>'+x.date+(x.has?' · '+x.meals+' bữa · protein '+R(x.protein)+' g':'')+'</small></span><span>'+(x.has?VN(x.kcal):'—')+' <em>/ '+VN(x.goal)+'</em><small class="'+(x.has?'':'li')+'">'+s+'</small></span></button>';}).join('')+'</div>';return h;}
+ h+='<div class="hl">'+days.filter(x=>x.past||(x.today&&x.has)).reverse().map(x=>{const s=judge(x);return '<button type="button" data-a="day" data-v="'+x.k+'"><span><b>'+WD[x.d.getDay()]+'</b><small>'+x.date+(x.has?' · '+x.meals+' bữa · protein '+R(x.protein)+' g':'')+'</small></span><span>'+(x.has?VN(x.kcal):'—')+' <em>/ '+VN(x.goal)+'</em><small class="'+(x.has?'':'li')+'">'+s+'</small></span></button>';}).join('')+'</div>'+(isCur?btn('day','+ Thêm món cho hôm qua','ol f',' data-v="'+X.ymd(X.add(new Date(),-1))+'"'):'');return h;}
 /* các bước */
 const back=(t)=>'<div class="fh">'+btn('back','‹','',' aria-label="Quay lại"')+'<h2>'+esc(t)+'</h2></div>';
 const dayName=k=>{const d=T22().pd(k);return WD[d.getDay()]+' '+d.getDate()+'/'+(d.getMonth()+1);};
@@ -24963,7 +24970,7 @@ function wpHtml(){const W=U.wp,w=num(U.tdee.weight),rs=(W.type===1?[[0.25,'Chậ
 const SCR={pick:pickHtml,list:listHtml,gram:gramHtml,manual:manHtml,cart:cartHtml,part:partHtml,day:dayHtml,split:splitHtml,hand:handHtml,tdee:tdeeHtml,dir:dirHtml,plan:wpHtml};
 const MAIN={log:logHtml,menu:menuHtml,goal:goalHtml,hist:histHtml};
 function html(){if(U.screen!=='main')return '<div class="flow">'+SCR[U.screen]()+'</div>';
- return '<div class="tabs" role="tablist">'+TABS.map(t=>'<button type="button" role="tab" aria-selected="'+(U.tab===t[0])+'" data-a="tab" data-v="'+t[0]+'" class="'+(U.tab===t[0]?'on':'')+'">'+t[1]+'</button>').join('')+'</div><div class="pg '+U.tab+'">'+MAIN[U.tab]()+'</div>'+(U.tab==='log'?'<div class="dock">'+btn('add','+ Thêm món','li')+'</div>':'');}
+ return '<div class="tabs" role="tablist">'+TABS.map(t=>'<button type="button" role="tab" aria-selected="'+(U.tab===t[0])+'" data-a="tab" data-v="'+t[0]+'" class="'+(U.tab===t[0]?'on':'')+'">'+t[1]+'</button>').join('')+'</div><div class="pg '+U.tab+'">'+MAIN[U.tab]()+'</div>';}
 /* ---------- lớp nổi: nước, gợi ý, hỏi lại ---------- */
 const POOL={p:['chicken_breast_cooked','lean_beef_95','tilapia_cooked','whole_egg','pork_tenderloin'],c:['white_rice_cooked','sweet_potato_cooked','bun_rice_vermicelli','banana','banh_mi_baguette'],f:['peanuts','cashews','whole_egg','avocado','canola_oil']},PART={p:40,c:80,f:20};
 function ovHtml(){
@@ -24981,7 +24988,7 @@ function paintOv(){if(!ensure())return;const h=ovHtml();if(ov._h===h)return;cons
 function paint(force){if(!ensure())return;const on=visible(),de=document.documentElement;de.classList.toggle('tt46-on',on);
  if(!on){if(last){last='';root.innerHTML='';}if(U.sheet&&U.sheet.home&&g(()=>activePage==='dashboard',false)){paintOv();return;}if(U.sheet||U.ask){U.sheet=U.ask=null;}paintOv();return;}
  const at=g(()=>pn().activeTab,'today');if(at!==lastTab){lastTab=at;const m={today:U.tab==='menu'?'menu':'log',macro:'goal',tdee:'goal',history:'hist'}[at];if(m&&U.screen==='main')U.tab=m;}
- de.classList.toggle('tt46-dock',U.screen==='main'&&U.tab==='log');
+ de.classList.remove('tt46-dock');
  if(!force&&U.screen!=='main'){paintOv();return;}
  let h;try{h=html();}catch(e){console.error('tt46 paint',e);if(U.screen!=='main'){U=Object.assign(U0(),{tab:U.tab});h=g(html,'');}else h='<div class="emp"><b>Màn này đang lỗi</b><p>Dữ liệu vẫn còn nguyên. Mở lại app giúp.</p></div>';}
  if(h!==last){last=h;root.innerHTML=h;mark(root);}paintOv();}
@@ -25036,7 +25043,7 @@ const A={
  day:v=>{if(v===today()){A.tab('log');return;}if(U.tab!=='hist')U.tab='log';U.row='';go({screen:'day',date:v});},
  row:v=>{U.row=U.row===v?'':v;paint(true);},peek:v=>{const s=S2(v);U.peek=U.peek===s?null:s;paint(true);},menu:v=>{const cur=root.querySelector('.mn [data-v="'+v+'"]');U.open=cur&&cur.getAttribute('aria-expanded')==='true'?'':v;paint(true);},
  why:()=>{U.why=!U.why;paint(true);},wk:v=>{const X=T22(),c=X.ymd(X.monOf(today())),n=X.ymd(X.add(X.pd(U.week||c),+v));U.week=n>=c?null:n;paint(true);},
- water:()=>openWater(false),tip:v=>{U.sheet={type:'tip',k:v};paintOv();},shut:()=>{U.sheet=null;paint(true);paintOv();},
+ water:()=>openWater(false),w250:()=>w250(),tip:v=>{U.sheet={type:'tip',k:v};paintOv();},shut:()=>{U.sheet=null;paint(true);paintOv();},
  cup:v=>{const e=API().addWater(today(),+v);if(e){U.sheet.last=e.id;g(()=>API().render());}paint(true);paintOv();},
  mladd:()=>{const v=R(num(U.sheet.ml));if(v>0&&v<=5000){U.sheet.ml='';A.cup(v);}else say('Nhập số ml từ 1 đến 5000');},
  wundo:()=>{const d=API().day(today(),false),l=d&&d.waterEntries&&d.waterEntries[d.waterEntries.length-1];if(l){API().removeWater(today(),l.id);g(()=>API().render());}paint(true);paintOv();},
@@ -25094,7 +25101,7 @@ const M=window.TRUE_TRAIN_V179_MEAL;if(M){const oS=M.openSearch,oW=M.openWater;
  M.openSearch=function(meal,date){if(!mq.matches)return oS.apply(M,arguments);if(!nutActive())g(()=>showPage('nutrition'));if(pn().activeTab==='library')setTab('log');openAdd(date||null);};
  M.openWater=function(){if(!mq.matches)return oW.apply(M,arguments);openWater(true);};}
 function start(){ensure();const p=document.getElementById('page-nutrition');if(p)new MutationObserver(queue).observe(p,{attributes:true,attributeFilter:['class']});mq.addEventListener&&mq.addEventListener('change',queue);document.addEventListener('visibilitychange',queue);setInterval(queue,2000);queue();}
-window.TT1846={version:'18.52',paint:()=>paint(true),openAdd,openTdee:()=>{g(()=>showPage('nutrition'));openTdee();},setTarget,weighs,curW,plan:wplan,dayPlan,groups,state:()=>U};
+window.TT1846={version:'18.53',w250,tab:v=>{reset();A.tab(v);},paint:()=>paint(true),openAdd,openTdee:()=>{g(()=>showPage('nutrition'));openTdee();},setTarget,weighs,curW,plan:wplan,dayPlan,groups,state:()=>U};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();
 </script>
@@ -26198,22 +26205,27 @@ const SLIDER=k=>`<button type="button" class="v188-sl v189-sl" data-v1630-go="${
 function weekHTML(){
   const ks=keys(),td=todayIdx();
   if(wsel==null||wsel<0||wsel>=ks.length){wsel=td>=0?td:Math.max(0,ks.indexOf(sel()));}
-  const CL={done:'done',partial:'partial',missed:'missed',today:'plan','':'plan',rest:'rest'};
-  const chips=ks.map((k,i)=>{const a=(sch(k)||{}).exercises||[],r=status(i,a),st=a.length?r.st:'rest',d=dateOf(i);
-    return `<button type="button" class="v1834-chip ${CL[st]||'plan'}${i===wsel?' sel':''}${i===td?' now':''}" data-v1834-sel="${i}" aria-pressed="${i===wsel?'true':'false'}" aria-label="${esc(k)} ${d.getDate()}/${d.getMonth()+1}"><small>${esc(SHORT[k]||k.slice(0,3))}</small><b>${d.getDate()}</b><i></i></button>`;}).join('');
+  /* 18.53 · Lịch tập kiểu A theo mockup đã chốt: thẻ đậm + nút Bắt đầu, nhóm cơ, danh sách bài. */
+  const TX={done:'đã xong',partial:'tập một phần',missed:'lỡ buổi',rest:'nghỉ',today:'hôm nay','':'dự kiến'};
+  const chip53=ks.map((k,i)=>{const a=(sch(k)||{}).exercises||[],r=status(i,a),st=a.length?r.st:'rest',d=dateOf(i);
+    return `<button type="button" class="${i===wsel?'sel ':''}${i===td?'now':''}" data-v1834-sel="${i}" aria-pressed="${i===wsel?'true':'false'}" aria-label="${esc(k)} ${d.getDate()}/${d.getMonth()+1}, ${TX[st]||''}"><span>${esc(SHORT[k]||k.slice(0,3))}</span><b>${d.getDate()}</b><i class="${{done:'done',partial:'partial',missed:'missed',today:'plan','':'plan',rest:''}[st]||''}"></i></button>`;}).join('');
   const k=ks[wsel],i=wsel,s=sch(k)||{},a=s.exercises||[],r=status(i,a),st=a.length?r.st:'rest',d=dateOf(i),isT=i===td;
-  const kick=`<div class="v1834-k">${esc(k)} · ${d.getDate()}/${d.getMonth()+1}${a.length&&ST[st][0]&&st!=='today'?` · <span class="${ST[st][1]}">${ST[st][0]}</span>`:''}${r.note?` · ${esc(r.note)}`:''}${isT?'<em>HÔM NAY</em>':''}</div>`;
-  let card;
+  const kick=(isT?`${k} · hôm nay${st==='done'?' · đã xong':st==='partial'?' · tập một phần':''}`:`${k}, ${d.getDate()}/${d.getMonth()+1} · ${TX[st]||'dự kiến'}`)+(r.note?` · ${r.note}`:'');
+  let main;
   if(!a.length){
-    card=`<div class="v1834-sc rest">${kick}<h2>Nghỉ</h2><p>Hồi phục là một phần của kế hoạch.</p><button type="button" class="v1834-btn" data-v1834-plus="${esc(k)}">${PLUS}Thêm buổi cho ngày này</button></div>`;
+    main=`<section class="k53"><div class="t"><small>${esc(kick)}</small><b>Nghỉ</b><small>Hồi phục là một phần của kế hoạch</small></div></section><button type="button" class="b53" data-v1834-plus="${esc(k)}">${PLUS}Thêm buổi cho ngày này</button>`;
   }else{
-    const go=r.st==='today'?`<div class="v1834-acts">${SLIDER(k)}<button type="button" class="v1834-btn" data-v1630-day="${esc(k)}">Xem buổi${CHEV}</button></div>`
-      :`<div class="v1834-acts"><button type="button" class="v1834-btn pri" data-v1630-day="${esc(k)}">Xem buổi${CHEV}</button>${r.st==='missed'?`<button type="button" class="v1834-btn mk" data-v1836-mk="${esc(k)}">Tập bù hôm nay</button>`:''}</div>`;
-    card=`<div class="v1834-sc">${kick}<h2>${esc(nameOf(s,a))}</h2><div class="v1834-stat"><b>${a.length}</b> bài · <b>${sets(a)}</b> set · <b>~${minsOf(a)}</b> phút</div>${dayMus(a)}${go}</div>`;
+    const nm=nameOf(s,a),cw=g(()=>state.currentWorkout,null),live=isT&&cw&&cw.day===k&&cw.status!=='completed'&&(cw.exercises||[]).some(e=>(e.sets||[]).some(x=>g(()=>isWorkoutSetComplete(x),!!(x&&x.done))));
+    const cta=st==='today'||live?`<button type="button" class="cta go53" data-name="${esc(nm)}" data-v1630-go="${esc(k)}" aria-label="${live?'Tiếp tục buổi tập':'Bắt đầu buổi tập'}">${live?'Tập tiếp':'Bắt đầu'}</button>`
+      :st==='missed'?`<button type="button" class="cta" data-v1836-mk="${esc(k)}">Tập bù</button>`:st==='done'?`<button type="button" class="cta" data-v1853-res>Kết quả</button>`:`<button type="button" class="cta" data-v1630-day="${esc(k)}">Xem buổi</button>`;
+    const rows=a.map((x,j)=>`<button type="button" data-v1853-ex="${j}" data-k="${esc(k)}"><i>${j+1}</i><b>${esc(x.name)}</b><small>${esc((x.sets??'')+' × '+(x.reps||'–'))}</small></button>`).join('');
+    const mu=dayMus(a);
+    main=`<section class="k53"><button type="button" class="t" data-v1630-day="${esc(k)}" aria-label="Xem buổi ${esc(nm)}"><small>${esc(kick)}</small><b>${esc(nm)}</b><small>${a.length} bài · ${sets(a)} set · khoảng ${minsOf(a)} phút</small></button>${cta}</section>`
+      +(mu?`<button type="button" class="c53 mu53" data-v1853-mus="${esc(k)}" aria-label="Xem chi tiết nhóm cơ của buổi">${mu}</button>`:'')
+      +`<div class="h53h"><h2>Danh sách bài</h2><button type="button" data-v1853-edit="${esc(k)}">Sửa buổi</button></div><div class="c53 ex53">${rows}</div>`;
   }
-  const tdk=td>=0?ks[td]:'',tdd=td>=0?dateOf(td):null;
-  const trow=td>=0?`<div class="v1834-trow"><span><em>HÔM NAY</em>${esc(SHORT[tdk]||tdk)} ${tdd.getDate()}/${tdd.getMonth()+1}</span>${wsel!==td?'<button type="button" data-v1834-today>Về hôm nay</button>':''}</div>`:'';
-  return `<div class="v1630-head"><div><div class="v1630-k">${esc(weekLabel())}</div><div class="v1844-ttl"><h1>Lịch tập</h1><button type="button" class="v1844-btn" data-v1836-wk aria-label="Xem nhóm cơ cả tuần"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="4.5" r="2"/><path d="M5 9h14M12 9v5M9.5 9v5.5L8 21M14.5 9v5.5L16 21M9.5 14.5h5"/></svg>Nhóm cơ</button></div></div><div class="v1630-hr"><button type="button" class="v1630-info" data-v1630="info" aria-label="Thông tin và hướng dẫn trang"><i class="icon-info"></i></button></div></div>${trow}<div class="v1834-strip">${chips}</div>${card}<div class="v1834-end" aria-hidden="true"></div>`;
+  const da=dateOf(0),db=dateOf(6);
+  return `<div class="s53"><div class="v1630-head"><div><div class="v1630-k">${esc(weekName())} · ${da.getDate()}/${da.getMonth()+1} đến ${db.getDate()}/${db.getMonth()+1}</div><h1>Lịch tập</h1></div><div class="v1630-hr"><button type="button" class="ic53" data-v1630="info" aria-label="Thông tin và hướng dẫn trang"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 7.6v.2"/></svg></button><button type="button" class="b53" data-v1836-wk aria-label="Xem nhóm cơ cả tuần">Nhóm cơ</button></div></div><div class="w53">${chip53}</div>${main}</div>`;
 }
 /* NHÓM CƠ: cùng cách tính với khối 19.0 (set chính + set phụ × hệ số cơ phụ). */
 function muscR(a){const f=fac(),{P,S}=mbd(a),agg=r=>{const m=new Map();r.forEach(([e,c])=>m.set(e,(m.get(e)||0)+c));return [...m];},sum=r=>r.reduce((t,y)=>t+y[1],0);
@@ -26250,8 +26262,8 @@ function figDraw(e,spec){
 }
 /* 18.42 · Ảnh bài: bài đã có ảnh động tác dùng ảnh đó (khối 16.40 gắn), bài chưa có thì cắt hình cơ thể tô cơ chính (x.group). crop = [đỉnh, cạnh] theo chiều cao người. */
 const THM={'Ngực':['chest_mid',0,.1,.34],'Xô/Lưng':['lats',2,.1,.34],'Trap':['traps',2,.08,.34],'Vai trước':['delt_front',0,.1,.34],'Vai giữa':['delt_side',1,.1,.34],'Vai sau':['delt_rear',2,.1,.34],'Tay trước':['biceps',0,.12,.34],'Tay sau':['triceps',2,.12,.34],'Cẳng tay':['forearm',0,.2,.34],'Core':['core',0,.16,.34],'Mông':['glutes',2,.32,.34],'Đùi trước':['quads',0,.42,.34],'Đùi sau':['hams',2,.42,.34],'Bắp chân':['calves',2,.62,.36]};
-function thumbHTML(x){
-  if(g(()=>window.TRUE_TRAIN_EX_IMAGES.thumb(x.name),''))return '';
+function thumbHTML(x,body){
+  if(!body&&g(()=>window.TRUE_TRAIN_EX_IMAGES.thumb(x.name),''))return '';
   const n=String(x.group||'').trim(),t=THM[n];if(!t)return `<span class="v1842-t none" aria-hidden="true"><i style="background:${gcs(n)}"></i></span>`;
   let id=t[0];if(n==='Ngực'){const d=String(x.detail||'').toLowerCase();id=/trên|upper/.test(d)?'chest_up':/dưới|lower/.test(d)?'chest_lo':'chest_mid';}
   return `<span class="v1842-t" aria-hidden="true" data-v1841-b="${esc(figKey({v:t[1],ids:[id],wt:{[id]:1},col:{[id]:GC[n]},crop:[t[2],t[3]]}))}"></span>`;
@@ -26270,7 +26282,7 @@ function hydB(root){
 /* 18.43 · Hình bài ở màn Tập (Personal và Kèm trực tiếp bên Coach): ô nhỏ cạnh tên, chạm mở bảng hình lớn. Chỉ đọc dữ liệu bài, không ghi gì, không vẽ lại màn tập nên số đang nhập và đồng hồ nghỉ giữ nguyên. */
 const figImg=(x,big)=>g(()=>{const I=window.TRUE_TRAIN_EX_IMAGES;return big?I.url(x.name):I.thumb(x.name);},'')||'';
 function exThumb(x,ei,cls){
-  const u=figImg(x),n=String(x.group||'').trim(),m=u?'':thumbHTML(x),k=(m.match(/data-v1841-b="[^"]*"/)||[''])[0];
+  const bd=/\bbd\b/.test(cls||''),u=bd?'':figImg(x),n=String(x.group||'').trim(),m=u?'':thumbHTML(x,bd),k=(m.match(/data-v1841-b="[^"]*"/)||[''])[0];
   return `<button type="button" class="v1843-t${cls?' '+cls:''}" data-v1843="${ei}" aria-label="Xem hình ${esc(x.name)}"><span ${k}>${u?`<img src="${esc(u)}" alt="" decoding="async">`:k?'':`<i style="background:${gcs(n)}"></i>`}</span></button>`;
 }
 function exFig(x){
@@ -26287,7 +26299,7 @@ function exFig(x){
   el.addEventListener('click',e=>{e.stopPropagation();if(e.target.closest('[data-x]'))el.remove();});
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape'){const el=document.getElementById('v1843Sheet');if(el)el.remove();}});
-window.TRUE_TRAIN_V1843={thumb:exThumb,open:exFig,hyd:r=>{if(r&&!r.__v1843){r.__v1843=1;hydB(r);}}};
+window.TRUE_TRAIN_V1843={thumb:exThumb,open:exFig,big:x=>figImg(x,true),hyd:r=>{if(r&&!r.__v1843){r.__v1843=1;hydB(r);}}};
 function dayMus(a){
   const D=bodyData(a),R=D.R;if(!R.length)return '';
   const TOP=R.length>9?8:9,fig=v=>`<span data-v1841-b="${esc(figKey({v,ids:D.ids,wt:D.wt,col:D.col}))}"></span>`;
@@ -26535,6 +26547,10 @@ document.addEventListener('click',e=>{
   if(!((root&&root.contains(t))||(box&&box.contains(t))))return;
   let el;
   if((el=t.closest('[data-v1834-sel]'))){wsel=Number(el.dataset.v1834Sel);paint(true);return;}
+  if((el=t.closest('[data-v1853-ex]'))){const x=exs(el.dataset.k)[Number(el.dataset.v1853Ex)];if(x&&typeof openExerciseDetail==='function')g(()=>openExerciseDetail(x));return;}
+  if((el=t.closest('[data-v1853-res]'))){g(()=>showPage('more'));g(()=>window.TRUE_TRAIN_V1632_MORE.open('history'));return;}
+  if((el=t.closest('[data-v1853-edit]'))){view='day';edit=true;mOpen=false;closeSheet();setDay(el.dataset.v1853Edit);paint(true);const m53=document.querySelector('#appShell .app-content>main');if(m53)m53.scrollTop=0;return;}
+  if((el=t.closest('[data-v1853-mus]'))){setDay(el.dataset.v1853Mus);view='muscle';mIso=null;bodyV=null;closeSheet();paint(true);const m53=document.querySelector('#appShell .app-content>main');if(m53)m53.scrollTop=0;return;}
   if((el=t.closest('[data-v1834-today]'))){wsel=null;paint(true);return;}
   if((el=t.closest('[data-v1834-mrow]'))){view='muscle';mIso=null;bodyV=null;closeSheet();paint(true);const sc=root.closest('.overflow-y-auto');if(sc)sc.scrollTop=0;window.scrollTo(0,0);return;}
   if((el=t.closest('[data-v1835-bv]'))){bodyV=el.dataset.v1835Bv;applyBody();return;}
@@ -26626,7 +26642,7 @@ const base=showPage;showPage=function(id){const fs=document.getElementById('v184
  document.addEventListener('contextmenu',function(e){if(st)e.preventDefault();},true);
  document.addEventListener('click',function(e){if(Date.now()<sup){e.stopPropagation();e.preventDefault();}},true);
 })();
-window.TRUE_TRAIN_V1630_SCHED={version:'16.30',paint,open:k=>{view='day';edit=false;setDay(k);paint(true);}};
+window.TRUE_TRAIN_V1630_SCHED={version:'18.53',paint,mins:a=>a&&a.length?minsOf(normEx(a)):0,open:k=>{view='day';edit=false;setDay(k);paint(true);}};
 queue();
 })();
 </script>
@@ -27140,7 +27156,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('keydown',e=>{if(bellOpen&&e.key==='Escape')closeBell();});
 /* ---------- 18.29 · Chỉnh Home ---------- */
 const HK='trueTrainHomeV1829',OPT=['muscles'],FIX=['miss','weight','concl'],ALL=['miss','weight','concl','muscles']; /* 18.49: cân nằm chung khối calo nên không đổi chỗ riêng */
-const META={miss:['Nhắc lỡ buổi','Dòng "Hôm qua lỡ ..." khi có. Luôn nằm trên dải tuần'],concl:['Kết luận tuần','Nên ăn thêm hay bớt, dựa trên cân, sức tập và ghi ăn'],weight:['Cân nặng','Trung bình 7 ngày và biểu đồ 4 tuần'],muscles:['Set tuần theo nhóm cơ','Số set đã tập so với kế hoạch tuần']};
+const META={miss:['Nhắc lỡ buổi','Dòng "Hôm qua lỡ ..." khi có. Luôn nằm trên dải tuần'],concl:['Kết luận tuần','Nên ăn thêm hay bớt, dựa trên cân, sức tập và ghi ăn'],weight:['Cân nặng','Dòng cân trong Tổng quan 7 ngày'],muscles:['Set tuần theo nhóm cơ','Số set đã tập so với kế hoạch tuần']};
 function hl(){let v={};try{v=JSON.parse(localStorage.getItem(HK)||'null')||{};}catch(_){v={};}
   let order=Array.isArray(v.order)?v.order.filter(k=>OPT.includes(k)):[];OPT.forEach(k=>{if(!order.includes(k))order.push(k);});
   const hidden=Array.isArray(v.hidden)?v.hidden.filter(k=>ALL.includes(k)):['muscles'];return {order,hidden};}
@@ -27182,7 +27198,7 @@ function html(page){
   if(sel==null||sel<0||sel>6)sel=ti;
   const st28=nst(),L28=notes(),unread=L28.some(x=>!x.ans&&!st28.read.includes(x.id)),ym=L28.find(x=>x.type==='miss'&&x.k===1);
   const missRow=ym&&!hl().hidden.includes('miss')&&st28.hide!==iso(now)?'<div class="t28-miss" role="status"><i></i><span>'+esc(ym.title)+'</span><button type="button" data-v1631="makeup">Tập bù</button><button type="button" class="x" data-v1631="hidemiss" aria-label="Ẩn nhắc lỡ buổi">×</button></div>':'';
-  const head='<div class="v1631-head"><div style="min-width:0"><div class="v1631-k">'+esc(FULL[ti].toUpperCase())+' · '+dm(now)+'</div><h1>'+(n?'Chào '+esc(n):'Hôm nay')+'</h1></div><div class="t29-hr"><button type="button" class="t28-bell" data-v1631="bell" aria-label="Thông báo'+(unread?', có tin chưa đọc':'')+'"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7M10 20a2 2 0 0 0 4 0"/></svg>'+(unread?'<i></i>':'')+'</button><button type="button" class="v1631-av" data-v1631="profile" aria-label="Mở hồ sơ">'+esc((Array.from(n)[0]||'T').toLocaleUpperCase('vi-VN'))+'</button></div></div>'+missRow;
+  const head='<div class="v1631-head"><div style="min-width:0"><div class="v1631-k">'+esc(FULL[ti])+', '+dm(now)+'</div><h1>'+(n?'Chào '+esc(n):'Hôm nay')+'</h1></div><div class="t29-hr"><button type="button" class="t28-bell" data-v1631="bell" aria-label="Thông báo'+(unread?', có tin chưa đọc':'')+'"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7M10 20a2 2 0 0 0 4 0"/></svg>'+(unread?'<i></i>':'')+'</button><button type="button" class="v1631-av" data-v1631="profile" aria-label="Mở hồ sơ">'+esc((Array.from(n)[0]||'T').toLocaleUpperCase('vi-VN'))+'</button></div></div>'+missRow;
   const rows=week(),hw=g(()=>historyThisWeek(),[])||[],cw=g(()=>state.currentWorkout,null);
   const setOk=x=>g(()=>isWorkoutSetComplete(x),!!(x&&x.done));
   const cnt=w=>{let d=0,t=0;((w&&w.exercises)||[]).forEach(ex=>((ex&&ex.sets)||[]).forEach(x=>{t++;if(setOk(x))d++;}));return {d,t};};
@@ -27196,33 +27212,56 @@ function html(page){
     const title=r.st==='rest'?'Ngày nghỉ':(i===ti&&hr&&hr.title?hr.title:(r.name||plan.name||day));
     return {i,day,st:r.st,title,focus:plan.focus||'',bai,sets,dn,src:r.st==='rest'?[]:src,date:dateOf(i)};
   });
-  const strip='<div class="t27-wk">'+M.map(m=>'<button type="button" class="t27-d '+m.st+(m.i===sel?' sel':'')+'" data-v1631-sel="'+m.i+'" aria-pressed="'+(m.i===sel)+'" aria-label="'+esc(m.day+', '+m.date.getDate()+'/'+(m.date.getMonth()+1)+', '+ST[m.st])+'"><span>'+SHORT[m.i]+'</span><i>'+m.date.getDate()+'</i></button>').join('')+'</div>';
-  const m=M[sel],pre={done:'Đã xong · ',partial:'Một phần · ',missed:'Lỡ · ',planned:'Dự kiến · '}[m.st]||'';
-  const meta=m.st==='rest'?(m.focus||'Hồi phục'):pre+m.bai+' bài · '+(m.dn>0&&m.dn<m.sets?m.dn+'/':'')+m.sets+' set';
-  const mus=m.src.length?g(()=>window.TRUE_TRAIN_V1844.home(m.src),null):null;selM=m;
+/* 18.53 · Home theo mockup nền sáng đã chốt. Đọc đúng các nguồn cũ, không ghi dữ liệu. */
+  const DOT={done:'done',partial:'partial',missed:'missed',today:'plan',planned:'plan',rest:''};
+  const strip='<div class="w53">'+M.map(m=>'<button type="button" class="'+(m.i===sel?'sel ':'')+(m.i===ti?'now':'')+'" data-v1631-sel="'+m.i+'" aria-pressed="'+(m.i===sel)+'" aria-label="'+esc(m.day+', '+m.date.getDate()+'/'+(m.date.getMonth()+1)+', '+ST[m.st])+'"><span>'+SHORT[m.i]+'</span><b>'+m.date.getDate()+'</b><i class="'+DOT[m.st]+'"></i></button>').join('')+'</div>';
+  const m=M[sel],isT=sel===ti,rest=m.st==='rest';selM=m;
+  const pre={done:'đã xong',partial:'tập một phần',missed:'lỡ buổi',planned:'dự kiến',rest:'nghỉ',today:'hôm nay'}[m.st]||'';
+  const mins=g(()=>window.TRUE_TRAIN_V1630_SCHED.mins((state.schedule[m.day]||{}).exercises||m.src),0);
+  const kick=isT?(m.st==='done'?'Đã xong hôm nay':'Buổi hôm nay')+(m.dn>0&&m.dn<m.sets?' · '+m.dn+'/'+m.sets+' set':''):FULL[sel]+', '+dm(m.date)+' · '+pre;
+  const meta=rest?'Hồi phục là một phần của kế hoạch':m.bai+' bài'+(m.dn>0&&m.dn<m.sets&&isT?'':' · '+m.sets+' set')+(mins?' · khoảng '+mins+' phút':'');
   let act='';
-  /* 18.44: buổi đã xong thì không còn thanh trượt, trừ khi đang có buổi tập dở */
-  if(sel===ti&&hr&&!(m.st==='done'&&hr.cta!=='Tiếp tục')){
+  if(isT&&hr&&!(m.st==='done'&&hr.cta!=='Tiếp tục')){
     const go=hr.cta==='Bắt đầu'||hr.cta==='Tiếp tục';
-    act=go?'<button type="button" class="v188-sl t27-sl" data-v1631="primary" aria-label="'+esc(hr.cta==='Tiếp tục'?'Tiếp tục buổi tập. Trượt sang phải hoặc chạm':'Bắt đầu buổi tập. Trượt sang phải hoặc chạm')+'"><span class="v188-th" aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></span><span class="v188-lab">'+(hr.cta==='Tiếp tục'?'Trượt để tiếp tục':'Trượt để bắt đầu')+'</span><span class="v188-chev" aria-hidden="true"><i>›</i><i>›</i><i>›</i></span></button>'
-      :'<button type="button" class="t27-act" data-v1631="primary">'+esc(hr.cta)+'</button>';
-  }else if(m.st!=='rest'){
-    act='<button type="button" class="t27-act" data-v1631-day="'+esc(m.day)+'">Xem buổi</button>';
-  }else act='<div class="t27-gap"></div>';
-  const card='<section class="t27-card"><div class="t44-top"><div><h2>'+esc(m.title)+'</h2><p>'+esc(meta)+'</p></div>'+(mus?mus.fig:'')+'</div>'+(mus?mus.chips:'')+act+'</section>';
+    act='<button type="button" class="cta'+(go?' go53':'')+'" data-name="'+esc(m.title)+'" data-v1631="primary" aria-label="'+esc(hr.cta==='Tiếp tục'?'Tiếp tục buổi tập':hr.cta==='Bắt đầu'?'Bắt đầu buổi tập':hr.cta)+'">'+esc(hr.cta==='Tiếp tục'?'Tập tiếp':hr.cta)+'</button>';
+  }else if(!rest)act='<button type="button" class="cta" data-v1631-day="'+esc(m.day)+'">Xem buổi</button>';
+  const card='<section class="k53">'+(rest?'<div class="t">':'<button type="button" class="t" data-v1631-day="'+esc(m.day)+'" aria-label="Xem cả buổi '+esc(m.title)+'">')+'<small>'+esc(kick)+'</small><b>'+esc(m.title)+'</b><small>'+esc(meta)+'</small>'+(rest?'</div>':'</button>')+act+'</section>';
   /* calo + nước */
   const dt=iso(now),nu=nut(dt),eat=num(nu.s.calories),tk=num(nu.t.calories),left=Math.round(tk-eat),fr=tk>0?Math.min(1,eat/tk):0;
   const wm=num(g(()=>window.TRUE_TRAIN_MEAL_UI_V1519.day(dt,false).waterMl,0)),wg=num(g(()=>state.personalNutrition.currentTarget.waterMl,0))||num(g(()=>state.personalNutrition.waterTargetMl,0))||2500;
-  const HD=hl().hidden,L49=window.TT1849,pc=[['Protein','protein'],['Carb','carb'],['Fat','fat']].map(([l,k])=>'<div><b>'+f0(nu.s[k])+'</b>'+(num(nu.t[k])>0?' <em>/ '+f0(nu.t[k])+' g</em>':' <em>g</em>')+'<small>'+l+'</small></div>').join('');
-  /* 18.50 · Thẻ calo (mục tiêu, thanh đã ăn / còn lại, nước, P C F), thẻ cân, rồi kết luận tuần */
-  const w52=tk>0?wk52():null,num52=w52?'<button type="button" class="t52-n" data-v1631="wk52" aria-expanded="'+ask52+'" aria-label="Mục tiêu '+f0(tk)+' kcal. '+esc(w52.pick?w52.text+' Chạm để đổi':w52.title+'. Chạm để chọn')+'"><span><b>'+f0(tk)+'</b> kcal'+(w52.pick?'':'<i></i>')+'</span>'+(w52.pick==='y'?'<small>'+f0(w52.b)+' <em>'+(w52.up?'+':'−')+f0(Math.abs(w52.p))+'</em></small>':'')+'</button>':'';
-  const inR=tk>0&&left>=0&&fr<=.68,calo='<section class="t49"><div class="bx"><div class="gl"><span>'+(tk>0?'Mục tiêu':'Chưa đặt mục tiêu')+'</span>'+(num52||(tk>0?'<span><b>'+f0(tk)+'</b> kcal</span>':''))+'</div>'+(w52&&ask52?'<div class="t52-q"><b>'+esc(w52.q)+'</b><small>'+f0(w52.b)+' → '+f0(w52.to)+' kcal'+(w52.pick?'':', chỉ áp dụng hôm nay')+'</small>'+w52.two+'</div>':'')
-   +'<div class="br"><button type="button" class="tk" data-v1631="food" aria-label="Đã ăn '+f0(eat)+' kcal, thêm món ăn">'+(inR?'<u>'+f0(left)+'</u>':'')+'<i style="width:'+(fr*100).toFixed(1)+'%">'+f0(eat)+'</i></button><button type="button" class="pl" data-v1631="food" aria-label="Thêm món ăn">+</button></div>'
-   +'<div class="cp"><span>Đã ăn</span>'+(tk>0?'<span class="'+(left<0?'ov':'')+'">'+(left<0?'Vượt '+f0(-left):inR?'Còn lại':'Còn lại '+f0(left))+'</span>':'')+'</div>'
-   +'<button type="button" class="ww" data-v1631="water" aria-label="Thêm nước"><u><i style="width:'+Math.min(100,wg>0?wm/wg*100:0).toFixed(1)+'%"></i></u><span>Nước <b>'+String(Math.round(wm/10)/100).replace('.',',')+'</b> / '+f1(wg/1000)+' L</span><em aria-hidden="true">+</em></button><div class="pc">'+pc+'</div></div>'
-   +(HD.includes('weight')||!L49?'':g(()=>L49.kgRow(),''))+(HD.includes('concl')||!L49?'':g(()=>L49.row(),''))+'</section>';
-  const H29=hl(),B29={muscles:'<section class="t27-c t29-mus"><div class="t27-ch"><span>SET TUẦN THEO NHÓM CƠ</span><small>Vạch = kế hoạch</small></div>'+musHTML()+'</section>'};
-  return head+strip+card+calo+H29.order.filter(k=>B29[k]&&!H29.hidden.includes(k)).map(k=>B29[k]).join('')+'<div class="t29-edit"><button type="button" data-v1631="edit">Chỉnh Home</button></div>';
+  const HD=hl().hidden,L49=window.TT1849;
+  const w52=tk>0?wk52():null,goalT=tk>0?(w52?'<button type="button" class="gt" data-v1631="wk52" aria-expanded="'+ask52+'" aria-label="Mục tiêu '+f0(tk)+' kcal. '+esc(w52.pick?w52.text+' Chạm để đổi':w52.title+'. Chạm để chọn')+'">Mục tiêu '+f0(tk)+(w52.pick?'':'<i></i>')+'</button>':'<span class="gt">Mục tiêu '+f0(tk)+'</span>'):'<span class="gt">Chưa đặt mục tiêu</span>';
+  const AL=289,arc='<svg viewBox="0 0 210 113" aria-hidden="true"><path d="M13 105A92 92 0 0 1 197 105" class="tr"/>'+(fr>0?'<path d="M13 105A92 92 0 0 1 197 105" class="fi'+(left<0?' ov':'')+'" stroke-dasharray="'+(fr*AL).toFixed(1)+' 400"/>':'')+'</svg>';
+  const mac=[['Đạm','protein'],['Carb','carb'],['Béo','fat']].map(([l,k])=>'<div><small>'+l+'</small><b>'+f0(nu.s[k])+'g</b><u><i style="width:'+(num(nu.t[k])>0?Math.min(100,num(nu.s[k])/num(nu.t[k])*100):0).toFixed(1)+'%"></i></u></div>').join('');
+  const doneEx=x=>Array.isArray(x&&x.sets)&&x.sets.length&&x.sets.every(setOk),sn=x=>Array.isArray(x&&x.sets)?x.sets.length:num(x&&x.sets);
+  const src3=(isT&&m.st!=='done'?m.src.filter(x=>!doneEx(x)):m.src),exs=(src3.length?src3:m.src).slice(0,3);
+  const exl=exs.length?exs.map(x=>'<span><b>'+esc(x.name||'Bài tập')+'</b><small>'+sn(x)+' set</small></span>').join(''):'<span><b>'+(rest?'Ngày nghỉ':'Chưa có bài')+'</b><small>'+(rest?'Không có bài':'Thêm trong Lịch tập')+'</small></span>';
+  const two='<div class="h53h"><h2>'+(isT?'Hoạt động hôm nay':'Hoạt động')+'</h2>'+(rest?'<button type="button" data-v1631="sched">Lịch tập</button>':'<button type="button" data-v1631-day="'+esc(m.day)+'">Xem cả buổi</button>')+'</div>'
+   +'<div class="two53"><section class="c53 cal"><div class="hd"><b>Calo</b><button type="button" class="pl" data-v1631="food" aria-label="Thêm món ăn">+</button></div><div class="arc">'+arc+'<div><b>'+f0(tk>0?Math.abs(left):eat)+'</b><small>'+(tk>0?(left<0?'kcal vượt':'kcal còn lại'):'kcal đã ăn')+'</small></div></div>'+goalT+'<div class="mac">'+mac+'</div></section>'
+   +(rest?'<div class="c53 exl">'+exl+'</div>':'<button type="button" class="c53 exl" data-v1631-day="'+esc(m.day)+'" aria-label="Xem cả buổi">'+exl+'</button>')+'</div>';
+  const q52=w52&&ask52?'<section class="c53 q53"><b>'+esc(w52.q)+'</b><small>'+f0(w52.b)+' → '+f0(w52.to)+' kcal'+(w52.pick?'':', chỉ áp dụng hôm nay')+'</small>'+w52.two+'</section>':'';
+  const water='<div class="c53 wa53"><button type="button" class="wl" data-v1631="water" aria-label="Nước '+f1(wm/1000)+' trên '+f1(wg/1000)+' lít, chạm để sửa"><span>Nước <b>'+String(Math.round(wm/10)/100).replace('.',',')+' / '+f1(wg/1000)+' L</b></span><u><i style="width:'+Math.min(100,wg>0?wm/wg*100:0).toFixed(1)+'%"></i></u></button><button type="button" class="wp" data-v1631="w250">+ 250 ml</button></div>';
+  const concl=HD.includes('concl')||!L49?'':g(()=>L49.row(),'');
+  const H29=hl(),B29={muscles:'<section class="t27-c t29-mus"><div class="t27-ch"><span>Set tuần theo nhóm cơ</span><small>Vạch = kế hoạch</small></div>'+musHTML()+'</section>'};
+  return '<div class="h53">'+head+strip+card+two+q52+water+(concl?'<div class="c53 cc53">'+concl+'</div>':'')+s7(HD)+H29.order.filter(k=>B29[k]&&!H29.hidden.includes(k)).map(k=>B29[k]).join('')+'<div class="t29-edit"><button type="button" data-v1631="edit">Chỉnh Home</button></div></div>';
+}
+/* 18.53 · Tổng quan 7 ngày: 7 ngày trọn vẹn tính tới hôm qua, để buổi và bữa hôm nay chưa xong không bị tính là thiếu. */
+function s7(HD){
+  const D=n=>{const d=new Date();d.setHours(12,0,0,0);d.setDate(d.getDate()-n);return d;},win=(a,b)=>{const r=[];for(let i=a;i<=b;i++)r.push(iso(D(i)));return r;};
+  const ring=(p,t)=>'<span class="rg" style="--p:'+Math.max(0,Math.min(100,p)).toFixed(0)+'"><em>'+t+'</em></span>';
+  const IC={gym:'<path d="M4 8v8M7 6v12M17 6v12M20 8v8M7 12h10"/>',eat:'<path d="M12 3c1 4 6 6 6 11a6 6 0 0 1-12 0c0-3 2-4 2-6 2 1 3 2 3 4 1-2 2-5 1-9z"/>',kg:'<path d="M9 8a3 3 0 1 1 6 0M7 9h10l2 11H5z"/>'};
+  const row=(k,cls,lab,val,note,nc,rg,attr,aria)=>'<button type="button" class="c53 st" '+attr+' aria-label="'+esc(aria)+'"><span class="ic '+cls+'"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[k]+'</svg></span><span class="tx"><small>'+esc(lab)+'</small><b>'+val+'</b>'+(note?'<em class="'+nc+'">'+esc(note)+'</em>':'')+'</span>'+rg+'</button>';
+  const A=win(1,7),plan=FULL.filter(d=>(g(()=>state.schedule[d].exercises,[])||[]).length).length;
+  const ok=h=>h&&(num(h.completedSets)>0||h.status==='completed'),done=new Set((g(()=>state.history,[])||[]).filter(h=>ok(h)&&A.includes(String(h.date||'').slice(0,10))).map(h=>String(h.date).slice(0,10)+'|'+(h.day||''))).size;
+  const miss=plan-done,r1=row('gym','a','Buổi tập',plan?done+' / '+plan+' buổi':done+' buổi',plan?(miss>0?'thiếu '+miss:'đủ lịch'):'',miss>0?'wa':'ok',plan?ring(done/plan*100,Math.min(100,Math.round(done/plan*100))+'%'):'','data-v1631="hist53"','Buổi tập 7 ngày qua: '+done+' trên '+plan+' buổi. Mở lịch sử tập');
+  const pd=L=>L.filter(k=>{const n=nut(k),t=num(n.t.protein);return t>0&&num(n.s.protein)>=t*.9;}).length,has=num(nut(iso(new Date())).t.protein)>0,p1=pd(A),p0=pd(win(8,14)),df=p1-p0;
+  const r2=row('eat','b','Ngày ăn đủ đạm',has?p1+' / 7 ngày':'Chưa đặt mục tiêu',has?(df?(df>0?'+':'−')+Math.abs(df)+' so 7 ngày trước':'bằng 7 ngày trước'):'',df<0?'wa':'ok',has?ring(p1/7*100,Math.round(p1/7*100)+'%'):'','data-v1631="nuth53"','Ngày ăn đủ đạm 7 ngày qua: '+p1+' trên 7. Mở lịch sử ăn uống');
+  let r3='';
+  if(!HD.includes('weight')){const c=g(()=>window.TT1849.calc(),null),L=weights(),lw=L[L.length-1],v=c&&c.now!=null?c.now:lw?lw.v:null,W=c&&c.plan&&c.plan.type?c.plan:null;
+    if(v==null)r3=row('kg','c','Cân nặng','Chưa có số cân','ghi cân','ok','','data-v1631="body"','Chưa có số cân. Chạm để ghi');
+    else{const d=c&&c.now!=null&&c.prev!=null?Math.round((c.now-c.prev)*10)/10:null,sp=W?Math.abs(W.target-W.startW)||1:1,pr=W?Math.max(0,Math.min(100,(W.type===1?W.startW-v:v-W.startW)/sp*100)):0,bad=W&&d?(W.type===1?d>0:d<0):false;
+      r3=row('kg','c',W?'Cân nặng, đích '+f1(W.target)+' kg':'Cân nặng',f1(v)+' kg',d==null?'':d?(d>0?'+':'−')+f1(Math.abs(d))+' so tuần trước':'ngang tuần trước',bad?'wa':'ok',W?ring(pr,Math.round(pr)+'%'):'','data-v1631="body"','Cân nặng '+f1(v)+' kg. Chạm để ghi cân');}}
+  return '<div class="h53h"><h2>Tổng quan 7 ngày qua</h2><button type="button" data-v1631="prog53">Xem thêm</button></div><div class="s53l">'+r1+r2+r3+'</div>';
 }
 function paint(force){
   const page=document.getElementById('page-dashboard');if(!page)return;
@@ -27258,6 +27297,10 @@ document.addEventListener('click',e=>{
     case 'hidemiss':{const v=nst();v.hide=iso(new Date());nsave(v);paint(true);break;}
     case 'water':g(()=>window.TRUE_TRAIN_V179_MEAL.openWater());break;
     case 'concl':g(()=>window.TT1849.open());break;
+    case 'w250':g(()=>window.TT1846.w250());break;
+    case 'hist53':g(()=>showPage('more'));g(()=>window.TRUE_TRAIN_V1632_MORE.open('history'));break;
+    case 'prog53':g(()=>showPage('progress'));break;
+    case 'nuth53':g(()=>showPage('nutrition'));g(()=>window.TT1846.tab('hist'));break;
     case 'sched':g(()=>showPage('schedule'));break;
     case 'more':g(()=>showPage('more'));break;
     case 'body':logWeight();break;
@@ -27807,10 +27850,10 @@ window.TRUE_TRAIN_V189_ANIM={version:'18.9'};
    Chỉ là lớp phủ hình ảnh, không chặn và không đổi thao tác bắt đầu của app. Bắt cả kéo xong (pointerup với --p = 1) lẫn chạm (click). Máy bật giảm chuyển động thì bỏ qua. */
 (function(){'use strict';
 var mq=matchMedia('(max-width:760px)'),RM=matchMedia('(prefers-reduced-motion: reduce)');
-var SL='#page-dashboard .v188-sl,#page-schedule .v189-sl',lastAt=0;
+var SL='#page-dashboard .v188-sl,#page-schedule .v189-sl,#page-dashboard .go53,#page-schedule .go53',lastAt=0;
 function txt(el){return el?String(el.textContent||'').trim():'';}
-function nameFor(sl){var t='',h=sl.closest('.v188-hero'),c=sl.closest('.v4-today');
- if(h)t=txt(h.querySelector('.v188-title'));
+function nameFor(sl){var t=String(sl.getAttribute('data-name')||'').trim(),h=sl.closest('.v188-hero'),c=sl.closest('.v4-today');
+ if(h&&!t)t=txt(h.querySelector('.v188-title'));
  if(!t&&sl.closest('.t23-ses'))t=txt(sl.closest('.t23-ses').querySelector('.t23-st b')); /* 18.24 Home: thẻ buổi mới */
  if(!t&&c)t=txt(c.querySelector('.v4-tn'));
  if(!t&&sl.closest('.v1b-dock'))t=txt(document.querySelector('#page-schedule .v1630-title h1'));
@@ -28828,6 +28871,10 @@ const techOf=(w,ei)=>g(()=>window.TRUE_TRAIN_V1814.techFor(w,ei),null);
 const lastSets=(c,x)=>{const p=g(()=>c.previous(x),null);return g(()=>p.exercise.sets,null)||g(()=>p.sets,[])||[];};
 const prText=(c,x)=>{const p=g(()=>c.bestPR(x),null);return p?f(p.weight)+' × '+f(p.reps):'–';};
 
+/* 18.53 · Ảnh động tác lớn: mở sẵn, máy nhỏ thì thu sẵn. Nhớ lựa chọn trong khóa hiển thị riêng, không đụng dữ liệu tập. */
+const IMK='trueTrainExImgV1853',img53=()=>{const v=g(()=>localStorage.getItem(IMK),'');return v?v==='1':innerWidth>=360&&innerHeight>=640;};
+/* Đổi đúng bài trong superset / tri set: chỉ cho sheet Đổi bài biết bài nào đang được bấm. */
+window.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#page-workout .tt30 [data-ex53]');if(!b)return;const cd=b.closest('[data-train-card]');if(!cd)return;const old=cd.getAttribute('data-train-card');cd.setAttribute('data-train-card',b.dataset.ex53);setTimeout(()=>{if(cd.isConnected)cd.setAttribute('data-train-card',old);},0);},true);
 function boxes(esc,s,si,e,dis){return [['weight','KG','decimal',0,'any'],['reps','Rep','numeric',1,1],['rir','RIR','decimal',0,'any']].map(([k,l,m,mi,st])=>'<input data-train-input data-si="'+si+'"'+(e==null?'':' data-ex="'+e+'"')+' data-k="'+k+'" aria-label="'+l+' set '+(si+1)+'" type="number" inputmode="'+m+'" enterkeyhint="'+(k==='rir'?'done':'next')+'" min="'+mi+'" step="'+st+'" value="'+esc(s[k]??'')+'" placeholder="–"'+dis+'>').join('');}
 /* 18.43 · Hình cạnh tên bài */
 const figOf=(c,x,ei,cls)=>g(()=>window.TRUE_TRAIN_V1843.thumb(Object.assign({},x,{name:c.displayName(x)}),ei,cls),'');
@@ -28839,11 +28886,11 @@ function groupBody(c,grp){
  const tabs=Array.from({length:R},(_,r)=>'<button type="button" data-tt30="round" data-r="'+r+'">Vòng '+(r+1)+'</button>').join('');
  const body=Array.from({length:R},(_,r)=>'<div class="rd" data-rd="'+r+'">'+grp.m.map((e,p)=>{const x=w.exercises[e],s=(x.sets||[])[r];if(!s)return '';
   const last=lastSets(c,x),o=last[r],ot=o&&validSet(o)?f(o.weight)+' × '+f(o.reps)+' · R'+f(o.rir):'–';
-  let inp=boxes(esc,s,r,e,dis);
+  let inp=boxes(esc,s,r,e,dis);const l53=o&&validSet(o)?f(o.weight)+' × '+f(o.reps)+' × '+f(o.rir):'–';
   if(o&&validSet(o))inp=inp.replace(/data-k="(weight|reps)"([^>]*?)placeholder="–"/g,(all,key,mid)=>'data-k="'+key+'"'+mid+'placeholder="'+esc(f(o[key]))+'"');
   const sub=(x.sets||[]).length+' set × '+esc(String(x.targetReps??'').trim()||'–')+' rep · RIR '+esc(String(x.targetRir??'').trim()||'–')+' · PR '+prText(c,x);
-  return '<div class="tt30-row mem'+(s.note?' note':'')+'" data-ex="'+e+'" data-si="'+r+'"><button type="button" class="dl" data-tt30="edit" data-id="'+rowId(e,r)+'"></button><div class="nm">'+figOf(c,x,e,'sm')+'<div class="nx"><b>'+L+(p+1)+' · '+esc(displayName(x))+'</b><small>'+sub+'</small></div></div><div class="g gg"><button type="button" class="n" data-tt30="fold" aria-label="Thu gọn"></button>'+inp+'<span class="last">'+ot+'</span></div><input data-train-input data-ex="'+e+'" data-si="'+r+'" data-k="note" aria-label="Ghi chú '+L+(p+1)+' vòng '+(r+1)+'" value="'+esc(s.note||'')+'" placeholder="Ghi chú"'+dis+'></div>';}).join('')+'</div>').join('');
- return '<div class="tt2-ex-card active" data-train-card="'+ei+'"><div class="ttl"><h1 class="vh">Vòng 1 / '+R+'</h1><button type="button" class="more" data-tt30="menu" aria-label="Tùy chọn khác">⋯</button></div><div class="m">Hết '+L+k+' mới nghỉ'+(t.restBetween?' dài, giữa bài nghỉ '+t.restBetween+'s':'')+'</div><div class="rtabs">'+tabs+'</div><div class="tt-train-table"><div class="g gg hd"><span></span><span>KG</span><span>REP</span><button type="button" data-rir-help aria-expanded="false">RIR</button><span>TUẦN TRƯỚC</span></div><p class="hint" data-rir-hint hidden><b>RIR</b> là số rep còn làm thêm được trước khi hết sức. Nhập xong RIR, bấm Xong trên bàn phím để lưu set.</p>'+body+'</div></div>';
+  return '<div class="tt30-row mem'+(s.note?' note':'')+'" data-ex="'+e+'" data-si="'+r+'"><button type="button" class="dl" data-tt30="edit" data-id="'+rowId(e,r)+'"></button><div class="nm">'+figOf(c,x,e,'sm bd')+'<div class="nx"><b>'+L+(p+1)+' · '+esc(displayName(x))+'</b><small>'+sub+'</small><span class="l53">Lần trước '+l53+'</span></div>'+(ro?'':'<button type="button" class="more swp" data-v170="open" data-ex53="'+e+'" aria-label="Đổi bài '+L+(p+1)+'">'+SV(IC.swap,20)+'</button>')+'</div><div class="lb53" aria-hidden="true"><span>KG</span><span>REP</span><span>RIR</span></div><div class="g gg"><button type="button" class="n" data-tt30="fold" aria-label="Thu gọn"></button>'+inp+'</div><input data-train-input data-ex="'+e+'" data-si="'+r+'" data-k="note" aria-label="Ghi chú '+L+(p+1)+' vòng '+(r+1)+'" value="'+esc(s.note||'')+'" placeholder="Ghi chú"'+dis+'></div>';}).join('')+'</div>').join('');
+ return '<div class="tt2-ex-card active" data-train-card="'+ei+'"><div class="ttl"><h1 class="vh">'+GN[t.type]+' · '+R+' vòng</h1><button type="button" class="more" data-tt30="menu" aria-label="Tùy chọn khác">⋯</button></div><div class="m">Hết '+L+k+' mới nghỉ'+(t.restBetween?' dài, giữa bài nghỉ '+t.restBetween+'s':'')+'</div><div class="rtabs">'+tabs+'</div><div class="tt-train-table"><button type="button" class="rh53" data-rir-help aria-expanded="false">RIR là gì?</button><p class="hint" data-rir-hint hidden><b>RIR</b> là số rep còn làm thêm được trước khi hết sức. Nhập xong RIR, bấm Xong trên bàn phím để lưu set.</p>'+body+'</div></div>';
 }
 /* Nghỉ trong nhóm: đủ cả vòng mới nghỉ dài; chưa đủ thì nghỉ ngắn nếu có cài, không thì không nghỉ. */
 window.TT30_rest=(e,si)=>{const w=g(()=>state.currentWorkout,null),c=UI.c;if(!w||!c)return;const u=units(w)[unitAt(units(w),e)];if(!u||!u.t){startRestTimer(c.restOf(w.exercises[e]));return;}
@@ -28867,7 +28914,7 @@ function page(c){
  if((xt&&xt.type==='warmup')||UI.full===key){setTimeout(paint,0);return oldPage(c);}
  /* Ghi kỹ thuật đang dùng vào bài của buổi để Lịch sử giữ đúng nhãn (như màn cũ vẫn làm). */
  if(!terminal(w))w.exercises.forEach((e,i)=>{const t=techOf(w,i);if(JSON.stringify(t||null)!==JSON.stringify(e.tech||null)){if(t)e.tech=JSON.parse(JSON.stringify(t));else delete e.tech;}});
- const n=U.length;
+ const n=U.length,big53=grp?'':g(()=>window.TRUE_TRAIN_V1843.big(Object.assign({},x,{name:displayName(x)})),'');
  const sets=x.sets||[],last=lastSets(c,x),ro=terminal(w),dis=ro?' disabled':'';
  const lv=last.filter(validSet),vol=lv.reduce((a,s)=>a+num(s.weight)*num(s.reps),0);
  const reps=String(x.targetReps??'').trim(),rir=String(x.targetRir??'').trim();
@@ -28881,8 +28928,8 @@ function page(c){
   const ts=setT(w,ei,si),tp=ts&&(ts.type==='drop'||ts.type==='rp')?ts.type:'normal',tg=tagOf(xt,ts,si);
   const zap=ro?'<span></span>':'<button type="button" class="zb'+(tp!=='normal'?' on':'')+'" data-tt30="zap" data-si="'+si+'" aria-label="Set đặc biệt cho set '+(si+1)+'" aria-expanded="false">'+SV(IC.bolt,18)+'</button>';
   const pop=ro?'':'<div class="zp" data-zp="'+si+'" hidden>'+zopt(si,'normal','Thường','',tp==='normal')+zopt(si,'drop','Drop set',dc?'×'+dc.levels+' cấp':'',tp==='drop')+zopt(si,'rp','Rest-pause',rc?(rc.mode==='myo'?'Myo':'×'+rc.clusters+' cụm'):'',tp==='rp')+'</div>';
-  const pv='<div class="pv"><span>Lần trước: <b>'+ot+'</b></span>'+(has&&!ro?'<button type="button" class="ib" data-tt30="reuse" aria-label="Dùng lại số lần trước">'+SV(IC.copy,17)+'</button>':'')+'<i></i>'+(ro?'':'<button type="button" class="ib" data-tt30="note" aria-label="Ghi chú set '+(si+1)+'">'+SV(IC.pen,17)+'</button>')+'</div>';
-  return '<div class="tt30-row'+(s.note?' note':'')+'" data-train-row="'+si+'" data-ex="'+ei+'" data-si="'+si+'"><button type="button" class="dl" data-tt30="edit" data-si="'+si+'" aria-label="Sửa set '+(si+1)+'"></button><div class="g"><button type="button" class="n" data-tt30="fold" data-si="'+si+'"><span>'+(si+1)+'</span>'+(tg?'<em class="tg">'+tg+'</em>':'')+'</button>'+inp+zap+'</div>'+pop+pv+'<input data-train-input data-si="'+si+'" data-k="note" aria-label="Ghi chú set '+(si+1)+'" value="'+esc(s.note||'')+'" placeholder="Ghi chú set '+(si+1)+'"'+dis+'><button type="button" hidden data-train-reuse="'+si+'">r</button><button type="button" hidden data-train-clear="'+si+'">c</button></div>';}).join('');
+  const lp='<span class="lp"'+(has?' aria-label="Lần trước '+ot+'"':'')+'>'+(has?f(o.weight)+'×'+f(o.reps)+'×'+f(o.rir):'–')+(tg?'<em class="tg">'+tg+'</em>':'')+'</span>'; /* 18.53: Lần trước là một cột, bỏ nút Dùng lại, Ghi chú nằm trong menu ⋯ */
+  return '<div class="tt30-row'+(s.note?' note':'')+'" data-train-row="'+si+'" data-ex="'+ei+'" data-si="'+si+'"><button type="button" class="dl" data-tt30="edit" data-si="'+si+'" aria-label="Sửa set '+(si+1)+'"></button><div class="g"><button type="button" class="n" data-tt30="fold" data-si="'+si+'"><span>'+(si+1)+'</span></button>'+lp+inp+zap+'</div>'+pop+'<input data-train-input data-si="'+si+'" data-k="note" aria-label="Ghi chú set '+(si+1)+'" value="'+esc(s.note||'')+'" placeholder="Ghi chú set '+(si+1)+'"'+dis+'><button type="button" hidden data-train-reuse="'+si+'">r</button><button type="button" hidden data-train-clear="'+si+'">c</button></div>';}).join('');
  const nu=U[ui+1],nx=nu&&w.exercises[nu.m[0]],lastEx=!nx;
  const item=(attr,label,extra)=>'<button type="button" class="it" '+(attr.includes('data-tt30=')?'':'data-tt30="close" ')+attr+'><span>'+label+'</span>'+(extra||'')+'</button>';
  const finishLabel=ro?'Đã kết thúc':'Kết thúc buổi';
@@ -28896,23 +28943,25 @@ function page(c){
   +item('onclick="openRestTimerSheet()"','Thời gian nghỉ','<small id="trainRestSeconds">'+c.restOf(x)+'s</small>')
   +item('id="trainTechnique"','Xem kỹ thuật bài')+(target&&!grp?item('id="trainTargetSettings"','Đề xuất tăng tiến'):'')
   +(ro?'':item('data-tt30="tech"','Set đặc biệt',SV(IC.chev,18)))
+  +(ro?'':item('data-tt30="mnote"','Ghi chú set đang tập'))
   +item('data-tt152-help="workout"','Hướng dẫn')
   +'<button type="button" hidden id="trainHistory"></button></div></div>';
- const top='<div class="top"><span class="m">Bài '+(ui+1)+' / '+n+'</span><div class="tr"><span class="clk">'+SV(IC.clock,14)+'<b data-tt16-clock>'+clock(g(()=>window.TRUE_TRAIN_PERSONAL_TRAIN.activeDurationSeconds(w),0))+'</b></span>'
-  +(w.status==='completed'?'':'<button type="button" class="tb rs" data-tt30="treset">'+SV(IC.reset,14)+'<span>Đặt lại</span></button>')
-  +(ro?'':'<button type="button" class="tb" data-tt30="tsave">'+SV(IC.pause,14)+'<span>Lưu</span></button><button type="button" class="tb ok" data-tt30="tfinish">'+SV(IC.check,14)+'<span>Xong</span></button>')
+ const top='<div class="top">'+(w.status==='completed'?'<span class="sp53"></span>':'<button type="button" class="tb rs" data-tt30="treset">Đặt lại</button>')
+  +'<div class="ck53"><b data-tt16-clock>'+clock(g(()=>window.TRUE_TRAIN_PERSONAL_TRAIN.activeDurationSeconds(w),0))+'</b><small>Bài '+(ui+1)+'/'+n+'</small></div>'
+  +'<div class="tr">'+(ro?'':'<button type="button" class="tb" data-tt30="tsave">Lưu</button><button type="button" class="tb ok" data-tt30="tfinish">Xong</button>')
   +'</div></div><div hidden><button type="button" id="trainReset"></button>'+(w.status==='partial'?'':'<button type="button" id="trainSaveLater"></button><button type="button" id="trainFinish"></button>')+'</div>';
  const html='<div class="tt30 tt-train" data-tt30-ei="'+ei+'">'
   +top
   +'<div class="seg">'+seg+'</div>'
   +(w.status==='partial'?'<div class="banner">Buổi tập đã tạm kết thúc. Các set đã hoàn thành vẫn được giữ.<button type="button" id="trainResumePartial">Tiếp tục buổi tập</button></div>':w.status==='completed'?'<div class="banner">Buổi tập đã hoàn thành và lưu vào Lịch sử.</div>':'')
-  +(grp?groupBody(c,grp,last):'<div class="tt2-ex-card active" data-train-card="'+ei+'"><div class="ttl">'+figOf(c,x,ei)+'<h1>'+esc(displayName(x))+'</h1>'+(ro?'':'<button type="button" class="more swp" data-v170="open" aria-label="Đổi bài">'+SV(IC.swap,19)+'</button>')+'<button type="button" class="more" data-tt30="menu" aria-label="Tùy chọn khác">⋯</button></div>'
-  +'<div class="m goal">'+TARGET+'<span>'+sets.length+' set × '+esc(reps||'–')+' rep · RIR '+esc(rir||'–')+'</span></div>'
+  +(grp?groupBody(c,grp,last):'<div class="tt2-ex-card active" data-train-card="'+ei+'">'
+  +(big53?(img53()?'<div class="im53"><img src="'+esc(big53)+'" alt="Động tác '+esc(displayName(x))+'"><button type="button" data-tt30="img">Thu gọn</button></div>':'<button type="button" class="io53" data-tt30="img">Xem ảnh động tác ▾</button>'):'')
+  +'<div class="ttl">'+figOf(c,x,ei,'bd')+'<div class="tn53"><h1>'+esc(displayName(x))+'</h1><div class="m goal"><span>'+sets.length+' set × '+esc(reps||'–')+' rep · RIR '+esc(rir||'–')+'</span></div></div><div class="ab53">'+(ro?'':'<button type="button" class="more swp" data-v170="open" aria-label="Đổi bài">'+SV(IC.swap,20)+'</button>')+'<button type="button" class="more" data-tt30="menu" aria-label="Tùy chọn khác">⋯</button></div></div>'
   +'<div class="info"><div>Volume tuần trước<b>'+(lv.length?Math.round(vol).toLocaleString('vi-VN')+' kg':'–')+'</b></div><div class="pr">PR<b data-tt30-pr>'+prText(c,x)+'</b></div></div>'
-  +'<div class="tt-train-table"><div class="g hd"><span>SET</span><span>KG</span><span>REP</span><button type="button" data-rir-help aria-expanded="false">RIR</button><span></span></div><p class="hint" data-rir-hint hidden><b>RIR</b> là số rep còn làm thêm được trước khi hết sức. Nhập xong RIR, bấm Xong trên bàn phím để bắt đầu nghỉ.</p><div>'+rows+'</div></div></div>')
-  +'<div class="dock"><div class="rest" hidden><button type="button" class="t" onclick="openRestTimerSheet()"><small>Đang nghỉ</small><b>00:00</b></button><button type="button" data-tt30="minus">-15s</button><button type="button" data-tt30="plus">+15s</button><button type="button" data-tt30="skip">Bỏ qua</button><s></s></div>'
+  +'<div class="tt-train-table"><div class="g hd"><span>Set</span><span>Lần trước</span><span>KG</span><span>REP</span><button type="button" data-rir-help aria-expanded="false" aria-label="RIR là gì">RIR ▾</button><span></span></div><p class="hint" data-rir-hint hidden><b>RIR</b> là số rep còn làm thêm được trước khi hết sức. Nhập xong RIR, bấm Xong trên bàn phím để bắt đầu nghỉ.</p><div>'+rows+'</div></div></div>')
+  +'<div class="dock"><div class="rest" hidden><button type="button" class="t" onclick="openRestTimerSheet()"><small>Nghỉ</small><b>00:00</b></button><button type="button" data-tt30="plus">+30s</button><button type="button" data-tt30="skip">Bỏ qua</button><s></s></div>'
   +'<div class="nav"><button type="button" class="back" data-tt30="go" data-to="'+(ui>0?U[ui-1].m[0]:0)+'" aria-label="Bài trước"'+(ui===0?' disabled':'')+'>←</button>'
-  +(lastEx?'<button type="button" class="next" '+(w.status==='partial'?'disabled':'data-tt30="tfinish"')+'><span>'+finishLabel+'</span><em>→</em></button>':'<button type="button" class="next" data-tt30="go" data-to="'+nu.m[0]+'"><span>'+esc(displayName(nx))+'</span><em>→</em></button>')
+  +(lastEx?'<button type="button" class="next" '+(w.status==='partial'?'disabled':'data-tt30="tfinish"')+'><span>'+finishLabel+'</span><em>→</em></button>':'<button type="button" class="next" data-tt30="go" data-to="'+nu.m[0]+'"><span><small>Bài tiếp</small>'+(nu.t?GN[nu.t.type]+' · ':'')+esc(displayName(nx))+'</span><em>→</em></button>')
   +'</div></div>'+sheet+'</div>';
  setTimeout(paint,0);
  return html.replace(/<([a-z][a-z0-9-]*)(?=[\s/>])/g,'<$1 data-tt-master-ui=""');
@@ -28940,7 +28989,7 @@ function paintRow(k,row,isCur,label){
 function paintRows(k){
  const{r,x,c,w}=k,ro=c.terminal(w);
  const rds=[...r.querySelectorAll('.rd')];
- if(!rds.length){const cur=ro?-1:activeIndex(k);r.querySelectorAll('.tt30-row').forEach(row=>{const tg=row.querySelector('.n .tg');paintRow(k,row,Number(row.dataset.si)===cur,'Set '+(Number(row.dataset.si)+1)+(tg?' · '+tg.textContent:''));});paintExtra(k);
+ if(!rds.length){const cur=ro?-1:activeIndex(k);r.querySelectorAll('.tt30-row').forEach(row=>{const tg=row.querySelector('.tg');paintRow(k,row,Number(row.dataset.si)===cur,'Set '+(Number(row.dataset.si)+1)+(tg?' · '+tg.textContent:''));});paintExtra(k);
   const pr=r.querySelector('[data-tt30-pr]');if(pr){const t=prText(c,x);if(pr.textContent!==t)pr.textContent=t;}return;}
  const full=rd=>[...rd.querySelectorAll('.tt30-row')].every(row=>{const s=setOf(k,row);return s&&okSet(k,s);});
  let now=rds.findIndex(rd=>!full(rd));const allDone=now<0;if(allDone)now=rds.length-1;
@@ -28951,7 +29000,6 @@ function paintRows(k){
  rds.forEach((rd,i)=>{rd.hidden=i!==show;let cur=null;if(!ro)cur=[...rd.querySelectorAll('.tt30-row')].find(row=>{const s=setOf(k,row);return s&&!okSet(k,s);});
   rd.querySelectorAll('.tt30-row').forEach(row=>{const b=row.querySelector('.nm b').textContent;paintRow(k,row,row===cur,b);const sm=row.querySelector('.nm small'),t=sm.textContent.replace(/PR .*$/,'PR '+prText(c,k.w.exercises[Number(row.dataset.ex)]));if(sm.textContent!==t)sm.textContent=t;});});
  r.querySelectorAll('.rtabs button').forEach((b,i)=>{b.classList.toggle('on',i===show);const t='Vòng '+(i+1)+(full(rds[i])?' ✓':'');if(b.textContent!==t)b.textContent=t;});
- const h=r.querySelector('h1.vh'),t='Vòng '+(show+1)+' / '+rds.length;if(h.textContent!==t)h.textContent=t;
  /* bài đang tới lượt bị thanh dưới che thì cuộn lên */
  const curRow=r.querySelector('.rd:not([hidden]) .tt30-row.cur'),id=curRow?rowId(curRow.dataset.ex,curRow.dataset.si):'';
  if(id&&id!==UI.lastCur&&focused<0){UI.lastCur=id;const dock=r.querySelector('.dock'),a=curRow.getBoundingClientRect(),d=dock.getBoundingClientRect();if(d.height&&a.bottom>d.top-8)window.scrollBy({top:a.bottom-d.top+12,behavior:'smooth'});}
@@ -28975,7 +29023,7 @@ function paintRest(k){
  const box=k.r.querySelector('.rest');if(!box)return;const on=!!g(()=>restTimerActive,false);box.hidden=!on;if(!on)return;
  const left=Math.max(0,g(()=>restTimerRemaining,0)),total=Math.max(1,g(()=>restTimerDuration,0)||left||1);
  const b=box.querySelector('.t b'),t=pad(Math.floor(left/60))+':'+pad(left%60);if(b.textContent!==t)b.textContent=t;
- box.querySelector('.t small').textContent=left<=0?'Hết giờ nghỉ':(g(()=>restTimerHandle,null)?'Đang nghỉ':'Tạm dừng');
+ box.querySelector('.t small').textContent=left<=0?'Hết giờ':(g(()=>restTimerHandle,null)?'Nghỉ':'Tạm dừng');
  box.querySelector('s').style.width=Math.min(100,left/total*100)+'%';
 }
 function frame(){
@@ -29016,7 +29064,7 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
  else if(a==='fold'){UI.edit='';paint();}
  else if(a==='round'){UI.round=Number(b.dataset.r);UI.edit='';UI.lastCur='';paint();}
  else if(a==='go'){UI.menu=false;const s=g(()=>state.settings.workoutUx,null)||(state.settings.workoutUx={});s.currentExercise=Number(b.dataset.to);g(()=>saveState({cloudDirty:false}));g(()=>renderWorkout());window.scrollTo(0,0);}
- else if(a==='minus'||a==='plus'){const d=a==='plus'?15:-15;g(()=>{if(restTimerHandle){restTimerEndAt=Math.max(Date.now()+1000,restTimerEndAt+d*1000);restTimerRemaining=Math.ceil((restTimerEndAt-Date.now())/1000);}else restTimerRemaining=Math.max(1,restTimerRemaining+d);restTimerDuration=Math.max(restTimerDuration||0,restTimerRemaining);syncRestTimerUI();return 1;});paintRest(k);}
+ else if(a==='minus'||a==='plus'){const d=a==='plus'?30:-15;g(()=>{if(restTimerHandle){restTimerEndAt=Math.max(Date.now()+1000,restTimerEndAt+d*1000);restTimerRemaining=Math.ceil((restTimerEndAt-Date.now())/1000);}else restTimerRemaining=Math.max(1,restTimerRemaining+d);restTimerDuration=Math.max(restTimerDuration||0,restTimerRemaining);syncRestTimerUI();return 1;});paintRest(k);}
  else if(a==='skip'){g(()=>closeRestTimer());paintRest(k);}
  /* Hàng trên cùng: bấm nút nổi, rồi gọi nút gốc (đã gắn sẵn xử lý lưu, kết thúc, đặt lại) */
  else if(a==='treset'){const x=document.getElementById('trainReset');if(x)x.click();}
@@ -29025,9 +29073,11 @@ document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest
   if(all)ask2('Kết thúc buổi?','Buổi '+(k.w.title||k.w.day||'')+' sẽ được lưu vào Lịch sử.',run);else run();}
  /* Dòng Lần trước của set đang tập */
  else if(a==='reuse'){const r=row&&row.querySelector('[data-train-reuse]');if(r)r.click();}
+ else if(a==='img'){const on=!img53();g(()=>localStorage.setItem(IMK,on?'1':'0'));g(()=>renderWorkout());}
+ else if(a==='mnote'){show(false);const L=[...k.r.querySelectorAll('.tt30-row')].filter(r=>!r.closest('.rd[hidden]')),r=L.find(q=>q.classList.contains('cur'))||L[L.length-1];if(!r)return;const id=rowId(r.dataset.ex,r.dataset.si);UI.note.add(id);UI.edit=id;paint();const i=r.querySelector('input[data-k=note]');if(i)i.focus();}
  else if(a==='note'){if(!row)return;const id=rowId(row.dataset.ex,row.dataset.si);UI.note.add(id);UI.edit=id;paint();const i=row.querySelector('input[data-k=note]');if(i)i.focus();}
  /* Tia chớp: Drop / Rest-pause cho riêng 1 set */
- else if(a==='zap'){const p=k.r.querySelector('.zp[data-zp="'+b.dataset.si+'"]');if(!p)return;const open=p.hidden;zclose();p.hidden=!open;b.setAttribute('aria-expanded',String(open));}
+ else if(a==='zap'){const p=k.r.querySelector('.zp[data-zp="'+b.dataset.si+'"]');if(!p)return;const open=p.hidden;zclose();p.hidden=!open;b.setAttribute('aria-expanded',String(open));if(open){const dk=k.r.querySelector('.dock'),sc=document.querySelector('#appShell .app-content>main'),o=dk?p.getBoundingClientRect().bottom+12-dk.getBoundingClientRect().top:0;if(o>0&&sc)sc.scrollBy({top:o,behavior:'smooth'});}}
  else if(a==='zq'){const si=Number(b.dataset.si),q=b.dataset.q,s=(k.x.sets||[])[si];if(!s||k.c.terminal(k.w))return;const xt=techOf(k.w,k.ei),bt=(setT(k.w,k.ei,si)||{}).type;const was=bt==='drop'||bt==='rp'?bt:'normal';zclose();if(q===was)return;
   const run=()=>{if(q==='normal'){if(xt&&(xt.type==='drop'||xt.type==='rp'))s.tq='normal';else delete s.tq;}else if(xt&&xt.type===q)delete s.tq;else s.tq=q;delete s.subs;delete s.subsDone;rerender();g(()=>toast('Set '+(si+1)+': '+(q==='drop'?'Drop set':q==='rp'?'Rest-pause':'Thường')));};
   const dirty=(s.subs||[]).some(x=>String(x.weight??'').trim()||String(x.reps??'').trim());
@@ -29053,5 +29103,416 @@ function shiftTxt(t,d,min,def){const m=t.match(/^(\d+(?:[.,]\d+)?)\s*([-–])\s*
  const v=num(t);if(v==null)return def;if(v+d<min)return null;return r(v+d);}
 window.__tt30Paint=paint;
 setInterval(frame,250);setInterval(paint,1500);
+})();
+</script>
+<style id="tt1853-css">
+/* 18.53 · Màn theo mockup mới. Chỉ điện thoại. Biến --a-* có bộ tối và bộ sáng thật; các màn cũ không dùng. */
+@media(max-width:760px){
+html{--a-cs:dark;--a-bg:#0c0d0f;--a-card:#1a1c1f;--a-ink:#f2f3f1;--a-sub:#a3a8ae;--a-link:#c9cdd2;--a-line:#2c2f33;--a-line2:rgba(255,255,255,.14);--a-soft:#26292d;--a-strong:#2b2f35;--a-track:#33373c;--a-track2:#2a2d31;--a-dash:#4a4f55;--a-bar:#c6ff3d;--a-oki:#c6ff3d;--a-done:#232d12;--a-inv:#f2f3f1;--a-invt:#141518;--a-sel:#f2f3f1;--a-selt:#141518;--a-seld:#5f8f00;--a-amb:#ffb454;--a-ambi:#ffb454;--a-red:#ff6b5c;--a-redi:#ff8072;--a-water:#4db8ff;--a-wt:#1d3446;--a-ia:#33421a;--a-ib:#47331a;--a-ic:#1e3447}
+html.tt53l{--a-cs:light;--a-bg:#f4f4f2;--a-card:#fff;--a-ink:#141518;--a-sub:#62656d;--a-link:#4a4d55;--a-line:#ececea;--a-line2:rgba(20,21,24,.14);--a-soft:#f4f4f2;--a-strong:#141518;--a-track:#e8e8e4;--a-track2:#dededa;--a-dash:#b9b9b4;--a-bar:#5f8f00;--a-oki:#47700a;--a-done:#e6f6c2;--a-inv:#141518;--a-invt:#fff;--a-sel:#141518;--a-selt:#fff;--a-seld:#c6ff3d;--a-amb:#d98a00;--a-ambi:#8a5a00;--a-red:#d33a2c;--a-redi:#b3261e;--a-water:#3d97e8;--a-wt:#e3eefa;--a-ia:#e4f7a8;--a-ib:#ffe6c7;--a-ic:#dcecfb}
+html.tt-light.tt53l{filter:none;background:var(--a-bg)}
+html.tt-light.tt53l body #appShell :is(img,video,canvas,iframe,embed,object){filter:none!important}
+html.tt53l body>[data-inv53],html.tt53l body>[data-inv53c]>*{filter:invert(1) hue-rotate(180deg)}
+html.tt53 body,html.tt53 body #appShell#appShell,html.tt53 body #appShell#appShell .app-content,html.tt53 body #appShell#appShell .app-content>main,html.tt53 body.tt30-on #appShell#appShell#appShell :is(main,.app-content),html.tt53 body #appShell :is(#page-dashboard#page-dashboard#page-dashboard,#page-schedule#page-schedule#page-schedule,#page-workout#page-workout#page-workout#page-workout){background:var(--a-bg)!important;background-image:none!important}
+html.tt53 body #appShell#appShell .app-content>main{padding-left:16px!important;padding-right:16px!important;padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}
+html.tt53 body #appShell :is(#page-dashboard#page-dashboard#page-dashboard#page-dashboard,#page-schedule#page-schedule#page-schedule#page-schedule,#page-workout#page-workout#page-workout#page-workout){padding-left:0!important;padding-right:0!important}
+html.tt53 body #appShell #m116MobileHeader#m116MobileHeader#m116MobileHeader{background:var(--a-bg)!important;border-bottom-color:transparent!important;color:var(--a-ink)!important}
+html.tt53 body #appShell #m116MobileHeader#m116MobileHeader#m116MobileHeader .v1635-pill{height:44px;border:0;border-radius:22px;background:var(--a-card);color:var(--a-ink)}
+html.tt53 body #appShell #m116MobileHeader#m116MobileHeader#m116MobileHeader .v1637-i{width:44px;height:44px;border:0;border-radius:22px;background:var(--a-card);color:var(--a-ink)}
+html.tt53l body #appShell #m116MobileHeader#m116MobileHeader#m116MobileHeader :is(.m116-mark,.m116-brand,.m116-logo) :not(svg):not(svg *){color:var(--a-ink)!important}
+html.tt53 body #appShell#appShell:has(#page-dashboard.active) .app-content>main{padding-top:8px!important}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53,html body #appShell #page-schedule#page-schedule#page-schedule#page-schedule .s53,html body #appShell #tt46#tt46#tt46#tt46 .n53{display:flex;flex-direction:column;gap:9px;margin:0;font-family:Inter,TT30Inter,system-ui,sans-serif;font-size:14px;line-height:1.35;color:var(--a-ink);font-variant-numeric:tabular-nums;-webkit-font-smoothing:antialiased}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 *,html body #appShell #page-schedule#page-schedule#page-schedule#page-schedule .s53 *,html body #appShell #tt46#tt46#tt46#tt46 .n53 *{box-sizing:border-box;font-family:inherit;letter-spacing:normal}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 :is(button),html body #appShell #page-schedule#page-schedule#page-schedule#page-schedule .s53 :is(button),html body #appShell #tt46#tt46#tt46#tt46 .n53 :is(button){border:0;margin:0;font-family:inherit;cursor:pointer;box-shadow:none;text-transform:none;letter-spacing:normal;-webkit-tap-highlight-color:transparent;color:inherit}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 :is(small),html body #appShell #page-schedule#page-schedule#page-schedule#page-schedule .s53 :is(small),html body #appShell #tt46#tt46#tt46#tt46 .n53 :is(small){font-size:12px;color:var(--a-sub);font-weight:400}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 :is(em,i),html body #appShell #page-schedule#page-schedule#page-schedule#page-schedule .s53 :is(em,i),html body #appShell #tt46#tt46#tt46#tt46 .n53 :is(em,i){font-style:normal}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 button:focus-visible,html body #appShell #page-schedule#page-schedule#page-schedule#page-schedule .s53 button:focus-visible,html body #appShell #tt46#tt46#tt46#tt46 .n53 button:focus-visible{outline:2px solid var(--a-bar);outline-offset:2px}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 u,html body #appShell #page-schedule#page-schedule#page-schedule#page-schedule .s53 u,html body #appShell #tt46#tt46#tt46#tt46 .n53 u{display:block;height:6px;border-radius:3px;background:var(--a-track);overflow:hidden;text-decoration:none}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 u i,html body #appShell #page-schedule#page-schedule#page-schedule#page-schedule .s53 u i,html body #appShell #tt46#tt46#tt46#tt46 .n53 u i{display:block;height:100%;border-radius:0;background:var(--a-bar)}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .c53,html body #appShell #page-schedule#page-schedule#page-schedule#page-schedule .s53 .c53,html body #appShell #tt46#tt46#tt46#tt46 .n53 .c53{background:var(--a-card);border:0;border-radius:22px;color:var(--a-ink)}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .b53,html body #appShell #page-schedule#page-schedule#page-schedule#page-schedule .s53 .b53,html body #appShell #tt46#tt46#tt46#tt46 .n53 .b53{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 16px;border-radius:22px;background:var(--a-card);color:var(--a-ink);font-size:14px;font-weight:600;white-space:nowrap}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .w53,html body #appShell #page-schedule#page-schedule#page-schedule#page-schedule .s53 .w53,html body #appShell #tt46#tt46#tt46#tt46 .n53 .w53{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .w53 button,html body #appShell #page-schedule#page-schedule#page-schedule#page-schedule .s53 .w53 button,html body #appShell #tt46#tt46#tt46#tt46 .n53 .w53 button{height:62px;min-height:0;padding:8px 0 0;border-radius:24px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:0;background:var(--a-card);color:var(--a-ink)}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .w53 span,html body #appShell #page-schedule#page-schedule#page-schedule#page-schedule .s53 .w53 span,html body #appShell #tt46#tt46#tt46#tt46 .n53 .w53 span{font-size:12px;line-height:17px;font-weight:400;color:var(--a-sub)}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .w53 b,html body #appShell #page-schedule#page-schedule#page-schedule#page-schedule .s53 .w53 b,html body #appShell #tt46#tt46#tt46#tt46 .n53 .w53 b{font-size:15px;line-height:20px;font-weight:700;color:var(--a-ink)}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .w53 i,html body #appShell #page-schedule#page-schedule#page-schedule#page-schedule .s53 .w53 i,html body #appShell #tt46#tt46#tt46#tt46 .n53 .w53 i{width:6px;height:6px;margin-top:3px;border-radius:3px;background:transparent}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .w53 .now b,html body #appShell #page-schedule#page-schedule#page-schedule#page-schedule .s53 .w53 .now b,html body #appShell #tt46#tt46#tt46#tt46 .n53 .w53 .now b{color:var(--a-oki)}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .w53 i.plan,html body #appShell #page-schedule#page-schedule#page-schedule#page-schedule .s53 .w53 i.plan,html body #appShell #tt46#tt46#tt46#tt46 .n53 .w53 i.plan{background:var(--a-sub)}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .w53 i.done,html body #appShell #page-schedule#page-schedule#page-schedule#page-schedule .s53 .w53 i.done,html body #appShell #tt46#tt46#tt46#tt46 .n53 .w53 i.done{background:var(--a-bar)}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .w53 i.partial,html body #appShell #page-schedule#page-schedule#page-schedule#page-schedule .s53 .w53 i.partial,html body #appShell #tt46#tt46#tt46#tt46 .n53 .w53 i.partial{background:var(--a-amb)}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .w53 i.missed,html body #appShell #page-schedule#page-schedule#page-schedule#page-schedule .s53 .w53 i.missed,html body #appShell #tt46#tt46#tt46#tt46 .n53 .w53 i.missed{background:var(--a-red)}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .w53 .sel,html body #appShell #page-schedule#page-schedule#page-schedule#page-schedule .s53 .w53 .sel,html body #appShell #tt46#tt46#tt46#tt46 .n53 .w53 .sel{background:var(--a-sel)}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .w53 .sel :is(span,b),html body #appShell #page-schedule#page-schedule#page-schedule#page-schedule .s53 .w53 .sel :is(span,b),html body #appShell #tt46#tt46#tt46#tt46 .n53 .w53 .sel :is(span,b){color:var(--a-selt)}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .w53 .sel span,html body #appShell #page-schedule#page-schedule#page-schedule#page-schedule .s53 .w53 .sel span,html body #appShell #tt46#tt46#tt46#tt46 .n53 .w53 .sel span{opacity:.72}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .w53 .sel i.plan,html body #appShell #page-schedule#page-schedule#page-schedule#page-schedule .s53 .w53 .sel i.plan,html body #appShell #tt46#tt46#tt46#tt46 .n53 .w53 .sel i.plan{background:var(--a-selt)}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .w53 .sel i.done,html body #appShell #page-schedule#page-schedule#page-schedule#page-schedule .s53 .w53 .sel i.done,html body #appShell #tt46#tt46#tt46#tt46 .n53 .w53 .sel i.done{background:var(--a-seld)}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .k53,html body #appShell #page-schedule#page-schedule#page-schedule#page-schedule .s53 .k53,html body #appShell #tt46#tt46#tt46#tt46 .n53 .k53{background:var(--a-strong);color:#fff;border-radius:28px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .k53 .t,html body #appShell #page-schedule#page-schedule#page-schedule#page-schedule .s53 .k53 .t,html body #appShell #tt46#tt46#tt46#tt46 .n53 .k53 .t{flex:1;min-width:0;display:block;padding:0;background:none;color:#fff;text-align:left}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .k53 .t small,html body #appShell #page-schedule#page-schedule#page-schedule#page-schedule .s53 .k53 .t small,html body #appShell #tt46#tt46#tt46#tt46 .n53 .k53 .t small{display:block;font-size:12px;line-height:17px;color:#b9bbc1}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .k53 .t b,html body #appShell #page-schedule#page-schedule#page-schedule#page-schedule .s53 .k53 .t b,html body #appShell #tt46#tt46#tt46#tt46 .n53 .k53 .t b{display:block;font-size:20px;line-height:26px;font-weight:700;color:#fff;overflow-wrap:anywhere}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .k53 .cta,html body #appShell #page-schedule#page-schedule#page-schedule#page-schedule .s53 .k53 .cta,html body #appShell #tt46#tt46#tt46#tt46 .n53 .k53 .cta{flex:none;height:46px;padding:0 22px;border-radius:23px;background:#c6ff3d;color:#141518;font-size:14px;font-weight:700;white-space:nowrap}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .h53h,html body #appShell #page-schedule#page-schedule#page-schedule#page-schedule .s53 .h53h,html body #appShell #tt46#tt46#tt46#tt46 .n53 .h53h{display:flex;justify-content:space-between;align-items:center;gap:10px;min-height:28px}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .h53h h2,html body #appShell #page-schedule#page-schedule#page-schedule#page-schedule .s53 .h53h h2,html body #appShell #tt46#tt46#tt46#tt46 .n53 .h53h h2{margin:0;font-size:17px;line-height:24px;font-weight:700;color:var(--a-ink)}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .h53h button,html body #appShell #page-schedule#page-schedule#page-schedule#page-schedule .s53 .h53h button,html body #appShell #tt46#tt46#tt46#tt46 .n53 .h53h button{min-height:44px;margin:-8px 0;padding:0 0 0 12px;background:none;color:var(--a-link);font-size:13px;font-weight:600}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .wa53,html body #appShell #page-schedule#page-schedule#page-schedule#page-schedule .s53 .wa53,html body #appShell #tt46#tt46#tt46#tt46 .n53 .wa53{display:flex;align-items:center;min-height:48px;padding:0 6px 0 14px}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .wa53 .wl,html body #appShell #page-schedule#page-schedule#page-schedule#page-schedule .s53 .wa53 .wl,html body #appShell #tt46#tt46#tt46#tt46 .n53 .wa53 .wl{flex:1;min-width:0;display:flex;align-items:center;gap:10px;min-height:48px;padding:0;background:none;font-size:14px;white-space:nowrap}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .wa53 .wl b,html body #appShell #page-schedule#page-schedule#page-schedule#page-schedule .s53 .wa53 .wl b,html body #appShell #tt46#tt46#tt46#tt46 .n53 .wa53 .wl b{font-weight:700}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .wa53 .wl u,html body #appShell #page-schedule#page-schedule#page-schedule#page-schedule .s53 .wa53 .wl u,html body #appShell #tt46#tt46#tt46#tt46 .n53 .wa53 .wl u{flex:1;min-width:20px;background:var(--a-wt)}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .wa53 .wl u i,html body #appShell #page-schedule#page-schedule#page-schedule#page-schedule .s53 .wa53 .wl u i,html body #appShell #tt46#tt46#tt46#tt46 .n53 .wa53 .wl u i{background:var(--a-water)}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .wa53 .wp,html body #appShell #page-schedule#page-schedule#page-schedule#page-schedule .s53 .wa53 .wp,html body #appShell #tt46#tt46#tt46#tt46 .n53 .wa53 .wp{flex:none;min-height:44px;padding:0 10px;background:none;font-size:13px;font-weight:700;white-space:nowrap}
+html.tt53 body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .v1631-dash{display:block;padding:0 0 12px}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .v1631-head{display:flex;justify-content:space-between;align-items:center;margin:0}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .v1631-k{margin:0;font-size:12px;line-height:17px;font-weight:400;letter-spacing:0;color:var(--a-sub);text-transform:none}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .v1631-head h1{margin:0!important;font-size:21px!important;line-height:27px;font-weight:700!important;letter-spacing:0;color:var(--a-ink)!important}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 :is(.t28-bell,.v1631-av){width:44px;height:44px;min-height:0;padding:0;border:0;border-radius:22px;background:var(--a-card);color:var(--a-ink);font-size:14px;font-weight:600;display:flex;align-items:center;justify-content:center}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .t28-bell{position:relative}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .t28-bell i{background:var(--a-bar);box-shadow:0 0 0 2px var(--a-card)}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .t28-miss{display:flex;align-items:center;gap:10px;height:48px;padding:0 4px 0 14px;border:0;border-radius:22px;background:var(--a-card)}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .t28-miss>i{background:var(--a-red)}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .t28-miss>span{color:var(--a-ink)}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .t28-miss button{background:none;color:var(--a-oki);font-weight:700;min-height:44px;padding:0 8px}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .t28-miss button.x{color:var(--a-sub);width:44px}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .two53{display:grid;grid-template-columns:minmax(0,1.98fr) minmax(0,1fr);gap:8px}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .cal{padding:8px 12px 12px;min-width:0}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .cal .hd{display:flex;justify-content:space-between;align-items:center;height:44px}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .cal .hd b{font-size:14px;font-weight:700}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .cal .pl{width:44px;height:44px;margin-right:-4px;padding:0;border-radius:22px;background:var(--a-inv);color:var(--a-invt);font-size:24px;line-height:1;font-weight:600}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .arc{position:relative;margin-top:-6px}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .arc svg{display:block;width:100%;max-width:210px;height:auto;margin:0 auto}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .arc .tr{fill:none;stroke:var(--a-track);stroke-width:16;stroke-linecap:round}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .arc .fi{fill:none;stroke:var(--a-bar);stroke-width:16;stroke-linecap:round}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .arc .fi.ov{stroke:var(--a-red)}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .arc>div{position:absolute;left:0;right:0;bottom:0;text-align:center}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .arc>div b{display:block;font-size:32px;line-height:35px;font-weight:700}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .arc>div small{display:block;line-height:16px}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .gt{position:relative;display:block;width:100%;min-height:24px;padding:3px 0;background:none;text-align:center;font-size:12px;line-height:18px;color:var(--a-sub)}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 button.gt{min-height:44px;margin:-10px 0;color:var(--a-ink);font-weight:600}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .gt i{display:inline-block;width:8px;height:8px;margin:0 0 6px 4px;border-radius:4px;background:var(--a-bar)}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .mac{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:4px}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .mac small{display:block;line-height:16px}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .mac b{display:block;font-size:16px;line-height:21px;font-weight:700;white-space:nowrap}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .mac u{height:4px;border-radius:2px;margin-top:3px}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .exl{min-width:0;padding:12px 10px;display:flex;flex-direction:column;justify-content:space-around;gap:8px;text-align:left}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .exl span{display:block;min-width:0}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .exl b{display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden;font-size:12px;line-height:16px;font-weight:700;overflow-wrap:break-word}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .exl small{display:block;line-height:17px}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .q53{padding:14px 16px}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .q53>b{display:block;font-size:15px;line-height:21px;font-weight:600}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .q53>small{display:block;margin-top:4px;font-size:13px}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .q53 .t52-two button{height:46px;border-radius:23px;font-size:14px;font-weight:700}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .q53 .t52-two .no{background:var(--a-soft);color:var(--a-ink)}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .q53 .t52-two .ye{background:#c6ff3d;color:#141518}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .cc53 .cc{width:100%;min-height:56px;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 16px;border-radius:22px;background:none;text-align:left}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .cc53 .cc b{display:block;margin:0 0 2px;font-size:15px;line-height:20px;font-weight:700;color:var(--a-ink)}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .cc53 .cc.act b{color:var(--a-ambi)}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .cc53 .cc span span{font-size:12px;color:var(--a-sub)}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .cc53 .cc em{font-size:20px;color:var(--a-sub)}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .s53l{display:flex;flex-direction:column;gap:6px}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .st{width:100%;min-height:60px;padding:5px 14px;display:flex;align-items:center;gap:12px;text-align:left}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .st .ic{flex:none;width:40px;height:40px;border-radius:14px;display:flex;align-items:center;justify-content:center;color:var(--a-ink)}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .st .ic.a{background:var(--a-ia)}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .st .ic.b{background:var(--a-ib)}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .st .ic.c{background:var(--a-ic)}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .st .tx{flex:1;min-width:0}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .st .tx small{display:block;line-height:17px}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .st .tx b{font-size:17px;line-height:23px;font-weight:700;white-space:nowrap}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .st .tx em{margin-left:6px;font-size:12px;font-weight:700;white-space:nowrap}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .st em.ok{color:var(--a-oki)}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .st em.wa{color:var(--a-ambi)}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .st .rg{position:relative;flex:none;width:50px;height:50px;border-radius:25px;background:conic-gradient(var(--a-bar) calc(var(--p)*1%),var(--a-track) 0);display:flex;align-items:center;justify-content:center}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .st .rg em{width:40px;height:40px;border-radius:20px;background:var(--a-card);display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:var(--a-ink)}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .t29-mus{border:0;border-radius:22px;background:var(--a-card);padding:8px 16px 14px;color:var(--a-ink)}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .t29-mus .t27-ch span{font-size:14px;letter-spacing:0;font-weight:700;color:var(--a-ink)}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .t29-mus .v1631-sh{display:none}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .t29-mus :is(.v1631-mr,.v1631-mr span){color:var(--a-ink)}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .t29-mus .v1631-mt{background:var(--a-track)}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .t29-mus .v1631-mt i{background:var(--a-bar)}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .t29-mus .v1631-mt u{height:auto;background:var(--a-ink)}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .t29-edit{display:flex;justify-content:center}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .t29-edit button{min-height:44px;padding:0 18px;border:0;border-radius:22px;background:none;color:var(--a-link);font-size:13px;font-weight:600}
+html body #appShell #page-schedule#page-schedule#page-schedule#page-schedule .s53 .v1630-head{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:0}
+html body #appShell #page-schedule#page-schedule#page-schedule#page-schedule .s53 .v1630-k{margin:0;font-size:12px;line-height:17px;font-weight:400;letter-spacing:0;text-transform:none;color:var(--a-sub)}
+html body #appShell #page-schedule#page-schedule#page-schedule#page-schedule .s53 .v1630-head h1{margin:0;font-size:21px;line-height:27px;font-weight:700;letter-spacing:0;color:var(--a-ink)}
+html body #appShell #page-schedule#page-schedule#page-schedule#page-schedule .s53 .v1630-hr{display:flex;align-items:center;gap:6px;flex:none}
+html body #appShell #page-schedule#page-schedule#page-schedule#page-schedule .s53 .ic53{width:44px;height:44px;padding:0;border-radius:22px;background:var(--a-card);color:var(--a-sub);display:flex;align-items:center;justify-content:center}
+html body #appShell #page-schedule#page-schedule#page-schedule#page-schedule .s53 .mu53{width:100%;padding:12px 14px;text-align:left}
+html body #appShell #page-schedule#page-schedule#page-schedule#page-schedule .s53 .v1841-mus{display:flex;align-items:center;gap:8px;margin:0;padding:0;border:0;background:none}
+html body #appShell #page-schedule#page-schedule#page-schedule#page-schedule .s53 .v1841-mus ul{flex:1;min-width:0;margin:0;padding:0;list-style:none;display:block}
+html body #appShell #page-schedule#page-schedule#page-schedule#page-schedule .s53 .v1841-mus li{display:flex;align-items:center;gap:6px;height:22px;padding:0;margin:0;border:0;font-size:13px;color:var(--a-ink)}
+html body #appShell #page-schedule#page-schedule#page-schedule#page-schedule .s53 .v1841-mus li i{flex:none;width:8px;height:8px;border-radius:4px}
+html body #appShell #page-schedule#page-schedule#page-schedule#page-schedule .s53 .v1841-mus li span{flex:none;min-width:0;color:var(--a-ink);font-size:13px}
+html body #appShell #page-schedule#page-schedule#page-schedule#page-schedule .s53 .v1841-mus li b{font-size:13px;font-weight:700;color:var(--a-ink);width:auto;text-align:left}
+html body #appShell #page-schedule#page-schedule#page-schedule#page-schedule .s53 .v1841-fig{flex:none;display:flex;gap:8px;width:auto;height:160px;padding:0;margin:0;border:0;border-radius:14px;background:none}
+html body #appShell #page-schedule#page-schedule#page-schedule#page-schedule .s53 .v1841-fig[hidden]{display:none}
+html body #appShell #page-schedule#page-schedule#page-schedule#page-schedule .s53 .v1841-fig span{display:block;width:56px;height:160px}
+html body #appShell #page-schedule#page-schedule#page-schedule#page-schedule .s53 .v1841-fig img{display:block;width:100%;height:100%;object-fit:contain}
+html:not(.tt-light) body #appShell #page-schedule#page-schedule#page-schedule#page-schedule .s53 .v1841-fig{padding:6px;background:#fff;height:160px}
+html:not(.tt-light) body #appShell #page-schedule#page-schedule#page-schedule#page-schedule .s53 .v1841-fig span{height:148px;width:52px}
+html body #appShell #page-schedule#page-schedule#page-schedule#page-schedule .s53 .ex53{padding:0 14px}
+html body #appShell #page-schedule#page-schedule#page-schedule#page-schedule .s53 .ex53 button{width:100%;min-height:46px;padding:4px 0;display:flex;align-items:center;gap:10px;background:none;text-align:left;border-top:1px solid var(--a-line);border-radius:0}
+html body #appShell #page-schedule#page-schedule#page-schedule#page-schedule .s53 .ex53 button:first-child{border-top:0}
+html body #appShell #page-schedule#page-schedule#page-schedule#page-schedule .s53 .ex53 i{flex:none;width:14px;font-size:12px;color:var(--a-sub)}
+html body #appShell #page-schedule#page-schedule#page-schedule#page-schedule .s53 .ex53 b{flex:1;min-width:0;font-size:13px;line-height:18px;font-weight:700;color:var(--a-ink);overflow-wrap:anywhere}
+html body #appShell #page-schedule#page-schedule#page-schedule#page-schedule .s53 .ex53 small{flex:none;white-space:nowrap}
+html body #appShell #tt46#tt46#tt46#tt46 .n53{gap:7px}
+html.tt53 body #appShell #tt46#tt46#tt46#tt46{margin:0}
+html.tt53 body #appShell #tt46#tt46#tt46#tt46 .tabs{display:flex;padding:4px;border-radius:26px;background:var(--a-card);margin-bottom:8px;overflow:visible}
+html.tt53 body #appShell #tt46#tt46#tt46#tt46 .tabs button{flex:1;height:44px;border:0;border-radius:22px;font-family:Inter,system-ui,sans-serif;font-size:13px;font-weight:600;color:var(--a-sub);text-align:center;white-space:nowrap}
+html.tt53 body #appShell #tt46#tt46#tt46#tt46 .tabs button.on{background:#c6ff3d;color:#141518;font-weight:700}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .cal53{display:block}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .cal53 .arc{position:relative;width:164px;height:142px;margin:0 auto}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .cal53 .arc svg{display:block;width:164px;height:164px}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .arc .tr{fill:none;stroke:var(--a-track2);stroke-width:13}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .arc .fi{fill:none;stroke:var(--a-bar);stroke-width:13}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .arc .fi.ov{stroke:var(--a-red)}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .cal53 .arc>div{position:absolute;left:0;right:0;top:46px;text-align:center}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .cal53 .arc b{display:block;font-size:46px;line-height:52px;font-weight:700}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .cal53 .arc b.sm{font-size:38px}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .cal53 .arc small{display:block}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .cal53 .mac{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:0 6px}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .cal53 .mac button{display:block;min-height:48px;text-align:center;white-space:nowrap}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .cal53 .mac small{display:block;line-height:17px}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .cal53 .mac span{display:block;font-size:12px;line-height:23px;color:var(--a-sub)}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .cal53 .mac b{font-size:18px;font-weight:700;color:var(--a-ink)}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .cal53 .mac u{margin-top:3px;background:var(--a-track2)}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .wa53 .wl{display:flex;text-align:left}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .m53{display:block;border:3px solid transparent;border-radius:22px;padding:5px 12px 7px;background:var(--a-card);color:var(--a-ink)}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .m53.done{background:var(--a-done)}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .m53.next{border-color:var(--a-bar);padding-bottom:9px}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .m53.next.pk{border-color:var(--a-line)}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .m53.later{width:100%;min-height:48px;padding:4px 12px;border:2px dashed var(--a-dash);background:transparent;display:flex;justify-content:space-between;align-items:center;gap:10px}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .m53 .hd{width:100%;min-height:32px;display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .m53 .t{flex:1;min-width:0;display:flex;align-items:center;gap:8px}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .m53 .t>b{flex:none;font-size:18px;line-height:24px;font-weight:700}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .m53.later .t>b{font-size:16px}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .m53 .t small{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .m53 .t em{flex:none;padding:2px 8px;border-radius:10px;font-size:12px;line-height:17px;font-weight:700;background:var(--a-inv);color:var(--a-invt)}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .m53.done .t em{background:var(--a-card);color:var(--a-oki)}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .m53 .k{flex:none;font-size:12px;color:var(--a-sub);white-space:nowrap}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .m53 .k b{font-size:18px;font-weight:700;color:var(--a-ink)}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .m53 .its{display:block;width:100%;text-align:left}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .li53{display:flex;justify-content:space-between;gap:12px;min-height:21px;font-size:14px;line-height:21px;color:var(--a-ink)}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .li53 span{min-width:0}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .li53 b{flex:none;font-weight:600}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .m53 .ex{margin-top:6px;padding-top:6px;border-top:1px solid var(--a-line2)}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .m53 .two{display:flex;gap:8px;margin-top:8px}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .m53 .two button{flex:1}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .m53 .two.w .p2{flex:1}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .m53 .two.w .s2{flex:none;padding:0 16px}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 button:is(.p2,.s2){min-height:44px;padding:0 14px;border-radius:22px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:14px;font-weight:600}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 button.p2{background:var(--a-inv);color:var(--a-invt)}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 button.s2{background:var(--a-soft);color:var(--a-ink)}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .m53.done button.s2{background:var(--a-card)}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .em53{padding:16px;text-align:center}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .em53>b{display:block;font-size:16px;line-height:22px;font-weight:700}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .em53>small{display:block;margin:4px 0 12px}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .em53 button.p2{width:100%}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 button.ad53{width:100%;min-height:48px;border-radius:24px;background:#c6ff3d;color:#141518;text-align:center;font-size:15px;font-weight:700}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30{font-family:Inter,TT30Inter,system-ui,sans-serif!important;background:var(--a-bg);color:var(--a-ink);padding:calc(env(safe-area-inset-top,0px) + 12px) 0 calc(var(--tt30-nav,90px) + 150px)}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 *{font-family:Inter,TT30Inter,system-ui,sans-serif!important}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .top{display:flex;flex-wrap:nowrap;align-items:center;gap:6px}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .top .ck53{flex:1;text-align:center;line-height:1.25}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .top .ck53 b{display:block;font-size:15px;font-weight:700;color:var(--a-ink)}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .top .ck53 small{font-size:12px;color:var(--a-sub)}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .top .sp53{width:76px}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .top .tr{display:flex;gap:6px;margin:0}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .top .tb{height:44px;min-width:44px;padding:0 15px;border:0;border-radius:22px;background:var(--a-card);color:var(--a-ink);font-size:14px;font-weight:600}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .top .tb.rs{border:0;color:var(--a-redi)}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .top .tb.ok{background:var(--a-card)!important;color:var(--a-ink);box-shadow:inset 0 0 0 2px var(--a-ink)}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .seg{display:flex;gap:4px;margin-top:2px}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .seg button{height:28px;border-radius:0;background:none!important;display:flex;align-items:center}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .seg button::before{content:"";position:static;width:100%;height:6px;border-radius:3px;background:var(--a-track2)}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .seg button.on{background:none!important}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .seg button.on::before{background:var(--a-bar)}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .seg button::after{content:"";position:absolute;left:0;right:0;top:-8px;bottom:-8px}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .banner{border-radius:22px;background:var(--a-card);color:var(--a-ink)}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .banner button{border-radius:22px;background:#c6ff3d!important;color:#141518}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .im53{position:relative;height:120px;margin-bottom:10px;border-radius:22px;background:#fff;overflow:hidden}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .im53 img{display:block;width:100%;height:100%;object-fit:contain}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .im53 button{position:absolute;right:6px;bottom:6px;height:44px;padding:0 14px;border-radius:22px;background:#f4f4f2;color:#141518;font-size:12px;font-weight:600}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .io53{width:100%;height:44px;margin-bottom:10px;border-radius:22px;background:var(--a-card);color:var(--a-ink);font-size:13px;font-weight:600}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .ttl{margin:0;align-items:center;gap:10px}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .ttl .tn53{flex:1;min-width:0}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .ttl .tn53 h1{margin:0;font-size:18px!important;line-height:22px!important;font-weight:700;letter-spacing:0;color:var(--a-ink)}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .ttl .goal{margin:1px 0 0;font-size:12px;line-height:17px;font-weight:400;color:var(--a-sub)}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .v1843-t{width:48px!important;height:64px!important;border-radius:14px!important}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .v1843-t.sm{width:44px!important;height:56px!important;border-radius:12px!important}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .v1843-t span:is(:empty,:has(>i)){background:var(--a-card)}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .ab53{flex:none;display:flex;gap:4px}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .more{display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:22px;background:var(--a-card);color:var(--a-ink);font-size:18px}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .ttl .more.swp{width:44px}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .info{display:flex;justify-content:space-between;gap:10px;margin:8px 4px 0}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .info>div{flex:none;padding:0;border-radius:0;background:none;font-size:12px;font-weight:400;color:var(--a-sub)}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .info b{display:inline;margin:0 0 0 4px;font-size:12px;font-weight:700;color:var(--a-ink)}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .info .pr b{color:var(--a-ink)}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .tt2-ex-card>.tt-train-table:not(:has(.rd)){margin-top:10px;padding:4px 10px 6px;border-radius:22px;background:var(--a-card)}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .tt-train-table .g{grid-template-columns:24px minmax(0,1fr) 60px 52px 52px 36px;gap:4px;text-align:center}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .hd{height:32px;margin:0;font-size:12px}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .hd>*{font-size:12px!important;font-weight:400!important;color:var(--a-sub)!important;text-align:center!important}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .hd>button{height:44px;margin:-6px 0;font-weight:600!important;color:var(--a-ink)!important}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .hint{color:var(--a-sub)}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .tt30-row{margin:0 -4px!important;padding:2px 2px!important;border:2px solid transparent!important;border-radius:16px!important;background:none!important}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .tt30-row.fold{padding:0 2px!important}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .tt30-row.cur{border-color:var(--a-bar)!important;background:none!important;margin:2px -4px!important;padding:4px 2px!important}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .tt30-row .dl{display:none!important}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .tt30-row.fold .g{display:grid}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .tt30-row.fold .dl{display:none!important}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .tt30-row .g>.n{min-height:44px;height:44px;font-size:14px;font-weight:700;color:var(--a-ink)}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .tt30-row.cur .g>.n{color:var(--a-oki)}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .lp{min-width:0;font-size:12px;line-height:15px;color:var(--a-sub);white-space:normal;overflow-wrap:anywhere;text-align:center}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .lp .tg{display:table;margin:1px auto 0;padding:0 5px;border-radius:6px;font-style:normal;font-size:12px;line-height:16px;font-weight:700;background:var(--a-done);color:var(--a-oki)}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 input[data-train-input]:not([data-k=note]){height:44px!important;min-height:44px!important;border:0!important;border-radius:12px!important;background:var(--a-soft)!important;color:var(--a-ink)!important;font-size:17px!important;font-weight:700!important;box-shadow:none!important}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 input[data-train-input]::placeholder{font-size:17px!important;font-weight:500!important;color:var(--a-sub)!important;-webkit-text-fill-color:var(--a-sub)}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .tt30-row:not(.cur) input[data-train-input]:not([data-k=note]){color:var(--a-ink)!important}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .tt30-row.cur input[data-train-input]:not([data-k=note]){border:0!important;color:var(--a-ink)!important}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .tt30-row.cur input[data-train-input]::placeholder{color:var(--a-sub)!important;-webkit-text-fill-color:var(--a-sub)}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .tt30-row input[data-train-input]:not([data-k=note])[data-pre]{color:var(--a-sub)!important;font-weight:500!important}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .tt30-row.fold:not(.mem) input[data-train-input]:not([data-k=note]){background:transparent!important}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 input[data-train-input]:not([data-k=note]):focus{background:var(--a-soft)!important;box-shadow:inset 0 0 0 2px var(--a-bar)!important}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .tt30-row .zb{width:36px;height:44px;border:0;border-radius:12px;background:none;color:var(--a-sub)}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .tt30-row .zb.on{background:var(--a-done);color:var(--a-oki)}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .tt30-row .zp{border:0;border-radius:16px;background:var(--a-soft);width:230px}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .tt30-row .zo{height:44px;color:var(--a-ink)}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .tt30-row .zo small{color:var(--a-sub)}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .tt30-row .zo.on{background:var(--a-done);color:var(--a-oki)}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 input[data-k=note]{height:44px!important;margin:6px 0 4px!important;border:0!important;border-radius:12px!important;background:var(--a-soft)!important;color:var(--a-ink)!important;font-size:16px!important}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .tt30-row.fold.note input[data-k=note]{display:block!important}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .t14-hint{margin:6px 4px 4px;color:var(--a-oki)}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .tt30-row.fold .t14-hint{display:none}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .t14-hint button{height:44px;border-radius:22px;background:#c6ff3d!important;color:#141518}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .t14-subs{margin:4px 0 10px 24px;border-left-color:var(--a-bar)}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .t14-subs :is(.t14-sh,.t14-sh small,.t14-r>.l,.t14-r .x){color:var(--a-sub)}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .t14-subs .t14-sh{font-size:12px}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .t14-subs .t14-r input{border:0!important;background:var(--a-soft)!important;color:var(--a-ink)!important;font-size:17px!important}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .t14-subs .t14-ok{width:44px;height:44px;border-radius:22px;border-color:var(--a-dash)!important}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .t14-subs .t14-acts button{height:44px;border-radius:22px;border:0!important;background:var(--a-soft);color:var(--a-ink)}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .t14-subs .t14-acts button.p{background:#c6ff3d!important;color:#141518}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .t14-subs .t14-note{border:0;background:var(--a-soft);color:var(--a-ink)}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 h1.vh{font-size:18px;line-height:24px;font-weight:700;letter-spacing:0;color:var(--a-ink)}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .tt2-ex-card>.m{margin-top:-2px;font-size:12px;font-weight:400;color:var(--a-sub)}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .rtabs{gap:0;margin-top:8px;padding:4px;border-radius:26px;background:var(--a-card)}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .rtabs button{height:44px;border-radius:22px;background:none!important;font-size:14px;font-weight:600;color:var(--a-sub)}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .rtabs button.on{background:#c6ff3d!important;color:#141518;font-weight:700}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .rh53{height:36px;padding:0 4px;font-size:12px;font-weight:600;color:var(--a-link)}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .tt30-row.mem{margin:0 0 10px!important;padding:10px!important;border-radius:22px!important;background:var(--a-card)!important}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .tt30-row.mem.fold{padding:10px!important}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .tt30-row.mem .nm{display:flex!important;align-items:center;gap:10px;padding:0}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .nm .nx b{font-size:15px;line-height:20px;font-weight:700;color:var(--a-ink)!important;white-space:normal;overflow:visible}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .nm small{margin:0;font-size:12px;line-height:17px;font-weight:400;color:var(--a-sub)}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .nm .l53{display:block;font-size:12px;line-height:17px;color:var(--a-sub)}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .nm .more{background:var(--a-soft)}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .lb53{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:6px 0 2px;text-align:center;font-size:12px;line-height:16px;color:var(--a-sub)}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .tt30-row.mem .g.gg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .tt30-row.mem .g.gg>.n{display:none}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .tt30-row.mem input[data-train-input]:not([data-k=note]){height:52px!important}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .dock{left:0;right:0;bottom:calc(var(--tt30-nav,90px) - 2px);max-width:none;padding:10px 16px 0;background:none}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .dock::before{content:"";position:absolute;left:0;right:0;top:0;bottom:-120px;z-index:-1;background:linear-gradient(to bottom,transparent,var(--a-bg) 14px)}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .nav .back:disabled{opacity:1;color:var(--a-dash)}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .rest{gap:8px;margin-bottom:8px;padding:6px 6px 6px 18px;border-radius:28px;background:var(--a-strong)}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .rest .t{display:flex;align-items:center;gap:8px;height:44px;margin-right:auto}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .rest small{font-size:12px;color:#c9cbd1}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .rest .t b{font-size:22px;line-height:28px;color:#fff}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .rest>button:not(.t){height:44px;padding:0 14px;border-radius:22px;background:rgba(255,255,255,.13);color:#fff;font-size:14px;font-weight:600}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .rest s{left:0;height:3px;background:#c6ff3d}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .nav{gap:8px}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .nav button{height:auto;min-height:60px;border-radius:22px}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .nav .back{width:56px;border:0;background:var(--a-card);color:var(--a-ink);font-size:22px;font-weight:500}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .nav .next{padding:6px 16px;background:#c6ff3d!important;color:#141518;text-align:left}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .nav .next span{flex:1;min-width:0;overflow:visible;white-space:normal;text-overflow:clip;font-size:15px;line-height:19px;font-weight:700;overflow-wrap:anywhere}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .nav .next small{display:block;font-size:12px;line-height:16px;font-weight:400;color:#141518}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .nav .next em{font-size:22px;font-weight:500}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .sheet .bd{border-radius:26px 26px 0 0;background:var(--a-card);color:var(--a-ink)}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .sheet .grab{background:var(--a-dash)}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .sheet .sd{color:var(--a-sub)}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .sheet .sd :is(select,input[type=date]){height:44px!important;color:var(--a-ink)!important;color-scheme:var(--a-cs)}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .sheet .nmr b{color:var(--a-ink)}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .sheet .swb{height:44px;border-radius:22px;background:var(--a-soft)!important;color:var(--a-ink)}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .sheet .stp{border-radius:16px;background:var(--a-soft)}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .sheet .stp button{color:var(--a-ink)}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .sheet .stp #trainRemoveSet{color:var(--a-ink)}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .sheet .stp button:active{background:var(--a-track)!important}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .sheet .stp b{color:var(--a-ink)}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .sheet .stp small{font-size:12px;color:var(--a-sub)}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .sheet .it{height:52px;border-top-color:var(--a-line);color:var(--a-ink)!important}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .sheet .it :is(small,svg){color:var(--a-sub)}
+html body #appShell #bottomNav#bottomNav#bottomNav#bottomNav.tt37c1:not(.m116-coach-nav){--n-bar:#1f2226;--n-tx:#c9cbd1;--n-on:#c6ff3d;--n-ont:#141518;left:12px!important;right:12px!important;bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;height:60px!important;padding:6px!important;border-radius:32px!important;background:var(--n-bar)!important;overflow:hidden!important;box-shadow:0 6px 20px rgba(0,0,0,.18)!important}
+html body #appShell #bottomNav#bottomNav#bottomNav#bottomNav.tt37c1:not(.m116-coach-nav)>:is(.tt37bg,.tt37fab){display:none!important}
+html body #appShell #bottomNav#bottomNav#bottomNav#bottomNav.tt37c1:not(.m116-coach-nav) button{height:48px!important;min-height:48px!important;padding:0!important;flex:1 1 0!important;border-radius:24px!important;justify-content:center!important;background:transparent!important}
+html body #appShell #bottomNav#bottomNav#bottomNav#bottomNav.tt37c1:not(.m116-coach-nav) button.active{flex:1.3 1 0!important;background:var(--n-on)!important}
+html body #appShell #bottomNav#bottomNav#bottomNav#bottomNav.tt37c1:not(.m116-coach-nav) button .bn-icon{display:none!important}
+html body #appShell #bottomNav#bottomNav#bottomNav#bottomNav.tt37c1:not(.m116-coach-nav) button .bn-label{font-family:Inter,TT30Inter,system-ui,sans-serif!important;font-size:12px!important;font-weight:400!important;color:var(--n-tx)!important}
+html body #appShell #bottomNav#bottomNav#bottomNav#bottomNav.tt37c1:not(.m116-coach-nav) button.active .bn-label{font-weight:700!important;color:var(--n-ont)!important}
+html body #appShell #bottomNav#bottomNav#bottomNav#bottomNav.tt37c1:not(.m116-coach-nav) button:not(.active):has(.tt1625-on) .bn-icon{display:grid!important;visibility:visible!important;width:42px!important;height:42px!important}
+html body #appShell #bottomNav#bottomNav#bottomNav#bottomNav.tt37c1:not(.m116-coach-nav) button:not(.active):has(.tt1625-on) .bn-label{display:none!important}
+html body #appShell #bottomNav#bottomNav#bottomNav#bottomNav.tt37c1:not(.m116-coach-nav) button:not(.active) .bn-icon.bn-icon .tt1625-ring b{color:var(--n-tx)!important;font-size:12px!important}
+html.tt53l body #appShell #bottomNav#bottomNav#bottomNav#bottomNav.tt37c1:not(.m116-coach-nav){--n-bar:#141518}
+html.tt-light:not(.tt53l) body #appShell #bottomNav#bottomNav#bottomNav#bottomNav.tt37c1:not(.m116-coach-nav){--n-bar:#ebeae7;--n-tx:#36342e;--n-on:#003400;--n-ont:#ebeae7;box-shadow:none!important}
+html body #confirmModal#confirmModal#confirmModal#confirmModal{padding:0 10px calc(10px + env(safe-area-inset-bottom,0px))!important;align-items:flex-end!important;background:rgba(20,21,24,.55)!important}
+html body #confirmModal#confirmModal#confirmModal#confirmModal .modal-box{width:100%!important;max-width:460px!important;margin:0 auto!important;padding:22px!important;border:0!important;border-radius:26px!important;background:var(--a-card)!important;background-image:none!important;box-shadow:none!important;font-family:Inter,TT30Inter,system-ui,sans-serif!important}
+html body #confirmModal#confirmModal#confirmModal#confirmModal h3{margin:0 0 6px!important;font-family:inherit!important;font-size:20px!important;line-height:26px!important;font-weight:700!important;letter-spacing:0!important;color:var(--a-ink)!important}
+html body #confirmModal#confirmModal#confirmModal#confirmModal p{margin:0 0 18px!important;font-size:14px!important;line-height:21px!important;color:var(--a-sub)!important}
+html body #confirmModal#confirmModal#confirmModal#confirmModal .modal-actions{display:flex!important;flex-direction:row!important;gap:10px!important;margin:0!important}
+html body #confirmModal#confirmModal#confirmModal#confirmModal .modal-actions button{flex:1!important;width:auto!important;min-height:52px!important;margin:0!important;padding:0 14px!important;border:0!important;border-radius:26px!important;background-image:none!important;box-shadow:none!important;font-family:inherit!important;font-size:14px!important;font-weight:600!important}
+html body #confirmModal#confirmModal#confirmModal#confirmModal #confirmCancel{background:var(--a-soft)!important;color:var(--a-ink)!important}
+html body #confirmModal#confirmModal#confirmModal#confirmModal #confirmOk{background:var(--a-inv)!important;color:var(--a-invt)!important}
+html body #confirmModal#confirmModal#confirmModal#confirmModal.del53 .modal-actions{flex-direction:column!important}
+html body #confirmModal#confirmModal#confirmModal#confirmModal.del53 .modal-actions button{flex:none!important;width:100%!important}
+html body #confirmModal#confirmModal#confirmModal#confirmModal.del53 #confirmCancel{background:var(--a-inv)!important;color:var(--a-invt)!important}
+html body #confirmModal#confirmModal#confirmModal#confirmModal.del53 #confirmOk{background:var(--a-soft)!important;color:var(--a-redi)!important}
+}
+@media(max-width:350px){
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .top .tb{padding:0 11px}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .ab53{flex-direction:column}
+html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .tt-train-table .g:not(.gg){grid-template-columns:20px minmax(0,1fr) 50px 44px 44px 36px}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .two53{grid-template-columns:minmax(0,1.9fr) minmax(0,1fr)}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .mac{gap:6px}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .mac b{font-size:14px}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .st{padding:5px 10px;gap:8px}
+html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .st .tx em{margin-left:0;display:block;line-height:16px}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .cal53 .mac{gap:8px;padding:0}
+:is(html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53,html body #appShell #page-schedule#page-schedule#page-schedule#page-schedule .s53,html body #appShell #tt46#tt46#tt46#tt46 .n53) .k53 .cta{padding:0 16px}
+:is(html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53,html body #appShell #page-schedule#page-schedule#page-schedule#page-schedule .s53,html body #appShell #tt46#tt46#tt46#tt46 .n53) .w53{gap:4px}
+html.tt53 body #appShell #tt46#tt46#tt46#tt46 .tabs button{font-size:12px}
+}
+</style>
+<script id="tt1853-js">
+/* 18.53 · Màn theo mockup mới (Hôm nay, Lịch tập › Tuần, màn đang tập, Ghi món) có màu sáng riêng thay vì đảo màu cả trang, vì đảo màu không ra được xanh chanh.
+   Các màn cũ và mọi bảng nổi vẫn dùng cơ chế đảo màu như trước. Chỉ đặt class để đổi giao diện, không đọc hay ghi dữ liệu. */
+(function(){'use strict';
+var mq=matchMedia('(max-width:760px)'),H=document.documentElement,q=0;
+var NEW={'page-dashboard':'#page-dashboard>.v1631-dash>.h53','page-schedule':'#page-schedule>.v1630-sched>.s53','page-workout':'#page-workout .tt30','page-nutrition':'#tt46 .n53'};
+function isNew(){
+  if(!mq.matches)return false;
+  var au=document.getElementById('authGate');if(au&&au.getClientRects().length)return false; /* màn đăng nhập vẫn theo cách cũ */
+  if(document.querySelector('#m116MobileHeader [data-m116-mode="coach"].active'))return false;
+  var p=document.querySelector('.page.active');if(!p||!NEW[p.id])return false;
+  if(p.id==='page-nutrition'&&!H.classList.contains('tt46-on'))return false;
+  return !!document.querySelector(NEW[p.id]);
+}
+/* Bảng nổi nằm ngoài #appShell: nếu khung ngoài không cố định thì đảo màu ở lớp con cố định, để vị trí không bị lệch. */
+function tag(){
+  for(var i=0,B=document.body.children;i<B.length;i++){var e=B[i];if(e.id==='appShell'||e.id==='confirmModal'||/^(SCRIPT|STYLE|LINK|TEMPLATE)$/.test(e.tagName)){continue;}
+    var fx=getComputedStyle(e).position==='fixed';
+    if(e.hasAttribute('data-inv53')!==fx)e.toggleAttribute('data-inv53',fx);
+    if(e.hasAttribute('data-inv53c')===fx)e.toggleAttribute('data-inv53c',!fx);}
+}
+function set(c,v){if(H.classList.contains(c)!==v)H.classList.toggle(c,v);}
+function run(){q=0;if(!document.body)return;var n=isNew(),l=n&&H.classList.contains('tt-light');if(l)tag();set('tt53',n);set('tt53l',l);}
+function now(){try{run();}catch(e){console.warn('tt1853',e);}}
+function start(){
+  now();
+  /* chạy ngay trong MutationObserver (trước khi trình duyệt vẽ) nên không bị nháy màu khi đổi màn */
+  new MutationObserver(now).observe(H,{attributes:true,attributeFilter:['class']});
+  new MutationObserver(now).observe(document.body,{childList:true,attributes:true,attributeFilter:['class']});
+  var au=document.getElementById('authGate');if(au)new MutationObserver(now).observe(au,{attributes:true});
+  ['page-dashboard','page-schedule','page-workout','page-nutrition','page-more','page-coach','page-progress','page-history','page-exercise-library','page-data','page-volume'].forEach(function(id){var p=document.getElementById(id);if(p)new MutationObserver(now).observe(p,{attributes:true,attributeFilter:['class'],childList:true});});
+  ['.v1631-dash','.v1630-sched','#page-workout','#tt46','#m116MobileHeader'].forEach(watch);
+  new MutationObserver(function(){['.v1631-dash','.v1630-sched','#tt46'].forEach(watch);}).observe(document.querySelector('#appShell .app-content>main')||document.body,{childList:true,subtree:true});
+  if(mq.addEventListener)mq.addEventListener('change',now);setInterval(now,1500);
+}
+var seen=new WeakSet();
+function watch(sel){var e=document.querySelector(sel);if(!e||seen.has(e))return;seen.add(e);new MutationObserver(now).observe(e,{childList:true,subtree:sel==='#m116MobileHeader'||sel==='#page-workout',attributes:sel==='#m116MobileHeader',attributeFilter:sel==='#m116MobileHeader'?['class']:undefined});now();}
+window.TT1853={version:'18.53',sync:now};
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();
 </script>
