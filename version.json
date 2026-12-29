@@ -1,7 +1,7 @@
 {
- "latest": "18.54",
+ "latest": "18.55",
  "minRequired": "",
  "maintenance": false,
  "maintenanceMessage": "",
- "notes": "18.54: Ghi món mới theo dòng thời gian, xem gợi ý món theo đạm, tinh bột, béo của từng bữa. Thanh dưới và thanh trên gọn hơn."
+ "notes": "18.55: Coach gọn hơn: thanh dưới phẳng, danh sách Khách mới có nút Bắt đầu, màn Thêm khách và TDEE mới, chỉnh % dư hoặc thiếu calo riêng từng khách. Thoát buổi kèm chưa ghi gì thì không giữ buổi dở."
 }

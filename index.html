@@ -4819,7 +4819,7 @@ body.auth-locked #appShell[data-tt-master-ui]{display:none}
   <div class="toast" id="toast"></div>
 
   <script>
-    const APP_VERSION = '18.54';
+    const APP_VERSION = '18.55';
     // V11.1.1 Desktop Stability: core scope is intentionally global so legacy patch layers can extend the same runtime.
     const STORAGE_KEY = 'gymTrackerV1';
     const CLOUD_KEY = 'gymTrackerCloudV1';
@@ -21230,16 +21230,26 @@ P.more='<circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx
 function tdPlan(c){var p=(c.schedule||{})[dayFromDate(new Date())]||{};return (p.exercises||[]).length?p:null;}
 function hasToday(c){return c.profile.status==='active'&&!!tdPlan(c);}
 function fltOf(){var f=state.coach.clientFilter;return f==='all'||f==='paused'?f:'today';}
+/* 18.55 · Khách theo DESIGN.md: tiêu đề + T1, danh sách phẳng chia bằng đường kẻ, mỗi khách có lịch hôm nay một nút Bắt đầu (không có giờ hẹn nên không biết ai trước). */
 function renderList(){
   state.coach.activeTab='clients';state.coach.activeClientId='';
-  var all=state.clients||[],f=fltOf(),d=new Date();
+  var all=state.clients||[],f=fltOf();
   var cnt={today:all.filter(hasToday).length,all:all.length,paused:all.filter(function(c){return c.profile.status==='paused';}).length};
-  paint('<div class="k">'+DN[d.getDay()]+' · '+d.getDate()+'/'+(d.getMonth()+1)+'</div><div class="hrow"><div class="h1">Khách</div><div class="c76act"><button class="ib l'+(srchOpen?' on':'')+'" data-a="c76srch" aria-label="Tìm khách">'+I('search',20)+'</button><button class="pb c76add" data-a="add" aria-label="Thêm khách">'+I('plus',22)+'</button></div></div>'
-   +(srchOpen?'<label class="srch mt14">'+I('search',16)+'<input id="c45Search" placeholder="Tìm khách" autocomplete="off" value="'+E(state.coach.clientSearch||'')+'"></label>':'')
-   +'<div class="seg full c76seg">'+[['today','Hôm nay'],['all','Tất cả'],['paused','Tạm dừng']].map(function(x){return '<button data-a="flt" data-v="'+x[0]+'" class="'+(f===x[0]?'on':'')+'">'+x[1]+' · '+cnt[x[0]]+'</button>';}).join('')+'</div>'
-   +'<div id="c45List">'+listRows()+'</div>','list');
+  paint('<div class="k55l"><div class="k55h"><h1>Khách</h1><div class="k55ha"><button class="k55i'+(srchOpen?' on':'')+'" data-a="c76srch" aria-label="Tìm khách" aria-pressed="'+srchOpen+'">'+I('search',22)+'</button><button class="k55tx" data-a="add">Thêm khách</button></div></div>'
+   +(srchOpen?'<label class="k55s">'+I('search',18)+'<input id="c45Search" placeholder="Tìm khách" aria-label="Tìm khách" autocomplete="off" value="'+E(state.coach.clientSearch||'')+'"></label>':'')
+   +'<div class="k55tb" role="tablist">'+[['today','Hôm nay'],['all','Tất cả'],['paused','Tạm dừng']].map(function(x){var on=f===x[0];return '<button role="tab" aria-selected="'+on+'" data-a="flt" data-v="'+x[0]+'" class="'+(on?'on':'')+'">'+x[1]+' '+cnt[x[0]]+'</button>';}).join('')+'</div>'
+   +'<div id="c45List">'+listRows()+'</div></div>','list');
   if(srchOpen){var si=document.getElementById('c45Search');if(si)si.focus();}
 }
+function k55Plan(c){var p=tdPlan(c)||{},n=(p.exercises||[]).reduce(function(a,e){return a+(Number(e.sets)||0);},0);return E(p.name||dayFromDate(new Date()))+', '+n+' set';}
+function k55Flag(c){var F=tt40Flags(c);return F.length?'<span class="k55f">Chú ý: '+E(F[0].s)+(F.length>1?', thêm '+(F.length-1):'')+'</span>':'';}
+function k55Row(c,k){var sub,btn='';
+  if(k==='live'){var ds=wSets(c.currentWorkout);sub=k55Plan(c)+', đang tập '+ds[0]+'/'+ds[1]+' set';btn='<button class="k55b" data-a="c76log" data-v="'+E(c.id)+'">Tiếp tục</button>';}
+  else if(k==='done')sub=k55Plan(c)+', đã xong';
+  else if(k==='todo'){sub=k55Plan(c)+', chưa tập';btn='<button class="k55b" data-a="c76log" data-v="'+E(c.id)+'">Bắt đầu</button>';}
+  else{var x=st(c);sub=c.profile.status==='paused'?'Tạm dừng':E(!c.program.name||c.program.name==='Custom Program'?'Chương trình riêng':c.program.name)+', tuần '+(c.program.week||1)+', '+x.completedSessions+'/'+x.plannedSessions+' buổi';}
+  return '<div class="k55r"><button class="k55o" data-a="open" data-v="'+E(c.id)+'"><b>'+E(c.profile.name)+'</b><span class="k55m">'+sub+'</span>'+k55Flag(c)+'</button>'+(btn||'<span class="k55c" aria-hidden="true">'+I('chevron-right',18)+'</span>')+'</div>';}
+function k55Empty(t,m){return '<div class="k55em"><b>'+E(t)+'</b><span>'+E(m)+'</span></div>';}
 function lineRow(c){var x=st(c),act=c.profile.status==='active',fl=tt40Line(c);return '<button class="row" data-a="open" data-v="'+E(c.id)+'"><span class="av s">'+E(v11ClientInitials(c.profile.name))+'</span><span class="grow"><b class="t">'+E(c.profile.name)+tt40Chip(c)+'</b><span class="m n c76sub">'+(fl||E(c.program.name||'Custom Program')+' · Tuần '+(c.program.week||1)+' · '+x.completedSessions+'/'+x.plannedSessions+' buổi')+'</span></span>'+(act?'':'<span class="r mut">Tạm dừng</span>')+I('chevron-right',16)+'</button>';}
 function todayCard(c){var p=tdPlan(c),x=st(c),tdy=today(),w=c.currentWorkout,done=(c.history||[]).some(function(h){return h.date===tdy&&(Number(h.completedSets)||0)>0;}),last=v11LastSession(c),stt,btn;
   if(w){var ds=wSets(w);stt='Đang ghi dở · '+ds[0]+'/'+ds[1]+' set';btn='Tiếp tục ghi';}
@@ -21264,15 +21274,18 @@ function tt37Today(T,O){
   return html;
 }
 function listRows(){
-  var s=String(state.coach.clientSearch||'').toLowerCase().trim(),f=fltOf(),all=state.clients||[];
-  if(srchOpen&&s){var r=all.filter(function(c){return (c.profile.name+' '+c.profile.goal+' '+c.program.name).toLowerCase().indexOf(s)>=0;});return r.length?r.map(lineRow).join(''):empty('Không có khách phù hợp','Thử từ khóa khác.');}
-  if(!all.length)return empty('Chưa có khách','Bấm + để thêm khách đầu tiên.');
-  if(f==='all')return all.map(lineRow).join('');
-  if(f==='paused'){var pz=all.filter(function(c){return c.profile.status==='paused';});return pz.length?pz.map(lineRow).join(''):empty('Không có khách tạm dừng','Khách tạm dừng sẽ hiện ở đây.');}
+  var s=String(state.coach.clientSearch||'').toLowerCase().trim(),f=fltOf(),all=state.clients||[],one=function(c){return k55Row(c);};
+  if(srchOpen&&s){var r=all.filter(function(c){return (c.profile.name+' '+c.profile.goal+' '+c.program.name).toLowerCase().indexOf(s)>=0;});return r.length?r.map(one).join(''):k55Empty('Không có khách phù hợp','Thử từ khóa khác.');}
+  if(!all.length)return k55Empty('Chưa có khách','Bấm Thêm khách để thêm khách đầu tiên.');
+  if(f==='all')return all.map(one).join('');
+  if(f==='paused'){var pz=all.filter(function(c){return c.profile.status==='paused';});return pz.length?pz.map(one).join(''):k55Empty('Không có khách tạm dừng','Khách tạm dừng sẽ hiện ở đây.');}
   var T=all.filter(hasToday),O=all.filter(function(c){return c.profile.status==='active'&&!hasToday(c);});
-  return tt37Today(T,O);
+  var K=T.map(function(c){return {c:c,k:c.currentWorkout?'live':tt37State(c)};}),ord={live:0,todo:1,done:2};K.sort(function(a,b){return ord[a.k]-ord[b.k];});
+  var nD=K.filter(function(x){return x.k==='done';}).length,nA=T.filter(function(c){return tt40Flags(c).length;}).length;
+  var h=K.length?'<p class="k55sum">'+nD+'/'+K.length+' đã xong'+(nA?', <span class="k55e">'+nA+' cần chú ý</span>':'')+'</p>'+K.map(function(x){return k55Row(x.c,x.k);}).join(''):k55Empty('Hôm nay không khách nào có lịch tập','Xem mọi khách ở tab Tất cả.');
+  if(O.length)h+='<p class="k55lab">Không có lịch hôm nay</p>'+O.map(one).join('');
+  return h;
 }
-
 /* ---------- Client detail ---------- */
 var TABS=[['overview','Tổng quan','list'],['program','Lịch tập','calcheck'],['meal','Ăn uống','utensils'],['progress','Tiến độ','trend'],['history','Lịch sử','history']];
 P.utensils='<path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/>';P.trend='<path d="M16 7h6v6"/><path d="m22 7-8.5 8.5-5-5L2 17"/>';P.history='<path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/>';
@@ -21688,9 +21701,9 @@ var LIFED={1.2:['Ít vận động','Làm việc văn phòng hoặc ngồi phầ
 function lifeOf(a){a=+a;if(!(a>0)||a<=1.2)return 1.2;if(a<=1.55)return 1.35;return 1.5;}
 function lifeD(a){var x=LIFED[lifeOf(a)];return '<b>'+x[0]+' ×'+lifeOf(a)+'</b> · '+x[1];}
 function tAdj(){var t={};try{t=state.personalNutrition.tdee||{};}catch(e){}return {gain:Number.isFinite(+t.gainAdjust)&&t.gainAdjust!==undefined?+t.gainAdjust:8,cut:Number.isFinite(+t.cutAdjust)&&t.cutAdjust!==undefined?+t.cutAdjust:-15,keep:0};}
-function tCalc(s){var a=+s.age,h=+s.height,w=+s.weight;if(!(a>0&&h>0&&w>0))return null;var bmr=10*w+6.25*h-5*a+(s.sex==='female'?-161:5),life=lifeOf(s.life!==undefined?s.life:s.act),se=Math.min(7,Math.max(0,Math.round(+s.sess||0))),mi=Math.min(240,Math.max(10,Math.round(+s.min||60))),train=se*mi*5/7,tdee=Math.round(bmr*life+train),kc=Math.round(tdee*(1+(tAdj()[s.goal]||0)/100)/10)*10,p=Math.round(w*2),f=Math.round(kc*.25/9),c=Math.max(0,Math.round((kc-p*4-f*9)/4));return {tdee:tdee,kcal:kc,p:p,c:c,f:f,bmr:Math.round(bmr),train:Math.round(train),life:life};}
+function tCalc(s){var a=+s.age,h=+s.height,w=+s.weight;if(!(a>0&&h>0&&w>0))return null;var bmr=10*w+6.25*h-5*a+(s.sex==='female'?-161:5),life=lifeOf(s.life!==undefined?s.life:s.act),se=Math.min(7,Math.max(0,Math.round(+s.sess||0))),mi=Math.min(240,Math.max(10,Math.round(+s.min||60))),train=se*mi*5/7,tdee=Math.round(bmr*life+train),kc=Math.round(tdee*(1+(s.goal!=='keep'&&s.adj!=null&&s.adj!==''&&isFinite(+s.adj)?+s.adj:(tAdj()[s.goal]||0))/100)/10)*10,p=Math.round(w*2),f=Math.round(kc*.25/9),c=Math.max(0,Math.round((kc-p*4-f*9)/4));return {tdee:tdee,kcal:kc,p:p,c:c,f:f,bmr:Math.round(bmr),train:Math.round(train),life:life};}
 /* 18.20 · PT chỉnh tay macro: sheet.man + mp/mc/mf. Kcal = P×4 + C×4 + F×9 khi chỉnh tay. */
-function tMac(r){var m=!!(sheet&&sheet.man),g=function(k){return Math.min(1500,Math.max(0,Math.round(+sheet['m'+k]||0)));};if(m){var p=g('p'),c=g('c'),f=g('f');return {p:p,c:c,f:f,kcal:p*4+c*4+f*9,man:true};}return r?{p:r.p,c:r.c,f:r.f,kcal:r.kcal,man:false}:{p:'',c:'',f:'',kcal:0,man:false};}
+function tMac(r,S){S=S||sheet;var m=!!(S&&S.man),g=function(k){return Math.min(1500,Math.max(0,Math.round(+S['m'+k]||0)));};if(m){var p=g('p'),c=g('c'),f=g('f');return {p:p,c:c,f:f,kcal:p*4+c*4+f*9,man:true};}return r?{p:r.p,c:r.c,f:r.f,kcal:r.kcal,man:false}:{p:'',c:'',f:'',kcal:0,man:false};}
 function tRes(){var r=tCalc(sheet);if(!r)return '<div class="emp2">Nhập tuổi, chiều cao, cân nặng.</div>';var M=tMac(r);return '<div class="kc" style="margin-top:6px"><b class="n">'+M.kcal+'</b><span>kcal / ngày</span></div><div class="m" style="margin:4px 0 0">BMR '+r.bmr+' × '+r.life+' + tập '+r.train+' = TDEE '+r.tdee+'</div>'+(M.man?'<div class="m" style="margin:2px 0 0">Gợi ý '+r.kcal+' kcal · P '+r.p+' · C '+r.c+' · F '+r.f+'</div>':'');}
 function macNote(M){return M.man?'Đã chỉnh tay. Kcal = P×4 + C×4 + F×9. <button class="gb sm" data-a="tReset" style="margin-left:6px">Dùng lại gợi ý</button>':'Số gợi ý. Gõ đè để chỉnh tay.';}
 function tMacBox(){var r=tCalc(sheet),M=tMac(r);return '<div class="c45mac" style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px">'+[['p','Protein (g)'],['c','Carb (g)'],['f','Fat (g)']].map(function(x){return '<label class="fl" style="margin:0;min-width:0">'+x[1]+'<input class="in n" data-m="'+x[0]+'" inputmode="numeric" value="'+E(M.man?sheet['m'+x[0]]:M[x[0]])+'"></label>';}).join('')+'</div><div class="m" id="c45MacNote" style="margin-top:6px">'+macNote(M)+'</div>';}
@@ -21701,7 +21714,69 @@ function tdeeSheet(){var s=sheet,c=cur();var seg=function(k,o){return '<div clas
    +'<label class="fl">Giới tính</label>'+seg('sex',[['male','Nam'],['female','Nữ']])+'<label class="fl">Vận động</label>'+seg('life',[[1.2,'1.2 Ít'],[1.35,'1.35 Vừa'],[1.5,'1.5 Nhiều']])+'<div class="m" style="margin-top:6px">'+lifeD(s.life)+'</div><div class="g2" style="margin-top:12px">'+[['sess','Buổi tập / tuần'],['min','Phút / buổi']].map(function(x){return '<label class="fl">'+x[1]+'<input class="in n" data-t="'+x[0]+'" inputmode="numeric" value="'+E(s[x[0]])+'"></label>';}).join('')+'</div><div class="m" style="margin-top:4px">Buổi tập mặc định = số ngày tập của client. ≈ 5 kcal mỗi phút tập.</div>'+'<label class="fl">Mục tiêu</label>'+seg('goal',[['gain','Tăng cơ'],['cut','Giảm mỡ'],['keep','Duy trì']])
    +'<div class="m mt14">TDEE = BMR (Mifflin-St Jeor) × hệ số sinh hoạt + (buổi × phút × 5) ÷ 7. Tăng cơ +8%, giảm mỡ −15% (theo Personal). Protein 2 g/kg, fat 25% kcal.</div></div>'
    +'<div class="bf"><button class="gb" data-a="shClose">Hủy</button><button class="pb grow" data-a="tApply">Áp dụng làm mục tiêu</button></div>';}
-function openTdee(c){var p=c.profile,src=(nut(c).target||{}).src||{};sheet={type:'tdee',age:src.age||p.age||'',height:src.height||p.height||'',weight:src.weight||p.weight||'',sex:src.sex||(p.gender==='female'?'female':'male'),life:lifeOf(src.life!==undefined?src.life:src.act),sess:src.sess!==undefined?src.sess:(p.trainingDays||3),min:src.min||60,goal:src.goal||(p.goal==='Fat Loss'?'cut':(p.goal==='Muscle Gain'||p.goal==='Strength')?'gain':'keep')};var T0=nut(c).target;if(T0&&T0.man){sheet.man=true;sheet.mp=T0.p;sheet.mc=T0.c;sheet.mf=T0.f;}drawSheet();}
+function openTdeeOld(c){var p=c.profile,src=(nut(c).target||{}).src||{};sheet={type:'tdee',age:src.age||p.age||'',height:src.height||p.height||'',weight:src.weight||p.weight||'',sex:src.sex||(p.gender==='female'?'female':'male'),life:lifeOf(src.life!==undefined?src.life:src.act),sess:src.sess!==undefined?src.sess:(p.trainingDays||3),min:src.min||60,goal:src.goal||(p.goal==='Fat Loss'?'cut':(p.goal==='Muscle Gain'||p.goal==='Strength')?'gain':'keep')};var T0=nut(c).target;if(T0&&T0.man){sheet.man=true;sheet.mp=T0.p;sheet.mc=T0.c;sheet.mf=T0.f;}drawSheet();}
+/* 18.55 · Thêm khách (1/2) và TDEE (2/2) dạng trang đầy đủ theo DESIGN.md: dòng chữ chia bằng kẻ mảnh, số sửa được có gạch chân mờ.
+   Công thức giữ nguyên (tCalc, tMac). Mới: % dư/thiếu calo lưu riêng từng khách ở target.src.adj; khách chưa có thì lấy số trong Personal. */
+function tSave(c,s,r,M){var src={age:s.age,height:s.height,weight:s.weight,sex:s.sex,life:s.life,sess:s.sess,min:s.min,goal:s.goal};if(s.goal!=='keep'&&s.adj!=null&&s.adj!==''&&isFinite(+s.adj))src.adj=+s.adj;
+  nut(c).target={kcal:M.kcal,p:M.p,c:M.c,f:M.f,tdee:r.tdee,src:src,at:new Date().toISOString()};if(M.man)nut(c).target.man=true;
+  if(!c.profile.age)c.profile.age=String(s.age);if(!c.profile.height)c.profile.height=String(s.height);if(!c.profile.weight)c.profile.weight=String(s.weight);if(!c.profile.gender)c.profile.gender=s.sex;save();}
+function k55Blank(w){if(String(w.note||'').trim())return false;return !(w.exercises||[]).some(function(e){return (e.sets||[]).some(function(x){return okSet(x)||['weight','reps','rir','note'].some(function(k){return String(x[k]==null?'':x[k]).trim()!=='';});});});}
+var KS=null,K55L={1.2:['Ít vận động','Làm văn phòng, ngồi phần lớn ngày'],1.35:['Vận động vừa','Đi và đứng nhiều: bán hàng, đứng lớp'],1.5:['Vận động nhiều','Lao động nặng, đứng và đi cả ngày']};
+function k55Adj(v){var b=v==='gain'?[1,30]:v==='cut'?[-40,-1]:[0,0];return b;}
+function k55TState(c,add){var p=c.profile,T=nut(c).target,src=(T||{}).src||{},goal=src.goal||(p.goal==='Fat Loss'?'cut':(p.goal==='Muscle Gain'||p.goal==='Strength')?'gain':'keep');
+  var k={step:'tdee',cid:c.id,add:!!add,age:src.age||p.age||'',height:src.height||p.height||'',weight:src.weight||p.weight||'',sex:src.sex||(p.gender==='female'?'female':'male'),life:lifeOf(src.life!==undefined?src.life:src.act),sess:src.sess!==undefined?src.sess:(p.trainingDays||3),min:src.min||60,goal:goal};
+  k.adj=src.adj!=null&&src.goal===goal&&goal!=='keep'?+src.adj:tAdj()[goal];
+  if(T&&T.man){k.man=true;k.mp=T.p;k.mc=T.c;k.mf=T.f;}return k;}
+function openTdee(c){if(!c)return;KS=k55TState(c,false);k55Draw();}
+function k55Add(){KS={step:'add',name:'',gender:'',age:'',height:'',weight:'',goal:'Muscle Gain',level:'Beginner',days:3,status:'active',note:'',gOpen:false};k55Draw();setTimeout(function(){var n=document.querySelector('#k55 .k55nm');if(n)try{n.focus();}catch(_){}},80);}
+function k55Host(){var h=document.getElementById('k55');if(!h){h=document.createElement('div');h.id='k55';h.setAttribute('role','dialog');h.setAttribute('aria-modal','true');document.body.appendChild(h);h.addEventListener('click',k55Click);h.addEventListener('input',k55Input);}return h;}
+function k55Shut(){var h=document.getElementById('k55');if(h)h.remove();KS=null;document.documentElement.classList.remove('k55-on');}
+function k55Draw(keep){var h=k55Host(),sc=h.querySelector('.k55sc'),y=sc?sc.scrollTop:0;h.setAttribute('aria-label',KS.step==='add'?'Thêm khách':'TDEE và macro');h.innerHTML='<div class="k55pg">'+(KS.step==='add'?k55AddH():k55TdeeH())+'</div>';document.documentElement.classList.add('k55-on');if(keep){var s2=h.querySelector('.k55sc');if(s2)s2.scrollTop=y;}}
+function k55Hd(t,sub){return '<div class="k55hd"><h2>'+t+(sub?' <span>'+sub+'</span>':'')+'</h2><button type="button" class="k55x" data-k="close" aria-label="Đóng">'+I('x',22)+'</button></div>';}
+function k55Rw(l,r){return '<div class="k55rw"><span class="k55lb">'+l+'</span>'+r+'</div>';}
+function k55Num(f,l,u,dec){return k55Rw('<label for="k55_'+f+'">'+l+'</label>','<span class="k55nv"><input id="k55_'+f+'" class="k55in" data-kf="'+f+'" inputmode="'+(dec?'decimal':'numeric')+'" autocomplete="off" value="'+E(KS[f])+'"><span class="k55u">'+(u||'')+'</span></span>');}
+function k55Pick(f,l,o){return k55Rw(l,'<span class="k55ps" role="group" aria-label="'+l+'">'+o.map(function(x){var on=String(KS[f])===String(x[0]);return '<button type="button" class="k55p'+(on?' on':'')+'" aria-pressed="'+on+'" data-k="set" data-f="'+f+'" data-v="'+x[0]+'">'+x[1]+'</button>';}).join('')+'</span>');}
+function k55AddH(){var gl=Object.keys(GOAL);
+  return k55Hd('Thêm khách','1/2')+'<div class="k55sc">'
+   +'<input class="k55nm" data-kf="name" placeholder="Tên khách" aria-label="Tên khách" autocomplete="off" value="'+E(KS.name)+'">'
+   +k55Pick('gender','Giới tính',[['male','Nam'],['female','Nữ']])+k55Num('age','Tuổi')+k55Num('height','Chiều cao','cm')+k55Num('weight','Cân nặng','kg',1)
+   +'<div class="k55gap"></div>'
+   +'<button type="button" class="k55rw k55go" data-k="gOpen" aria-expanded="'+!!KS.gOpen+'"><span class="k55lb">Mục tiêu</span><span class="k55gv">'+E(g(KS.goal))+I(KS.gOpen?'chevron-down':'chevron-right',16)+'</span></button>'
+   +(KS.gOpen?'<div class="k55gl">'+gl.map(function(x){var on=KS.goal===x;return '<button type="button" class="k55opt'+(on?' on':'')+'" aria-pressed="'+on+'" data-k="set" data-f="goal" data-v="'+x+'"><span class="k55ck">'+(on?I('check',16):'')+'</span>'+E(g(x))+'</button>';}).join('')+'</div>':'')
+   +k55Pick('level','Trình độ',[['Beginner','Mới'],['Intermediate','Vừa'],['Advanced','Cao']])+k55Num('days','Ngày tập mỗi tuần')+k55Pick('status','Trạng thái',[['active','Đang theo'],['paused','Tạm dừng']])
+   +'<textarea class="k55tn" data-kf="note" rows="2" placeholder="Ghi chú: chấn thương, hạn chế..." aria-label="Ghi chú coach">'+E(KS.note)+'</textarea>'
+   +'</div><div class="k55ft"><button type="button" class="k55cta" data-k="next">Tiếp: TDEE</button></div>';}
+function k55Top(r,M){if(!r)return '<span class="k55hint">Nhập tuổi, chiều cao, cân nặng để tính.</span>';return '<b class="k55big">'+M.kcal+'</b> <span>kcal mỗi ngày, TDEE '+r.tdee+'</span>'+(M.man?'<div class="k55man">Đã chỉnh tay đạm, tinh bột, béo. <button type="button" data-k="reset">Dùng lại số gợi ý</button></div>':'');}
+function k55Col(at,k,l,v,big,first){return '<label class="k55col'+(first?' f':'')+'"><input class="'+(big?'b':'')+'" '+at+'="'+k+'" inputmode="'+(at==='data-km'||k!=='weight'?'numeric':'decimal')+'" autocomplete="off" value="'+E(v)+'"><small>'+l+'</small></label>';}
+function k55TdeeH(){var c=v11ClientById(KS.cid),r=tCalc(KS),M=tMac(r,KS),mv=function(k){return M.man?KS['m'+k]:(r?M[k]:'');},ad=+KS.adj||0;
+  return k55Hd('TDEE và macro',KS.add?'2/2':(c?E(c.profile.name):''))+'<div class="k55sc">'
+   +'<div class="k55top" id="k55Top">'+k55Top(r,M)+'</div>'
+   +'<div class="k55cols">'+k55Col('data-km','p','Đạm, g',mv('p'),1,1)+k55Col('data-km','c','Tinh bột, g',mv('c'),1)+k55Col('data-km','f','Béo, g',mv('f'),1)+'</div>'
+   +'<div class="k55cols">'+k55Col('data-kf','age','Tuổi',KS.age,0,1)+k55Col('data-kf','height','Cao, cm',KS.height)+k55Col('data-kf','weight','Nặng, kg',KS.weight)+'</div>'
+   +k55Pick('sex','Giới tính',[['male','Nam'],['female','Nữ']])
+   +'<div class="k55sec">Vận động ngoài giờ tập</div>'+[1.2,1.35,1.5].map(function(v){var on=lifeOf(KS.life)===v,L=K55L[v];return '<button type="button" class="k55act'+(on?' on':'')+'" aria-pressed="'+on+'" data-k="set" data-f="life" data-v="'+v+'"><span class="k55ck">'+(on?I('check',16):'')+'</span><span class="k55at"><b>'+L[0]+'</b><small>'+L[1]+'</small></span><i>×'+v+'</i></button>';}).join('')
+   +k55Num('sess','Buổi tập mỗi tuần')+k55Num('min','Phút mỗi buổi')
+   +'<div class="k55gt" role="group" aria-label="Mục tiêu">'+[['gain','Tăng cơ'],['cut','Giảm mỡ'],['keep','Duy trì']].map(function(x){var on=KS.goal===x[0];return '<button type="button" class="'+(on?'on':'')+'" aria-pressed="'+on+'" data-k="goal" data-v="'+x[0]+'">'+x[1]+'</button>';}).join('')+'</div>'
+   +(KS.goal==='keep'?'':k55Rw(KS.goal==='gain'?'Dư so với TDEE':'Thiếu so với TDEE','<span class="k55stp"><button type="button" class="k55st" data-k="adj" data-v="-1" aria-label="Giảm 1 phần trăm">−</button><span class="k55sv" aria-live="polite">'+(ad>0?'+'+ad:'−'+Math.abs(ad))+'%</span><button type="button" class="k55st" data-k="adj" data-v="1" aria-label="Tăng 1 phần trăm">+</button></span>'))
+   +'</div><div class="k55ft"><button type="button" class="k55cta" data-k="apply">Áp dụng làm mục tiêu</button></div>';}
+function k55Live(){var r=tCalc(KS),M=tMac(r,KS),t=document.getElementById('k55Top');if(t)t.innerHTML=k55Top(r,M);if(!M.man)document.querySelectorAll('#k55 input[data-km]').forEach(function(i){if(i!==document.activeElement)i.value=r?r[i.dataset.km]:'';});}
+function k55Input(e){var t=e.target;if(!KS||!t||!t.dataset)return;
+  if(t.dataset.kf){var f=t.dataset.kf;KS[f]=f==='name'||f==='note'?t.value:String(t.value).replace(',','.');if(KS.step==='tdee')k55Live();return;}
+  if(t.dataset.km){if(!KS.man){var r0=tCalc(KS);KS.mp=r0?r0.p:'';KS.mc=r0?r0.c:'';KS.mf=r0?r0.f:'';KS.man=true;}KS['m'+t.dataset.km]=t.value;k55Live();}}
+function k55Open(id){state.coach.activeClientId=id;state.coach.clientProfileTab='overview';pDay=null;mDate=null;hOpen=-1;save({cloudDirty:false});var c=cur();if(c){renderDetail(c);try{window.scrollTo(0,0);}catch(_){}}}
+function k55Click(e){var b=e.target.closest&&e.target.closest('#k55 [data-k]');if(!b||!KS)return;var k=b.dataset.k,v=b.dataset.v;
+  if(k==='close'){var after=KS.step==='tdee'&&KS.add?KS.cid:'';k55Shut();if(after)k55Open(after);return;}
+  if(k==='set'){var f=b.dataset.f;KS[f]=f==='life'?Number(v):v;if(f==='goal')KS.gOpen=false;return k55Draw(true);}
+  if(k==='gOpen'){KS.gOpen=!KS.gOpen;return k55Draw(true);}
+  if(k==='goal'){if(KS.goal!==v){KS.goal=v;KS.adj=tAdj()[v];}return k55Draw(true);}
+  if(k==='adj'){var B=k55Adj(KS.goal);KS.adj=Math.max(B[0],Math.min(B[1],Math.round(+KS.adj||0)+Number(v)));return k55Draw(true);}
+  if(k==='reset'){KS.man=false;return k55Draw(true);}
+  if(k==='next'){var nm=String(KS.name||'').trim();if(!nm){toast('Nhập tên khách');var ni=document.querySelector('#k55 .k55nm');if(ni)ni.focus();return;}
+    var c2=v11NewClient({name:nm,gender:KS.gender,age:KS.age,goal:KS.goal,level:KS.level,trainingDays:Math.max(1,Math.min(7,Math.round(+KS.days)||3)),height:KS.height,weight:KS.weight,status:KS.status,note:KS.note});
+    state.clients.unshift(c2);state.coach.activeClientId=c2.id;state.coach.clientProfileTab='overview';save();toast('Đã thêm khách');KS=k55TState(c2,true);return k55Draw();}
+  if(k==='apply'){var c=v11ClientById(KS.cid);if(!c){k55Shut();return;}var r=tCalc(KS);if(!r){toast('Nhập tuổi, chiều cao, cân nặng');return;}var M=tMac(r,KS);if(M.man&&!(M.kcal>0)){toast('Nhập đạm, tinh bột, béo');return;}
+    var add=KS.add;tSave(c,KS,r,M);k55Shut();if(add)k55Open(c.id);else{state.coach.activeClientId=c.id;renderDetail(c);}return toast('Đã đặt mục tiêu '+M.kcal+' kcal');}}
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&KS){var x=document.querySelector('#k55 [data-k="close"]');if(x)x.click();}});
 
 /* ---------- Sự kiện ---------- */
 function act(a,v,el){
@@ -21718,7 +21793,7 @@ function act(a,v,el){
   case 'c76pick':{var lb=(EXERCISE_LIBRARY||[]).find(function(x){return String(x.id)===String(v);});if(!lb||!c)return;var sd=c.schedule[pDay]||(c.schedule[pDay]={name:'',focus:'',exercises:[]});(sd.exercises=sd.exercises||[]).push(v11PlanExerciseFromLibrary(lb));save();sheet=null;renderDetail(c);return toast('Đã thêm '+lb.name);}
   case 'c76note':sheet={type:'note'};return drawSheet();
   case 'c76noteSave':{var tx=document.getElementById('c76Note'),n4=nut(c),d4=n4.logs[mDate]||(n4.logs[mDate]={items:[],note:''});d4.note=tx?tx.value:'';save();sheet=null;return renderDetail(c);}
-  case 'add':return v11OpenClientEditor();
+  case 'add':return k55Add();
   case 'flt':state.coach.clientFilter=v;save({cloudDirty:false});return renderList();
   case 'open':state.coach.activeClientId=v;state.coach.clientProfileTab='overview';pDay=null;mDate=null;hOpen=-1;save({cloudDirty:false});c=cur();if(c){renderDetail(c);window.scrollTo(0,0);}return;
   case 'back':state.coach.clientProfileTab='overview';return renderList();
@@ -21749,7 +21824,7 @@ function act(a,v,el){
   case 'fSave':{var f=FOOD_LIBRARY.find(function(x){return x.id===sheet.pick;}),gr=Number(sheet.g);if(!f||!(gr>0)){toast('Chọn món và nhập gram');return;}var n3=nut(c),dd=n3.logs[mDate]||(n3.logs[mDate]={items:[],note:''});dd.items=dd.items||[];dd.items.push({id:'m'+Date.now().toString(36)+Math.random().toString(36).slice(2,6),meal:sheet.meal,foodId:f.id,name:f.name,g:gr,kcal:f.kcal*gr/100,p:f.protein*gr/100,c:f.carb*gr/100,f:f.fat*gr/100,at:new Date().toISOString()});save();sheet=null;renderDetail(c);return toast('Đã thêm '+f.name);}
   case 'tSel':{var kv=v.split('|');sheet[kv[0]]=kv[0]==='act'?Number(kv[1]):kv[1];return drawSheet();}
   case 'tReset':{if(sheet){sheet.man=false;tPaint();}return;}
-  case 'tApply':{var r=tCalc(sheet);if(!r){toast('Nhập tuổi, chiều cao, cân nặng');return;}var M=tMac(r);if(M.man&&!(M.kcal>0)){toast('Nhập protein, carb, fat');return;}var src={age:sheet.age,height:sheet.height,weight:sheet.weight,sex:sheet.sex,life:sheet.life,sess:sheet.sess,min:sheet.min,goal:sheet.goal};nut(c).target={kcal:M.kcal,p:M.p,c:M.c,f:M.f,tdee:r.tdee,src:src,at:new Date().toISOString()};if(M.man)nut(c).target.man=true;if(!c.profile.age)c.profile.age=String(sheet.age);if(!c.profile.height)c.profile.height=String(sheet.height);if(!c.profile.weight)c.profile.weight=String(sheet.weight);if(!c.profile.gender)c.profile.gender=sheet.sex;save();sheet=null;renderDetail(c);return toast('Đã đặt mục tiêu '+M.kcal+' kcal');}
+  case 'tApply':{var r=tCalc(sheet);if(!r){toast('Nhập tuổi, chiều cao, cân nặng');return;}var M=tMac(r);if(M.man&&!(M.kcal>0)){toast('Nhập protein, carb, fat');return;}tSave(c,sheet,r,M);sheet=null;renderDetail(c);return toast('Đã đặt mục tiêu '+M.kcal+' kcal');}
   case 'attn':{var pa=String(v).split('|');if(pa[0]==='program'&&pa[1])pDay=pa[1];if(pa[0]==='progress'&&pa[1])c.settings.progressExerciseId=pa[1];state.coach.clientProfileTab=pa[0];hOpen=-1;save({cloudDirty:false});renderDetail(c);window.scrollTo(0,0);return;}
   case 'exOpen':sheet={type:'ex',i:Number(v)};return drawSheet();
   case 'exSave':readEx(c);save();sheet=null;renderDetail(c);return toast('Đã lưu bài');
@@ -21759,7 +21834,7 @@ function act(a,v,el){
   case 'pex':c.settings.progressExerciseId=v;save({cloudDirty:false});return renderDetail(c);
   case 'hOpen':hOpen=hOpen===Number(v)?-1:Number(v);return renderDetail(c);
   case 'hDel':{var h=histItems(c)[Number(v)];if(!h)return;return confirmBox('Xóa buổi','Xóa '+(h.title||h.day||'buổi')+' ngày '+dm(h.date)+'?',function(){var i=c.history.indexOf(h);if(i>=0)c.history.splice(i,1);hOpen=-1;save();renderDetail(c);});}
-  case 'logBack':state.coach.clientProfileTab='overview';save({cloudDirty:false});return renderDetail(c);
+  case 'logBack':{var dr=!!(c&&c.currentWorkout&&k55Blank(c.currentWorkout));if(dr)c.currentWorkout=null;state.coach.clientProfileTab='overview';save(dr?undefined:{cloudDirty:false});return renderDetail(c);}
   case 'c41go':return c41go(c,Number(v));
   case 'c41menu':sheet={type:'c41m'};return drawSheet();
   case 'c41setup':{var x5=c.currentWorkout.exercises[logEx],r5=c41reps(x5.targetReps),ri5=parseInt(x5.targetRir,10);sheet={type:'c41s',d:{n:x5.sets.length,min:r5[0],max:r5[1],rir:isNaN(ri5)?2:ri5,rest:exRest(c,x5)}};return drawSheet();}
@@ -29567,20 +29642,20 @@ var NEW={'page-dashboard':'#page-dashboard>.v1631-dash>.h53','page-schedule':'#p
 function isNew(){
   if(!mq.matches)return false;
   var au=document.getElementById('authGate');if(au&&au.getClientRects().length)return false; /* màn đăng nhập vẫn theo cách cũ */
-  if(document.querySelector('#m116MobileHeader [data-m116-mode="coach"].active'))return false;
+  if(document.querySelector('#m116MobileHeader [data-m116-mode="coach"].active'))return !!document.querySelector('#page-coach.active .c45 .k55l')&&!document.querySelector('#page-coach .v11-modal'); /* 18.55: màn Khách có màu sáng riêng */
   var p=document.querySelector('.page.active');if(!p||!NEW[p.id])return false;
   if(p.id==='page-nutrition'&&!H.classList.contains('tt46-on'))return false;
   return !!document.querySelector(NEW[p.id]);
 }
 /* Bảng nổi nằm ngoài #appShell: nếu khung ngoài không cố định thì đảo màu ở lớp con cố định, để vị trí không bị lệch. */
 function tag(){
-  for(var i=0,B=document.body.children;i<B.length;i++){var e=B[i];if(e.id==='appShell'||e.id==='confirmModal'||/^(SCRIPT|STYLE|LINK|TEMPLATE)$/.test(e.tagName)){continue;}
+  for(var i=0,B=document.body.children;i<B.length;i++){var e=B[i];if(e.id==='appShell'||e.id==='confirmModal'||e.id==='k55'||/^(SCRIPT|STYLE|LINK|TEMPLATE)$/.test(e.tagName)){continue;}
     var fx=getComputedStyle(e).position==='fixed';
     if(e.hasAttribute('data-inv53')!==fx)e.toggleAttribute('data-inv53',fx);
     if(e.hasAttribute('data-inv53c')===fx)e.toggleAttribute('data-inv53c',!fx);}
 }
 function set(c,v){if(H.classList.contains(c)!==v)H.classList.toggle(c,v);}
-function run(){q=0;if(!document.body)return;var n=isNew(),l=n&&H.classList.contains('tt-light');if(l)tag();set('tt53',n);set('tt53l',l);}
+function run(){q=0;if(!document.body)return;var n=isNew(),l=n&&H.classList.contains('tt-light');if(l)tag();set('tt53',n);set('tt53l',l);set('tt55c',n&&!!document.querySelector('#page-coach.active .k55l'));}
 function now(){try{run();}catch(e){console.warn('tt1853',e);}}
 function start(){
   now();
@@ -29599,3 +29674,127 @@ window.TT1853={version:'18.53',sync:now};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();
 </script>
+<style id="tt1855-coach">
+/* 18.55 · Coach đợt 1 theo DESIGN.md: thanh đáy B2 cho Coach và hồ sơ khách, màn Khách, Thêm khách, TDEE. Chỉ điện thoại. */
+@media(max-width:760px){
+html{--k-bg:#0c0d0f;--k-card:#1a1c1f;--k-line:#25272b;--k-ul:#3d4046;--k-ink:#f2f2f2;--k-sub:#9a9da3;--k-cta:#c6ff3d;--k-ctat:#14180a;--k-acc:#c6ff3d;--k-err:#ff6b57}
+html.tt53l.tt55c{--k-bg:#f7f1e8;--k-card:#fff;--k-line:#e1dcd3;--k-ul:#c9c2b6;--k-ink:#1c1b1a;--k-sub:#5f5e5a;--k-cta:#224228;--k-ctat:#fff;--k-acc:#224228;--k-err:#b3261e;--a-bg:#f7f1e8;--a-card:#fff;--a-ink:#1c1b1a;--a-sub:#5f5e5a;--a-line:#e1dcd3;--a-oki:#224228}
+html.tt55c body #appShell#appShell#appShell,html.tt55c body #appShell#appShell #page-coach#page-coach#page-coach#page-coach{background:var(--k-bg)!important;background-image:none!important}
+html.tt55c body #appShell#appShell .app-content>main{padding-left:16px!important;padding-right:16px!important}
+html.tt55c body #appShell #m116MobileHeader#m116MobileHeader#m116MobileHeader{background:var(--k-bg)!important;color:var(--k-ink)!important}
+
+/* Thanh đáy Coach: B2 phẳng, kẻ trên, icon + chữ */
+html body #appShell #bottomNav#bottomNav#bottomNav#bottomNav#bottomNav.tt37c1.m116-coach-nav{left:0!important;right:0!important;bottom:0!important;height:calc(64px + env(safe-area-inset-bottom,0px))!important;padding:0 4px env(safe-area-inset-bottom,0px)!important;border:0!important;border-top:1px solid var(--k-line)!important;border-radius:0!important;background:var(--k-bg)!important;overflow:hidden!important;box-shadow:none!important}
+html body #appShell #bottomNav#bottomNav#bottomNav#bottomNav#bottomNav.tt37c1.m116-coach-nav>:is(.tt37bg,.tt37fab){display:none!important}
+html body #appShell #bottomNav#bottomNav#bottomNav#bottomNav#bottomNav.tt37c1.m116-coach-nav button{height:63px!important;min-height:63px!important;padding:0!important;flex:1 1 0!important;border-radius:0!important;justify-content:center!important;gap:4px!important;background:transparent!important}
+html body #appShell #bottomNav#bottomNav#bottomNav#bottomNav#bottomNav.tt37c1.m116-coach-nav button .bn-icon.bn-icon{visibility:visible!important;width:24px!important;height:24px!important}
+html body #appShell #bottomNav#bottomNav#bottomNav#bottomNav#bottomNav.tt37c1.m116-coach-nav button .bn-icon.bn-icon .tt1633-ico{width:24px!important;height:24px!important}
+html body #appShell #bottomNav#bottomNav#bottomNav#bottomNav#bottomNav.tt37c1.m116-coach-nav button:not(.active) .bn-icon.bn-icon,html body #appShell #bottomNav#bottomNav#bottomNav#bottomNav#bottomNav.tt37c1.m116-coach-nav button:not(.active) .bn-icon.bn-icon *{color:var(--k-sub)!important;--icon-color:var(--k-sub)!important}
+html body #appShell #bottomNav#bottomNav#bottomNav#bottomNav#bottomNav.tt37c1.m116-coach-nav button.active .bn-icon.bn-icon,html body #appShell #bottomNav#bottomNav#bottomNav#bottomNav#bottomNav.tt37c1.m116-coach-nav button.active .bn-icon.bn-icon *{color:var(--k-acc)!important;--icon-color:var(--k-acc)!important}
+html body #appShell #bottomNav#bottomNav#bottomNav#bottomNav#bottomNav.tt37c1.m116-coach-nav button .bn-label{color:var(--k-sub)!important}
+html body #appShell #bottomNav#bottomNav#bottomNav#bottomNav#bottomNav.tt37c1.m116-coach-nav button.active .bn-label{color:var(--k-acc)!important}
+html body #appShell #bottomNav#bottomNav#bottomNav#bottomNav#bottomNav.tt37c1.m116-coach-nav [data-m116-route] .bn-label::after{font-family:Inter,TT30Inter,system-ui,sans-serif!important;font-size:12px!important;line-height:16px!important;font-weight:500!important}
+html body #appShell #bottomNav#bottomNav#bottomNav#bottomNav#bottomNav.tt37c1.m116-coach-nav button.active .bn-label::after{font-weight:600!important}
+
+/* Thanh đáy hồ sơ khách (Tổng quan, Lịch tập, Ăn uống, Tiến độ): cùng kiểu B2 */
+html body #tt38Nav#tt38Nav#tt38Nav{height:calc(64px + env(safe-area-inset-bottom,0px))!important;padding:0 4px env(safe-area-inset-bottom,0px)!important;background:var(--k-bg)!important;border-top:1px solid var(--k-line)!important}
+html body #tt38Nav#tt38Nav#tt38Nav>:is(.tt37bg,.tt37fab){display:none!important}
+html body #tt38Nav#tt38Nav#tt38Nav button{height:63px!important;padding:0!important;justify-content:center!important;gap:4px!important;color:var(--k-sub)!important}
+html body #tt38Nav#tt38Nav#tt38Nav button .tt38i{visibility:visible!important;width:24px!important;height:24px!important}
+html body #tt38Nav#tt38Nav#tt38Nav button .tt38i svg{width:24px!important;height:24px!important}
+html body #tt38Nav#tt38Nav#tt38Nav button .tt38l{font-family:Inter,TT30Inter,system-ui,sans-serif!important;font-size:12px!important;line-height:16px!important;font-weight:500!important;color:var(--k-sub)!important}
+html body #tt38Nav#tt38Nav#tt38Nav button.on,html body #tt38Nav#tt38Nav#tt38Nav button.on .tt38l{color:var(--k-acc)!important}
+html body #tt38Nav#tt38Nav#tt38Nav button.on .tt38l{font-weight:600!important}
+
+/* Màn Khách */
+html body #page-coach#page-coach .c45 .k55l{font-family:Inter,TT30Inter,system-ui,sans-serif!important;font-variant-numeric:tabular-nums!important;color:var(--k-ink)!important}
+html body #page-coach#page-coach .c45 .k55l button{font-family:inherit!important;-webkit-tap-highlight-color:transparent!important}
+html body #page-coach#page-coach .c45 .k55h{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:8px!important;padding:8px 0!important}
+html body #page-coach#page-coach .c45 .k55h h1{font-family:Inter,TT30Inter,system-ui,sans-serif!important;margin:0!important;font-size:28px!important;line-height:34px!important;font-weight:600!important;letter-spacing:0!important;color:var(--k-ink)!important}
+html body #page-coach#page-coach .c45 .k55ha{display:flex!important;align-items:center!important;gap:4px!important;margin-right:-4px!important}
+html body #page-coach#page-coach .c45 .k55i{width:44px!important;height:44px!important;padding:0!important;display:grid!important;place-items:center!important;border:0!important;border-radius:22px!important;background:transparent!important;color:var(--k-ink)!important}
+html body #page-coach#page-coach .c45 .k55i.on{color:var(--k-acc)!important}
+html body #page-coach#page-coach .c45 .k55tx{height:44px!important;padding:0 4px 0 8px!important;border:0!important;background:transparent!important;font-size:14px!important;font-weight:500!important;color:var(--k-sub)!important}
+html body #page-coach#page-coach .c45 .k55s{display:flex!important;align-items:center!important;gap:8px!important;height:48px!important;margin:0 0 8px!important;border-bottom:1px solid var(--k-line)!important;color:var(--k-sub)!important}
+html body #page-coach#page-coach .c45 .k55s input{flex:1!important;min-width:0!important;height:44px!important;padding:0!important;border:0!important;background:transparent!important;outline:0!important;font:400 16px Inter,TT30Inter,system-ui,sans-serif!important;color:var(--k-ink)!important}
+html body #page-coach#page-coach .c45 .k55tb{display:flex!important;margin:0 0 16px!important;border-bottom:1px solid var(--k-line)!important}
+html body #page-coach#page-coach .c45 .k55tb button{flex:1 1 0!important;min-width:0!important;height:44px!important;margin:0 0 -1px!important;padding:0!important;border:0!important;border-bottom:2px solid transparent!important;border-radius:0!important;background:transparent!important;font-size:14px!important;font-weight:500!important;color:var(--k-sub)!important;white-space:nowrap!important}
+html body #page-coach#page-coach .c45 .k55tb button.on{color:var(--k-ink)!important;border-bottom-color:var(--k-acc)!important}
+html body #page-coach#page-coach .c45 .k55sum{margin:0 0 4px!important;font-size:14px!important;line-height:20px!important;color:var(--k-sub)!important}
+html body #page-coach#page-coach .c45 :is(.k55e,.k55f){color:var(--k-err)!important}
+html body #page-coach#page-coach .c45 .k55r{display:flex!important;align-items:center!important;gap:12px!important;border-bottom:1px solid var(--k-line)!important}
+html body #page-coach#page-coach .c45 .k55o{flex:1 1 auto!important;min-width:0!important;min-height:80px!important;margin:0!important;padding:12px 0!important;display:flex!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;gap:0!important;border:0!important;border-radius:0!important;background:transparent!important;text-align:left!important;color:var(--k-ink)!important}
+html body #page-coach#page-coach .c45 .k55o b{max-width:100%!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important;font-size:18px!important;line-height:24px!important;font-weight:600!important;color:var(--k-ink)!important}
+html body #page-coach#page-coach .c45 .k55o :is(.k55m,.k55f){max-width:100%!important;font-size:14px!important;line-height:20px!important;font-weight:400!important}
+html body #page-coach#page-coach .c45 .k55m{color:var(--k-sub)!important}
+html body #page-coach#page-coach .c45 .k55b{flex:none!important;min-width:72px!important;height:44px!important;margin:0!important;padding:0 16px!important;border:0!important;border-radius:999px!important;background:var(--k-cta)!important;color:var(--k-ctat)!important;font-size:16px!important;font-weight:600!important;white-space:nowrap!important}
+html body #page-coach#page-coach .c45 .k55c{flex:none!important;width:24px!important;display:grid!important;place-items:center!important;color:var(--k-sub)!important}
+html body #page-coach#page-coach .c45 .k55lab{margin:24px 0 0!important;font-size:14px!important;line-height:20px!important;font-weight:500!important;color:var(--k-sub)!important}
+html body #page-coach#page-coach .c45 .k55em{display:flex!important;flex-direction:column!important;gap:4px!important;padding:32px 0!important}
+html body #page-coach#page-coach .c45 .k55em b{font-size:16px!important;font-weight:600!important;color:var(--k-ink)!important}
+html body #page-coach#page-coach .c45 .k55em span{font-size:14px!important;color:var(--k-sub)!important}
+html body #page-coach#page-coach .c45 .k55l button:focus-visible{outline:2px solid var(--k-acc)!important;outline-offset:2px!important}
+
+/* Thêm khách và TDEE: trang đầy đủ, dòng chữ chia bằng kẻ mảnh */
+html.k55-on body{overflow:hidden!important}
+html body #k55#k55{position:fixed!important;inset:0!important;z-index:2100!important;display:flex!important;background:var(--k-bg)!important;color:var(--k-ink)!important;font-family:Inter,TT30Inter,system-ui,sans-serif!important;font-variant-numeric:tabular-nums!important;-webkit-text-size-adjust:100%!important}
+html body #k55#k55 *{box-sizing:border-box!important}
+html body #k55#k55 button{font-family:inherit!important;color:inherit!important;-webkit-tap-highlight-color:transparent!important;cursor:pointer!important}
+html body #k55#k55 :is(input,textarea):focus{outline:0!important;box-shadow:none!important}
+html body #k55#k55 .k55nm:focus,html body #k55#k55 .k55tn:focus{border:0!important;border-bottom:1px solid var(--k-acc)!important}
+html body #k55#k55 button:focus-visible{outline:2px solid var(--k-acc)!important;outline-offset:2px!important}
+html body #k55#k55 .k55pg{display:flex!important;flex-direction:column!important;width:100%!important;max-width:640px!important;height:100%!important;margin:0 auto!important}
+html body #k55#k55 .k55hd{flex:none!important;display:flex!important;align-items:center!important;justify-content:space-between!important;min-height:56px!important;padding:calc(4px + env(safe-area-inset-top,0px)) 4px 0 16px!important}
+html body #k55#k55 .k55hd h2{margin:0!important;font-size:18px!important;line-height:24px!important;font-weight:600!important;letter-spacing:0!important;color:var(--k-ink)!important}
+html body #k55#k55 .k55hd h2 span{margin-left:8px!important;font-size:14px!important;font-weight:400!important;color:var(--k-sub)!important}
+html body #k55#k55 .k55x{width:44px!important;height:44px!important;padding:0!important;display:grid!important;place-items:center!important;border:0!important;background:transparent!important;color:var(--k-ink)!important}
+html body #k55#k55 .k55sc{flex:1 1 auto!important;min-height:0!important;overflow-y:auto!important;-webkit-overflow-scrolling:touch!important;overscroll-behavior:contain!important;padding:0 16px 24px!important}
+html body #k55#k55 .k55ft{flex:none!important;padding:8px 16px calc(16px + env(safe-area-inset-bottom,0px))!important}
+html body #k55#k55 .k55cta{width:100%!important;height:48px!important;margin:0!important;border:0!important;border-radius:999px!important;background:var(--k-cta)!important;color:var(--k-ctat)!important;font-size:16px!important;font-weight:600!important}
+html body #k55#k55 .k55rw{width:100%!important;min-height:48px!important;margin:0!important;padding:0!important;display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;border:0!important;border-bottom:1px solid var(--k-line)!important;border-radius:0!important;background:transparent!important;text-align:left!important;font-size:16px!important}
+html body #k55#k55 .k55lb,html body #k55#k55 .k55lb label{font-size:16px!important;line-height:22px!important;font-weight:400!important;color:var(--k-sub)!important}
+html body #k55#k55 .k55nv{display:flex!important;align-items:baseline!important;gap:8px!important}
+html body #k55#k55 :is(.k55in,.k55col input){margin:0!important;padding:2px 0!important;border:0!important;border-bottom:1px solid var(--k-ul)!important;border-radius:0!important;background:transparent!important;outline:0!important;color:var(--k-ink)!important;-webkit-appearance:none!important;appearance:none!important;box-shadow:none!important}
+html body #k55#k55 .k55in{width:88px!important;height:32px!important;text-align:right!important;font-size:16px!important;font-weight:500!important}
+html body #k55#k55 :is(.k55in,.k55col input):focus{border-bottom-color:var(--k-acc)!important}
+html body #k55#k55 .k55u{width:24px!important;font-size:14px!important;color:var(--k-sub)!important}
+html body #k55#k55 .k55ps{display:flex!important;gap:16px!important}
+html body #k55#k55 .k55p{min-width:44px!important;height:44px!important;margin:0!important;padding:0 2px!important;border:0!important;background:transparent!important;font-size:16px!important;font-weight:400!important;color:var(--k-sub)!important;white-space:nowrap!important}
+html body #k55#k55 .k55p.on{font-weight:600!important;color:var(--k-ink)!important;text-decoration:underline!important;text-decoration-color:var(--k-acc)!important;text-decoration-thickness:2px!important;text-underline-offset:8px!important}
+html body #k55#k55 .k55nm{width:100%!important;height:72px!important;margin:0!important;padding:0!important;border:0!important;border-bottom:1px solid var(--k-line)!important;border-radius:0!important;background:transparent!important;outline:0!important;font-size:28px!important;font-weight:600!important;color:var(--k-ink)!important}
+html body #k55#k55 :is(.k55nm,.k55tn)::placeholder{color:var(--k-sub)!important;opacity:1!important}
+html body #k55#k55 .k55tn{display:block!important;width:100%!important;min-height:64px!important;margin:0!important;padding:16px 0!important;border:0!important;border-bottom:1px solid var(--k-line)!important;border-radius:0!important;background:transparent!important;outline:0!important;resize:none!important;font:400 16px/22px Inter,TT30Inter,system-ui,sans-serif!important;color:var(--k-ink)!important}
+html body #k55#k55 .k55gap{height:24px!important}
+html body #k55#k55 .k55gv{display:flex!important;align-items:center!important;gap:4px!important;font-size:16px!important;font-weight:500!important;color:var(--k-ink)!important}
+html body #k55#k55 .k55gv svg{color:var(--k-sub)!important}
+html body #k55#k55 :is(.k55opt,.k55act){width:100%!important;margin:0!important;display:flex!important;align-items:center!important;gap:12px!important;border:0!important;border-bottom:1px solid var(--k-line)!important;border-radius:0!important;background:transparent!important;text-align:left!important}
+html body #k55#k55 .k55opt{min-height:48px!important;padding:0 0 0 4px!important;font-size:16px!important;color:var(--k-sub)!important}
+html body #k55#k55 .k55opt.on{font-weight:600!important;color:var(--k-ink)!important}
+html body #k55#k55 .k55ck{flex:none!important;width:16px!important;display:grid!important;place-items:center!important;color:var(--k-acc)!important}
+html body #k55#k55 .k55top{padding:4px 0 8px!important;border-bottom:1px solid var(--k-line)!important;font-size:14px!important;color:var(--k-sub)!important}
+html body #k55#k55 .k55big{font-size:40px!important;line-height:48px!important;font-weight:500!important;color:var(--k-ink)!important}
+html body #k55#k55 .k55hint{display:block!important;padding:12px 0!important;font-size:16px!important;color:var(--k-sub)!important}
+html body #k55#k55 .k55man{margin-top:4px!important;font-size:14px!important;line-height:20px!important;color:var(--k-sub)!important}
+html body #k55#k55 .k55man button{height:32px!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;font-size:14px!important;font-weight:500!important;color:var(--k-ink)!important;text-decoration:underline!important;text-underline-offset:3px!important}
+html body #k55#k55 .k55cols{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:12px!important;padding:8px 0!important;border-bottom:1px solid var(--k-line)!important}
+html body #k55#k55 .k55col{display:block!important;min-width:0!important;padding-left:12px!important;border-left:1px solid var(--k-line)!important}
+html body #k55#k55 .k55col.f{padding-left:0!important;border-left:0!important}
+html body #k55#k55 .k55col input{display:block!important;width:5ch!important;max-width:100%!important;height:28px!important;font-size:16px!important;font-weight:600!important}
+html body #k55#k55 .k55col input.b{width:4ch!important;height:34px!important;font-size:24px!important}
+html body #k55#k55 .k55col small{display:block!important;margin-top:4px!important;font-size:12px!important;line-height:16px!important;font-weight:500!important;color:var(--k-sub)!important}
+html body #k55#k55 .k55sec{padding-top:16px!important;font-size:14px!important;line-height:20px!important;color:var(--k-sub)!important}
+html body #k55#k55 .k55act{min-height:56px!important;padding:4px 0!important}
+html body #k55#k55 .k55at{flex:1!important;min-width:0!important}
+html body #k55#k55 .k55at b{display:block!important;font-size:16px!important;line-height:22px!important;font-weight:400!important;color:var(--k-ink)!important}
+html body #k55#k55 .k55act.on .k55at b{font-weight:600!important}
+html body #k55#k55 .k55at small{display:block!important;font-size:12px!important;line-height:16px!important;color:var(--k-sub)!important}
+html body #k55#k55 .k55act i{font-style:normal!important;font-size:14px!important;color:var(--k-sub)!important}
+html body #k55#k55 .k55gt{display:flex!important;margin-top:8px!important;border-bottom:1px solid var(--k-line)!important}
+html body #k55#k55 .k55gt button{flex:1 1 0!important;height:44px!important;margin:0 0 -1px!important;padding:0!important;border:0!important;border-bottom:2px solid transparent!important;border-radius:0!important;background:transparent!important;font-size:14px!important;font-weight:500!important;color:var(--k-sub)!important}
+html body #k55#k55 .k55gt button.on{color:var(--k-ink)!important;border-bottom-color:var(--k-acc)!important}
+html body #k55#k55 .k55stp{display:flex!important;align-items:center!important}
+html body #k55#k55 .k55st{width:44px!important;height:44px!important;margin:0!important;padding:0!important;border:0!important;background:transparent!important;font-size:24px!important;line-height:1!important;color:var(--k-sub)!important}
+html body #k55#k55 .k55sv{min-width:56px!important;text-align:center!important;font-size:16px!important;font-weight:600!important;color:var(--k-ink)!important}
+}
+@media(min-width:761px){#k55{display:none!important}}
+</style>
