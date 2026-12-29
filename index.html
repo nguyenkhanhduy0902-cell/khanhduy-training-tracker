@@ -4819,7 +4819,7 @@ body.auth-locked #appShell[data-tt-master-ui]{display:none}
   <div class="toast" id="toast"></div>
 
   <script>
-    const APP_VERSION = '18.55';
+    const APP_VERSION = '18.56';
     // V11.1.1 Desktop Stability: core scope is intentionally global so legacy patch layers can extend the same runtime.
     const STORAGE_KEY = 'gymTrackerV1';
     const CLOUD_KEY = 'gymTrackerCloudV1';
@@ -21297,7 +21297,8 @@ function renderDetail(c){
   var act=c.profile.status==='active',cp=t==='program'||t==='meal';
   var body={overview:ov,program:prog,meal:meal,progress:prg,history:hist}[t](c);
   if(t==='progress'||t==='history')body='<div class="seg full tt38seg"><button data-a="tab" data-v="progress" class="'+(t==='progress'?'on':'')+'">Tiến bộ</button><button data-a="tab" data-v="history" class="'+(t==='history'?'on':'')+'">Lịch sử buổi</button></div>'+body;
-  var head='<div class="tt38hd"><button class="ib" data-a="back" aria-label="Về danh sách khách">'+I('chevron-left',18)+'</button><button class="tt38id" data-a="c76prof"><span class="av s">'+E(v11ClientInitials(c.profile.name))+'</span><span class="grow"><b class="t">'+E(c.profile.name)+'</b><span class="m c76sub">Tuần '+(c.program.week||1)+' · <b class="'+(act?'lime':'mut')+'">'+(act?'Đang theo':'Tạm dừng')+'</b> · '+E(c.program.name||'Custom Program')+'</span></span></button><button class="ib" data-a="edit" aria-label="Sửa hồ sơ">'+I('pencil',16)+'</button></div>'
+  var head='<div class="k56hd"><button class="k56bk" data-a="back" aria-label="Về danh sách khách">'+I('chevron-left',22)+'</button><div class="k56id"><b>'+E(c.profile.name)+'</b><span>'+E(g(c.profile.goal))+', tuần '+(c.program.week||1)+', '+(act?'đang theo':'tạm dừng')+'</span></div><button class="k56pf" data-a="c76prof">Hồ sơ</button></div>'
+   
    +(t==='program'?'<div class="tt38act"><button class="gb sm" data-a="progEdit">'+I('pencil',14)+'Sửa lịch</button></div>':t==='meal'?'<div class="tt38act"><button class="gb sm" data-a="tdee">TDEE &amp; macro</button></div>':'');
   if(cp){}
   paint(head+body,'detail');
@@ -21305,27 +21306,39 @@ function renderDetail(c){
   if(t==='program')dockOn(c);
 }
 function wSets(w){var tot=0,dn=0;(w.exercises||[]).forEach(function(e){(e.sets||[]).forEach(function(s){tot++;if(okSet(s))dn++;});});return [dn,tot];}
+/* 18.56 · Tổng quan khách kiểu A theo DESIGN.md: một thẻ buổi hôm nay (nút chính trong thẻ), các khối còn lại là dòng chữ chia bằng kẻ mảnh. Số liệu lấy như bản cũ. */
+var k56Mus=false;
+function k56Chev(d){return '<span class="k56ch" aria-hidden="true">'+I(d?'chevron-down':'chevron-right',16)+'</span>';}
+function k56Bar(r,bad){return '<span class="k56bar'+(bad?' bad':'')+'"><i style="width:'+Math.round(Math.max(0,Math.min(1,r))*100)+'%"></i></span>';}
+function k56Row(a,v,t,val,sub){return '<button class="k56r" data-a="'+a+'"'+(v?' data-v="'+E(v)+'"':'')+'><span class="k56rt"><span>'+t+'</span>'+(sub?'<small>'+sub+'</small>':'')+'</span><span class="k56v">'+(val||'')+k56Chev()+'</span></button>';}
+function k56Rel(d){var t=today(),y=isoDate(new Date(Date.now()-864e5));return d===t?'hôm nay':d===y?'hôm qua':dm(d);}
 function ov(c){
   var td=dayFromDate(new Date()),plan=(c.schedule&&c.schedule[td])||{exercises:[]},ex=plan.exercises||[],w=c.currentWorkout,tdy=today(),n=nut(c),T=n.target,sm=daySum((n.logs[tdy]||{}).items);
   var doneToday=(c.history||[]).some(function(h){return h.date===tdy&&(Number(h.completedSets)||0)>0;});
-  var dl=new Date(),dtxt=SD[(dl.getDay()+6)%7]+' '+dm(tdy),title,sub='',btn='',pill='',eb='HÔM NAY · '+E(dtxt.toUpperCase());
-  if(w){var ds=wSets(w),wd=String(w.date||w.startedAt||'').slice(0,10),wy=w.day||w.scheduleDay||'';title=E(w.title||'Workout');sub='Đã ghi '+ds[0]+'/'+ds[1]+' set';if((wd&&wd!==tdy)||(wy&&wy!==td)||(!wd&&!wy&&String(w.title||'')!==String(plan.name||td)))eb='ĐANG GHI DỞ'+(wd&&wd!==tdy?' · TỪ '+E(dm(wd)):'');pill=ds[1]+' set';btn='<button class="pb w" style="height:50px;margin-top:14px;font-size:16px" data-a="resume">Tiếp tục ghi</button>';}
-  else if(ex.length){var ts=ex.reduce(function(a,e){return a+(Number(e.sets)||0);},0);title=E(plan.name||td);sub=E(ex.slice(0,5).map(function(e){return String(e.name).split(' ')[0];}).join(' · '));pill=ts+' set';btn='<div class="tt39two"><button class="pb" data-a="start" data-v="'+E(td)+'">'+(doneToday?'Kèm thêm buổi':'Bắt đầu kèm')+'</button><button class="gb" data-a="tt39after" data-v="'+E(td)+'">Ghi sau</button></div>';if(doneToday)sub='<b class="lime">Đã ghi hôm nay</b>';}
-  else{title='Ngày nghỉ';sub='Không có bài trong kế hoạch';}
-  var hero='<div class="tt38hero'+(w||ex.length?' on':'')+'"><div style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:11px;letter-spacing:.1em;color:#a7acb1;font-weight:700;white-space:nowrap">'+eb+'</span>'+(pill?'<span style="font-size:12px;color:#a7acb1;border:1px solid #3a3e44;border-radius:20px;padding:3px 10px;white-space:nowrap">'+pill+'</span>':'')+'</div><div style="font-size:34px;font-weight:800;line-height:1.05;margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+title+'</div>'+(sub?'<div style="font-size:13.5px;color:#c9cdd2;margin-top:4px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">'+sub+'</div>':'')+btn+'</div>';
-  var meal;
-  if(T&&T.kcal){var fr=Math.min(1,sm.k/T.kcal),bars=[['Protein',sm.p,T.p],['Carb',sm.c,T.c],['Fat',sm.f,T.f]].map(function(z){var r=z[2]?Math.min(1,z[1]/z[2]):0;return '<div><div style="display:grid;grid-template-columns:56px minmax(0,1fr);align-items:baseline;font-size:12.5px"><span style="color:#8b9096">'+z[0]+'</span><span class="n" style="font-weight:700;text-align:right;white-space:nowrap">'+Math.round(z[1])+' / '+(z[2]!=null?z[2]:'—')+' g</span></div><div style="height:4px;background:#26292e;border-radius:2px;margin-top:4px"><div style="width:'+Math.round(r*100)+'%;height:100%;background:#f2f3f1;border-radius:2px"></div></div></div>';}).join('');
-    meal='<div role="button" tabindex="0" data-a="tab" data-v="meal" style="margin-top:14px;box-sizing:border-box;cursor:pointer;width:100%;text-align:left;background:#15171a;border:0;border-radius:16px;padding:14px 16px;display:flex;align-items:center;gap:16px;color:inherit;font:inherit"><span style="position:relative;width:96px;height:96px;flex:0 0 auto"><svg width="96" height="96" viewBox="0 0 96 96"><circle cx="48" cy="48" r="40" fill="none" stroke="#26292e" stroke-width="9"></circle>'+(fr>0?'<circle cx="48" cy="48" r="40" fill="none" stroke="'+(sm.k>T.kcal*1.1?'#ff3d8b':'#f2f3f1')+'" stroke-width="9" stroke-linecap="round" stroke-dasharray="'+Math.max(1,Math.round(fr*251))+' 251" transform="rotate(-90 48 48)"></circle>':'')+'</svg><span style="position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center"><b class="n" style="font-size:21px;line-height:1">'+fmtN(sm.k)+'</b><span class="n" style="font-size:10.5px;color:#8b9096;margin-top:2px">/ '+fmtN(T.kcal)+' kcal</span></span></span><span style="flex:1;min-width:0;display:flex;flex-direction:column;gap:10px">'+bars+'</span></div>';
-  }else meal='<div style="margin-top:14px;background:#15171a;border-radius:16px;padding:16px"><div style="font-size:11px;letter-spacing:.1em;color:#8b9096;font-weight:700">MỤC TIÊU DINH DƯỠNG</div><div style="font-size:22px;font-weight:800;margin-top:6px">Chưa có TDEE</div><div class="m" style="margin-top:4px">Đặt TDEE để xem kcal và macro mỗi ngày.</div><button class="pb w" style="height:48px;margin-top:12px" data-a="tdee">Đặt TDEE &amp; macro</button></div>';
-  var W=cis(c).filter(function(z){return Number(z.weight)>0;}).sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0;}).slice(-8),wt;
-  if(W.length){var lw=W[W.length-1],pv=W.length>1?W[W.length-2]:null,df=pv?Math.round((Number(lw.weight)-Number(pv.weight))*10)/10:null,pl=df==null?'':'<span class="n" style="height:30px;padding:0 12px;border-radius:20px;background:#22262b;font-size:15px;font-weight:700;display:flex;align-items:center;white-space:nowrap">'+(df>0?'↑ ':df<0?'↓ ':'= ')+v109Fmt(Math.abs(df))+' kg</span>',ch='';
-    if(W.length>1){var v=W.map(function(z){return Number(z.weight);}),mn=Math.min.apply(null,v),mx=Math.max.apply(null,v),pts=v.map(function(y,i){return [Math.round(8+i*(310/(v.length-1))),Math.round(54-((y-mn)/((mx-mn)||1))*40)];});ch='<svg viewBox="0 0 326 64" width="100%" height="64" style="display:block;margin-top:10px" preserveAspectRatio="none"><polyline points="'+pts.map(function(p){return p.join(',');}).join(' ')+'" fill="none" stroke="#8b9096" stroke-width="1.5" stroke-linejoin="round"></polyline><line x1="'+pts[pts.length-2][0]+'" y1="'+pts[pts.length-2][1]+'" x2="'+pts[pts.length-1][0]+'" y2="'+pts[pts.length-1][1]+'" stroke="#f2f3f1" stroke-width="2.5" stroke-linecap="round"></line><circle cx="'+pts[pts.length-1][0]+'" cy="'+pts[pts.length-1][1]+'" r="5" fill="#f2f3f1"></circle></svg>';}
-    var old=(new Date(tdy+'T12:00:00')-new Date(lw.date+'T12:00:00'))/864e5>7;
-    wt='<button data-a="tab" data-v="progress" style="margin-top:14px;width:100%;text-align:left;background:transparent;border:1px solid #26292e;border-radius:16px;padding:14px 16px;color:inherit;font:inherit"><span style="display:flex;justify-content:space-between;align-items:center"><span style="font-size:11px;letter-spacing:.1em;color:#8b9096;font-weight:700">CÂN NẶNG</span><span style="font-size:12px;color:'+(old?'#ff3d8b':'#8b9096')+'">'+(pv?dm(pv.date)+' → ':'')+dm(lw.date)+'</span></span><span style="display:flex;align-items:flex-end;justify-content:space-between;margin-top:4px"><span style="display:flex;align-items:baseline;gap:6px"><b class="n" style="font-size:36px;line-height:1">'+f1(lw.weight)+'</b><span style="color:#8b9096;font-size:14px">kg</span></span>'+pl+'</span>'+ch+'</button>';
-  }else wt='<div style="margin-top:14px;border:1px solid #26292e;border-radius:16px;padding:14px 16px"><div style="font-size:11px;letter-spacing:.1em;color:#8b9096;font-weight:700">CÂN NẶNG</div><div class="m" style="margin-top:6px">Chưa có lần log nào.</div><button class="gb w" style="height:44px;margin-top:10px" data-a="ciAdd">Log cân nặng</button></div>';
-  wt+=tt38Target(c,W);
-  var p=c.profile,ps=[g(p.goal),p.weight?p.weight+' kg':''].filter(Boolean).join(' · ');
-  return hero+meal+wt+c183mus(c)+'<div style="height:6px"></div>'+attn(c)+'<button class="row c76pr" data-a="c76prof"><span class="grow"><b class="t">Hồ sơ &amp; ghi chú</b></span><span class="m c76ps">'+E(ps)+'</span>'+I('chevron-right',16)+'</button>';
+  var dl=new Date(),day='Hôm nay, '+SD[(dl.getDay()+6)%7]+' '+dm(tdy),title,sub,list=[],cta='',sec='';
+  var er=function(nm,v){return '<div class="k56e"><span>'+E(nm)+'</span><small>'+v+'</small></div>';};
+  if(w){var ds=wSets(w),wd=String(w.date||w.startedAt||'').slice(0,10);if(wd&&wd!==tdy)day='Đang ghi dở từ '+dm(wd);title=w.title||'Buổi tập';sub='Đã ghi '+ds[0]+'/'+ds[1]+' set';
+    list=(w.exercises||[]).map(function(e){return er(e.name,(e.sets||[]).filter(okSet).length+'/'+(e.sets||[]).length+' set');});cta='<button class="k56cta" data-a="resume">Tiếp tục</button>';}
+  else if(ex.length){var ts=ex.reduce(function(a,e){return a+(Number(e.sets)||0);},0);title=plan.name||td;list=ex.map(function(e){return er(e.name,(Number(e.sets)||0)+' × '+E(e.reps||'8-12'));});
+    if(doneToday){sub=ts+' set, đã xong';cta='<button class="k56sb" data-a="start" data-v="'+E(td)+'">Kèm thêm buổi</button>';}
+    else{sub=ts+' set, chưa tập';cta='<button class="k56cta" data-a="start" data-v="'+E(td)+'">Bắt đầu</button>';sec='<button class="k56tx c" data-a="tt39after" data-v="'+E(td)+'">Ghi lại sau buổi</button>';}}
+  else{title='Ngày nghỉ';sub='Không có bài trong lịch hôm nay';sec='<button class="k56tx c" data-a="tab" data-v="program">Mở lịch tập</button>';}
+  var more=list.length>6?'<div class="k56e m"><span>Thêm '+(list.length-6)+' bài</span></div>':'';
+  var card='<section class="k56c"><div class="k56d">'+day+'</div><h2>'+E(title)+'</h2><div class="k56s">'+sub+'</div>'+(list.length?'<div class="k56ex">'+list.slice(0,6).join('')+more+'</div>':'')+(cta?'<div class="k56ct">'+cta+'</div>':'')+sec+'</section>';
+  var nu='<h3 class="k56lab">Dinh dưỡng hôm nay</h3>';
+  if(T&&T.kcal){var over=sm.k>T.kcal*1.1;nu+='<button class="k56b" data-a="tab" data-v="meal"><span class="k56t"><span><b class="k56n">'+fmtN(sm.k)+'</b><span class="k56u"> / '+fmtN(T.kcal)+' kcal</span></span>'+k56Chev()+'</span>'+k56Bar(sm.k/T.kcal,over)+(over?'<span class="k56w">Dư '+fmtN(sm.k-T.kcal)+' kcal</span>':'')
+    +'<span class="k56m">'+[['Đạm',sm.p,T.p],['Tinh bột',sm.c,T.c],['Béo',sm.f,T.f]].map(function(z){return '<span><span class="k56l">'+z[0]+' </span>'+Math.round(z[1])+'/'+(z[2]!=null?z[2]:'–')+'</span>';}).join('')+'</span></button>';}
+  else nu+=k56Row('tdee','','Chưa đặt mục tiêu','Đặt TDEE');
+  var A=cis(c).filter(function(z){return Number(z.weight)>0&&z.date;}).sort(function(a,b){return a.date<b.date?-1:a.date>b.date?1:0;}),wt='<h3 class="k56lab">Cân nặng</h3>',tw=Number(c.profile.targetWeight)||0;
+  if(A.length){var lw=A[A.length-1],pv=A.length>1?A[A.length-2]:null,df=pv?Math.round((Number(lw.weight)-Number(pv.weight))*10)/10:null,gap=Math.round((new Date(tdy+'T12:00:00')-new Date(String(lw.date).slice(0,10)+'T12:00:00'))/864e5);
+    var ln=df==null?'Lần cân đầu tiên':(df<0?'Giảm '+f1(-df)+' kg':df>0?'Tăng '+f1(df)+' kg':'Không đổi')+' so với '+dm(pv.date),bar='';
+    if(tw){var st=Number(A[0].weight),cu=Number(lw.weight),tot=st-tw,r=tot?(st-cu)/tot:(cu===tw?1:0),left=Math.round(Math.abs(cu-tw)*10)/10;ln+='. Đích '+f1(tw)+' kg, '+(left?'còn '+f1(left)+' kg':'đã tới đích');bar=k56Bar(r);}
+    wt+='<button class="k56b" data-a="tab" data-v="progress"><span class="k56t"><span><b class="k56n">'+f1(lw.weight)+'</b><span class="k56u"> kg, '+k56Rel(String(lw.date).slice(0,10))+'</span></span>'+k56Chev()+'</span><span class="k56sub">'+ln+'</span>'+bar+(gap>7?'<span class="k56w">'+gap+' ngày chưa cân</span>':'')+'</button>'
+      +'<div class="k56acts"><button class="k56tx" data-a="ciAdd">Ghi cân</button><button class="k56tx" data-a="tt38tw">'+(tw?'Sửa cân đích':'Đặt cân đích')+'</button></div>';}
+  else wt+=k56Row('ciAdd','','Chưa có lần cân nào','Ghi cân')+(tw?'':'<div class="k56acts"><button class="k56tx" data-a="tt38tw">Đặt cân đích</button></div>');
+  var at=tt40Flags(c).map(function(z){return '<button class="k56r" data-a="attn" data-v="'+E(z.a)+'"><span class="k56rt"><span class="k56w">Chú ý: '+E(z.t)+'</span><span>'+E(z.m)+'</span></span>'+k56Chev()+'</button>';}).join('');
+  var mu='<button class="k56r" data-a="k56mus" aria-expanded="'+k56Mus+'"><span class="k56rt"><span>Nhóm cơ tuần này</span></span><span class="k56v">'+(k56Mus?'Thu gọn':'Xem')+k56Chev(k56Mus)+'</span></button>'+(k56Mus?'<div class="k56mus">'+c183mus(c)+'</div>':'');
+  return '<div class="k56o">'+card+nu+wt+'<div class="k56sep"></div>'+at+mu+'</div>';
 }
 
 function c183mus(c){try{
@@ -21731,13 +21744,14 @@ function openTdee(c){if(!c)return;KS=k55TState(c,false);k55Draw();}
 function k55Add(){KS={step:'add',name:'',gender:'',age:'',height:'',weight:'',goal:'Muscle Gain',level:'Beginner',days:3,status:'active',note:'',gOpen:false};k55Draw();setTimeout(function(){var n=document.querySelector('#k55 .k55nm');if(n)try{n.focus();}catch(_){}},80);}
 function k55Host(){var h=document.getElementById('k55');if(!h){h=document.createElement('div');h.id='k55';h.setAttribute('role','dialog');h.setAttribute('aria-modal','true');document.body.appendChild(h);h.addEventListener('click',k55Click);h.addEventListener('input',k55Input);}return h;}
 function k55Shut(){var h=document.getElementById('k55');if(h)h.remove();KS=null;document.documentElement.classList.remove('k55-on');}
-function k55Draw(keep){var h=k55Host(),sc=h.querySelector('.k55sc'),y=sc?sc.scrollTop:0;h.setAttribute('aria-label',KS.step==='add'?'Thêm khách':'TDEE và macro');h.innerHTML='<div class="k55pg">'+(KS.step==='add'?k55AddH():k55TdeeH())+'</div>';document.documentElement.classList.add('k55-on');if(keep){var s2=h.querySelector('.k55sc');if(s2)s2.scrollTop=y;}}
+function k55Draw(keep){var h=k55Host(),sc=h.querySelector('.k55sc'),y=sc?sc.scrollTop:0;h.setAttribute('aria-label',{add:'Thêm khách',edit:'Sửa hồ sơ',prof:'Hồ sơ khách'}[KS.step]||'TDEE và macro');h.innerHTML='<div class="k55pg">'+(KS.step==='add'||KS.step==='edit'?k55AddH():KS.step==='prof'?k56ProfH():k55TdeeH())+'</div>';document.documentElement.classList.add('k55-on');if(keep){var s2=h.querySelector('.k55sc');if(s2)s2.scrollTop=y;}}
 function k55Hd(t,sub){return '<div class="k55hd"><h2>'+t+(sub?' <span>'+sub+'</span>':'')+'</h2><button type="button" class="k55x" data-k="close" aria-label="Đóng">'+I('x',22)+'</button></div>';}
 function k55Rw(l,r){return '<div class="k55rw"><span class="k55lb">'+l+'</span>'+r+'</div>';}
 function k55Num(f,l,u,dec){return k55Rw('<label for="k55_'+f+'">'+l+'</label>','<span class="k55nv"><input id="k55_'+f+'" class="k55in" data-kf="'+f+'" inputmode="'+(dec?'decimal':'numeric')+'" autocomplete="off" value="'+E(KS[f])+'"><span class="k55u">'+(u||'')+'</span></span>');}
 function k55Pick(f,l,o){return k55Rw(l,'<span class="k55ps" role="group" aria-label="'+l+'">'+o.map(function(x){var on=String(KS[f])===String(x[0]);return '<button type="button" class="k55p'+(on?' on':'')+'" aria-pressed="'+on+'" data-k="set" data-f="'+f+'" data-v="'+x[0]+'">'+x[1]+'</button>';}).join('')+'</span>');}
 function k55AddH(){var gl=Object.keys(GOAL);
-  return k55Hd('Thêm khách','1/2')+'<div class="k55sc">'
+  var ed=KS.step==='edit';
+  return (ed?k55Hd('Sửa hồ sơ',''):k55Hd('Thêm khách','1/2'))+'<div class="k55sc">'
    +'<input class="k55nm" data-kf="name" placeholder="Tên khách" aria-label="Tên khách" autocomplete="off" value="'+E(KS.name)+'">'
    +k55Pick('gender','Giới tính',[['male','Nam'],['female','Nữ']])+k55Num('age','Tuổi')+k55Num('height','Chiều cao','cm')+k55Num('weight','Cân nặng','kg',1)
    +'<div class="k55gap"></div>'
@@ -21745,7 +21759,7 @@ function k55AddH(){var gl=Object.keys(GOAL);
    +(KS.gOpen?'<div class="k55gl">'+gl.map(function(x){var on=KS.goal===x;return '<button type="button" class="k55opt'+(on?' on':'')+'" aria-pressed="'+on+'" data-k="set" data-f="goal" data-v="'+x+'"><span class="k55ck">'+(on?I('check',16):'')+'</span>'+E(g(x))+'</button>';}).join('')+'</div>':'')
    +k55Pick('level','Trình độ',[['Beginner','Mới'],['Intermediate','Vừa'],['Advanced','Cao']])+k55Num('days','Ngày tập mỗi tuần')+k55Pick('status','Trạng thái',[['active','Đang theo'],['paused','Tạm dừng']])
    +'<textarea class="k55tn" data-kf="note" rows="2" placeholder="Ghi chú: chấn thương, hạn chế..." aria-label="Ghi chú coach">'+E(KS.note)+'</textarea>'
-   +'</div><div class="k55ft"><button type="button" class="k55cta" data-k="next">Tiếp: TDEE</button></div>';}
+   +'</div><div class="k55ft"><button type="button" class="k55cta" data-k="'+(ed?'save':'next')+'">'+(ed?'Lưu':'Tiếp: TDEE')+'</button></div>';}
 function k55Top(r,M){if(!r)return '<span class="k55hint">Nhập tuổi, chiều cao, cân nặng để tính.</span>';return '<b class="k55big">'+M.kcal+'</b> <span>kcal mỗi ngày, TDEE '+r.tdee+'</span>'+(M.man?'<div class="k55man">Đã chỉnh tay đạm, tinh bột, béo. <button type="button" data-k="reset">Dùng lại số gợi ý</button></div>':'');}
 function k55Col(at,k,l,v,big,first){return '<label class="k55col'+(first?' f':'')+'"><input class="'+(big?'b':'')+'" '+at+'="'+k+'" inputmode="'+(at==='data-km'||k!=='weight'?'numeric':'decimal')+'" autocomplete="off" value="'+E(v)+'"><small>'+l+'</small></label>';}
 function k55TdeeH(){var c=v11ClientById(KS.cid),r=tCalc(KS),M=tMac(r,KS),mv=function(k){return M.man?KS['m'+k]:(r?M[k]:'');},ad=+KS.adj||0;
@@ -21763,9 +21777,12 @@ function k55Live(){var r=tCalc(KS),M=tMac(r,KS),t=document.getElementById('k55To
 function k55Input(e){var t=e.target;if(!KS||!t||!t.dataset)return;
   if(t.dataset.kf){var f=t.dataset.kf;KS[f]=f==='name'||f==='note'?t.value:String(t.value).replace(',','.');if(KS.step==='tdee')k55Live();return;}
   if(t.dataset.km){if(!KS.man){var r0=tCalc(KS);KS.mp=r0?r0.p:'';KS.mc=r0?r0.c:'';KS.mf=r0?r0.f:'';KS.man=true;}KS['m'+t.dataset.km]=t.value;k55Live();}}
-function k55Open(id){state.coach.activeClientId=id;state.coach.clientProfileTab='overview';pDay=null;mDate=null;hOpen=-1;save({cloudDirty:false});var c=cur();if(c){renderDetail(c);try{window.scrollTo(0,0);}catch(_){}}}
+function k55Open(id){k56Mus=false;state.coach.activeClientId=id;state.coach.clientProfileTab='overview';pDay=null;mDate=null;hOpen=-1;save({cloudDirty:false});var c=cur();if(c){renderDetail(c);try{window.scrollTo(0,0);}catch(_){}}}
 function k55Click(e){var b=e.target.closest&&e.target.closest('#k55 [data-k]');if(!b||!KS)return;var k=b.dataset.k,v=b.dataset.v;
-  if(k==='close'){var after=KS.step==='tdee'&&KS.add?KS.cid:'';k55Shut();if(after)k55Open(after);return;}
+  if(k==='close'){if(KS.step==='edit'){KS={step:'prof',cid:KS.cid};return k55Draw();}var after=KS.step==='tdee'&&KS.add?KS.cid:'';k55Shut();if(after)k55Open(after);return;}
+  if(k==='edit'){return k56Edit(v11ClientById(KS.cid));}
+  if(k==='save'){return k56Save();}
+  if(k==='del'){k55Shut();return act('del');}
   if(k==='set'){var f=b.dataset.f;KS[f]=f==='life'?Number(v):v;if(f==='goal')KS.gOpen=false;return k55Draw(true);}
   if(k==='gOpen'){KS.gOpen=!KS.gOpen;return k55Draw(true);}
   if(k==='goal'){if(KS.goal!==v){KS.goal=v;KS.adj=tAdj()[v];}return k55Draw(true);}
@@ -21776,6 +21793,18 @@ function k55Click(e){var b=e.target.closest&&e.target.closest('#k55 [data-k]');i
     state.clients.unshift(c2);state.coach.activeClientId=c2.id;state.coach.clientProfileTab='overview';save();toast('Đã thêm khách');KS=k55TState(c2,true);return k55Draw();}
   if(k==='apply'){var c=v11ClientById(KS.cid);if(!c){k55Shut();return;}var r=tCalc(KS);if(!r){toast('Nhập tuổi, chiều cao, cân nặng');return;}var M=tMac(r,KS);if(M.man&&!(M.kcal>0)){toast('Nhập đạm, tinh bột, béo');return;}
     var add=KS.add;tSave(c,KS,r,M);k55Shut();if(add)k55Open(c.id);else{state.coach.activeClientId=c.id;renderDetail(c);}return toast('Đã đặt mục tiêu '+M.kcal+' kcal');}}
+/* 18.56 · Hồ sơ khách kiểu A: trang xem, bấm Sửa mở form giống Thêm khách, Xóa khách ở cuối (vẫn hỏi lại). */
+var K56LV={Beginner:'Mới',Intermediate:'Vừa',Advanced:'Cao'};
+function k56Prof(c){if(!c)return;KS={step:'prof',cid:c.id};k55Draw();}
+function k56Edit(c){if(!c)return;var p=c.profile;KS={step:'edit',cid:c.id,name:p.name||'',gender:p.gender||'',age:p.age||'',height:p.height||'',weight:p.weight||'',goal:GOAL[p.goal]?p.goal:'Muscle Gain',level:K56LV[p.level]?p.level:'Beginner',days:Number(p.trainingDays)||3,status:p.status==='paused'?'paused':'active',note:p.note||'',gOpen:false};k55Draw();}
+function k56ProfH(){var c=v11ClientById(KS.cid);if(!c)return '';var p=c.profile,kv=function(l,v){return '<div class="k55rw"><span class="k55lb">'+l+'</span><span class="k56pv">'+(v===''||v==null?'–':v)+'</span></div>';};
+  return '<div class="k55hd k56ph"><button type="button" class="k55x" data-k="close" aria-label="Về tổng quan khách">'+I('chevron-left',22)+'</button><h2 class="k56pt">Hồ sơ<small>'+E(p.name)+'</small></h2><button type="button" class="k56ed" data-k="edit">Sửa</button></div><div class="k55sc">'
+   +kv('Mục tiêu',E(g(p.goal)))+kv('Trình độ',K56LV[p.level]||E(p.level||''))+kv('Giới tính',p.gender==='male'?'Nam':p.gender==='female'?'Nữ':'')+kv('Tuổi',E(p.age))+kv('Chiều cao',p.height?E(p.height)+' cm':'')+kv('Cân nặng',p.weight?E(f1(p.weight))+' kg':'')+kv('Ngày tập mỗi tuần',Number(p.trainingDays)||3)+kv('Trạng thái',p.status==='paused'?'Tạm dừng':'Đang theo')
+   +'<div class="k55sec">Ghi chú coach</div><div class="k56nt'+(p.note?'':' m')+'">'+E(p.note||'Chưa có ghi chú.')+'</div>'
+   +'<div class="k55sec">Khách</div><button type="button" class="k55rw k56del" data-k="del">Xóa khách</button></div>';}
+function k56Save(){var c=v11ClientById(KS.cid);if(!c){k55Shut();return;}var nm=String(KS.name||'').trim();if(!nm){toast('Nhập tên khách');var ni=document.querySelector('#k55 .k55nm');if(ni)ni.focus();return;}
+  Object.assign(c.profile,{name:nm,gender:KS.gender,age:KS.age,goal:KS.goal,level:KS.level,trainingDays:Math.max(1,Math.min(7,Math.round(+KS.days)||3)),height:KS.height,weight:KS.weight,status:KS.status,note:KS.note});
+  save();toast('Đã lưu hồ sơ');renderDetail(c);KS={step:'prof',cid:c.id};k55Draw();}
 document.addEventListener('keydown',function(e){if(e.key==='Escape'&&KS){var x=document.querySelector('#k55 [data-k="close"]');if(x)x.click();}});
 
 /* ---------- Sự kiện ---------- */
@@ -21784,8 +21813,9 @@ function act(a,v,el){
   switch(a){
   case 'c76srch':srchOpen=!srchOpen;if(!srchOpen)state.coach.clientSearch='';return renderList();
   case 'c76log':{state.coach.activeClientId=v;var cl=cur();if(!cl)return;logEx=0;rest=null;window.scrollTo(0,0);if(cl.currentWorkout){state.coach.clientProfileTab='workout';save({cloudDirty:false});return renderLog(cl);}return v11StartClientWorkout(cl,dayFromDate(new Date()));}
-  case 'c76prof':sheet={type:'prof'};return drawSheet();
-  case 'c76edit':sheet=null;drawSheet();return c&&v11OpenClientEditor(c.id);
+  case 'c76prof':return k56Prof(c);
+  case 'k56mus':k56Mus=!k56Mus;return renderDetail(c);
+  case 'c76edit':sheet=null;drawSheet();return k56Edit(c);
   case 'c76del':sheet=null;drawSheet();return act('del');
   case 'c76more':sheet={type:'pmore'};return drawSheet();
   case 'c76tpl':{var tv=(document.getElementById('c45Tpl')||{}).value;if(!tv){toast('Chọn template trước');return;}sheet=null;drawSheet();return assignTpl(c,tv);}
@@ -21795,9 +21825,9 @@ function act(a,v,el){
   case 'c76noteSave':{var tx=document.getElementById('c76Note'),n4=nut(c),d4=n4.logs[mDate]||(n4.logs[mDate]={items:[],note:''});d4.note=tx?tx.value:'';save();sheet=null;return renderDetail(c);}
   case 'add':return k55Add();
   case 'flt':state.coach.clientFilter=v;save({cloudDirty:false});return renderList();
-  case 'open':state.coach.activeClientId=v;state.coach.clientProfileTab='overview';pDay=null;mDate=null;hOpen=-1;save({cloudDirty:false});c=cur();if(c){renderDetail(c);window.scrollTo(0,0);}return;
+  case 'open':k56Mus=false;state.coach.activeClientId=v;state.coach.clientProfileTab='overview';pDay=null;mDate=null;hOpen=-1;save({cloudDirty:false});c=cur();if(c){renderDetail(c);window.scrollTo(0,0);}return;
   case 'back':state.coach.clientProfileTab='overview';return renderList();
-  case 'edit':return c&&v11OpenClientEditor(c.id);
+  case 'edit':return k56Edit(c);
   case 'tab':state.coach.clientProfileTab=v;hOpen=-1;save({cloudDirty:false});renderDetail(c);return;
   case 'tt38tw':if(c)tt38TwSheet(c);return;
   case 'tt39after':logEx=0;rest=null;tt39Next='after';return v11StartClientWorkout(c,v);
@@ -29642,20 +29672,20 @@ var NEW={'page-dashboard':'#page-dashboard>.v1631-dash>.h53','page-schedule':'#p
 function isNew(){
   if(!mq.matches)return false;
   var au=document.getElementById('authGate');if(au&&au.getClientRects().length)return false; /* màn đăng nhập vẫn theo cách cũ */
-  if(document.querySelector('#m116MobileHeader [data-m116-mode="coach"].active'))return !!document.querySelector('#page-coach.active .c45 .k55l')&&!document.querySelector('#page-coach .v11-modal'); /* 18.55: màn Khách có màu sáng riêng */
+  if(document.querySelector('#m116MobileHeader [data-m116-mode="coach"].active'))return !!document.querySelector('#page-coach.active .c45 :is(.k55l,.k56o)')&&!document.querySelector('#page-coach .v11-modal'); /* 18.55: màn Khách có màu sáng riêng */
   var p=document.querySelector('.page.active');if(!p||!NEW[p.id])return false;
   if(p.id==='page-nutrition'&&!H.classList.contains('tt46-on'))return false;
   return !!document.querySelector(NEW[p.id]);
 }
 /* Bảng nổi nằm ngoài #appShell: nếu khung ngoài không cố định thì đảo màu ở lớp con cố định, để vị trí không bị lệch. */
 function tag(){
-  for(var i=0,B=document.body.children;i<B.length;i++){var e=B[i];if(e.id==='appShell'||e.id==='confirmModal'||e.id==='k55'||/^(SCRIPT|STYLE|LINK|TEMPLATE)$/.test(e.tagName)){continue;}
+  for(var i=0,B=document.body.children;i<B.length;i++){var e=B[i];if(e.id==='appShell'||e.id==='confirmModal'||e.id==='k55'||e.id==='tt38Nav'||/^(SCRIPT|STYLE|LINK|TEMPLATE)$/.test(e.tagName)){continue;}
     var fx=getComputedStyle(e).position==='fixed';
     if(e.hasAttribute('data-inv53')!==fx)e.toggleAttribute('data-inv53',fx);
     if(e.hasAttribute('data-inv53c')===fx)e.toggleAttribute('data-inv53c',!fx);}
 }
 function set(c,v){if(H.classList.contains(c)!==v)H.classList.toggle(c,v);}
-function run(){q=0;if(!document.body)return;var n=isNew(),l=n&&H.classList.contains('tt-light');if(l)tag();set('tt53',n);set('tt53l',l);set('tt55c',n&&!!document.querySelector('#page-coach.active .k55l'));}
+function run(){q=0;if(!document.body)return;var n=isNew(),l=n&&H.classList.contains('tt-light');if(l)tag();set('tt53',n);set('tt53l',l);set('tt55c',n&&!!document.querySelector('#page-coach.active :is(.k55l,.k56o)'));}
 function now(){try{run();}catch(e){console.warn('tt1853',e);}}
 function start(){
   now();
@@ -29797,4 +29827,71 @@ html body #k55#k55 .k55st{width:44px!important;height:44px!important;margin:0!im
 html body #k55#k55 .k55sv{min-width:56px!important;text-align:center!important;font-size:16px!important;font-weight:600!important;color:var(--k-ink)!important}
 }
 @media(min-width:761px){#k55{display:none!important}}
+</style>
+<style id="tt1856-coach">
+/* 18.56 · Tổng quan khách kiểu A, đầu trang hồ sơ khách, trang Hồ sơ. Chỉ điện thoại. */
+@media(max-width:760px){
+html.tt55c body #appShell#appShell #page-coach#page-coach .c45 .k56hd{background:var(--k-bg)!important}
+html body #page-coach#page-coach .c45 .k56hd{display:flex!important;align-items:center!important;gap:4px!important;margin:0 -8px 8px -12px!important;padding:4px 0 0!important;font-family:Inter,TT30Inter,system-ui,sans-serif!important;color:var(--k-ink)!important}
+html body #page-coach#page-coach .c45 .k56hd button{background:transparent!important;border:0!important;margin:0!important;font-family:inherit!important;-webkit-tap-highlight-color:transparent}
+html body #page-coach#page-coach .c45 .k56bk{width:44px!important;height:44px!important;padding:0!important;display:grid!important;place-items:center!important;color:var(--k-ink)!important}
+html body #page-coach#page-coach .c45 .k56id{flex:1 1 auto!important;min-width:0!important;display:flex!important;flex-direction:column!important}
+html body #page-coach#page-coach .c45 .k56id b{font-size:18px!important;line-height:24px!important;font-weight:600!important;color:var(--k-ink)!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+html body #page-coach#page-coach .c45 .k56id span{font-size:12px!important;line-height:16px!important;font-weight:500!important;color:var(--k-sub)!important}
+html body #page-coach#page-coach .c45 .k56pf{height:44px!important;padding:0 8px!important;font-size:14px!important;font-weight:500!important;color:var(--k-sub)!important}
+
+html body #page-coach#page-coach .c45 .k56o{font-family:Inter,TT30Inter,system-ui,sans-serif!important;font-variant-numeric:tabular-nums!important;color:var(--k-ink)!important;padding-bottom:16px!important}
+html body #page-coach#page-coach .c45 .k56o button:where(:not([data-c186])){font-family:inherit!important;-webkit-tap-highlight-color:transparent;margin:0!important;border-radius:0!important;background:transparent!important;color:var(--k-ink)!important;text-align:left!important}
+html body #page-coach#page-coach .c45 .k56o button:where(:not([data-c186])):focus-visible{outline:2px solid var(--k-acc)!important;outline-offset:2px!important}
+html body #page-coach#page-coach .c45 .k56c{background:var(--k-card)!important;border:0!important;border-radius:16px!important;padding:16px!important;box-shadow:none!important}
+html body #page-coach#page-coach .c45 .k56d{font-size:12px!important;line-height:16px!important;font-weight:500!important;color:var(--k-sub)!important}
+html body #page-coach#page-coach .c45 .k56c h2{margin:4px 0 0!important;font-size:28px!important;line-height:34px!important;font-weight:600!important;letter-spacing:0!important;color:var(--k-ink)!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+html body #page-coach#page-coach .c45 .k56s{font-size:14px!important;line-height:20px!important;color:var(--k-sub)!important}
+html body #page-coach#page-coach .c45 .k56ex{margin-top:8px!important}
+html body #page-coach#page-coach .c45 .k56e{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;min-height:40px!important;border-top:1px solid var(--k-line)!important;font-size:16px!important}
+html body #page-coach#page-coach .c45 .k56e span{min-width:0!important;overflow:hidden!important;text-overflow:ellipsis!important;white-space:nowrap!important}
+html body #page-coach#page-coach .c45 .k56e small,html body #page-coach#page-coach .c45 .k56e.m span{flex:none!important;font-size:14px!important;color:var(--k-sub)!important}
+html body #page-coach#page-coach .c45 .k56ct{margin-top:12px!important}
+html body #page-coach#page-coach .c45 .k56o .k56cta{width:100%!important;height:48px!important;padding:0!important;border:0!important;border-radius:999px!important;background:var(--k-cta)!important;color:var(--k-ctat)!important;font-size:16px!important;font-weight:600!important;text-align:center!important}
+html body #page-coach#page-coach .c45 .k56o .k56sb{width:100%!important;height:48px!important;padding:0!important;border:1px solid var(--k-line)!important;border-radius:999px!important;font-size:16px!important;font-weight:600!important;text-align:center!important}
+html body #page-coach#page-coach .c45 .k56o .k56tx{height:44px!important;padding:0!important;border:0!important;font-size:14px!important;font-weight:500!important}
+html body #page-coach#page-coach .c45 .k56o .k56tx.c{display:block!important;width:100%!important;margin-bottom:-8px!important;text-align:center!important}
+html body #page-coach#page-coach .c45 .k56lab{margin:24px 0 0!important;padding:0 0 4px!important;font-size:14px!important;line-height:20px!important;font-weight:500!important;color:var(--k-sub)!important;letter-spacing:0!important;text-transform:none!important}
+html body #page-coach#page-coach .c45 .k56o .k56b{display:block!important;width:100%!important;padding:4px 0 12px!important;border:0!important;border-bottom:1px solid var(--k-line)!important}
+html body #page-coach#page-coach .c45 .k56t{display:flex!important;align-items:baseline!important;justify-content:space-between!important}
+html body #page-coach#page-coach .c45 .k56n{font-size:28px!important;line-height:34px!important;font-weight:500!important;color:var(--k-ink)!important}
+html body #page-coach#page-coach .c45 .k56u,html body #page-coach#page-coach .c45 .k56sub,html body #page-coach#page-coach .c45 .k56l{font-size:14px!important;line-height:20px!important;font-weight:400!important;color:var(--k-sub)!important}
+html body #page-coach#page-coach .c45 .k56sub{display:block!important;margin-top:4px!important}
+html body #page-coach#page-coach .c45 .k56bar{display:block!important;height:4px!important;margin-top:8px!important;border-radius:2px!important;background:var(--k-line)!important;overflow:hidden!important}
+html body #page-coach#page-coach .c45 .k56bar i{display:block!important;height:100%!important;border-radius:2px!important;background:var(--k-acc)!important}
+html body #page-coach#page-coach .c45 .k56bar.bad i{background:var(--k-err)!important}
+html body #page-coach#page-coach .c45 .k56w{display:block!important;font-size:14px!important;line-height:20px!important;color:var(--k-err)!important}
+html body #page-coach#page-coach .c45 .k56b .k56w{margin-top:4px!important}
+html body #page-coach#page-coach .c45 .k56m{display:grid!important;grid-template-columns:repeat(3,minmax(0,1fr))!important;margin-top:12px!important;font-size:14px!important;line-height:20px!important;color:var(--k-ink)!important}
+html body #page-coach#page-coach .c45 .k56acts{display:flex!important;gap:24px!important}
+html body #page-coach#page-coach .c45 .k56sep{height:16px!important}
+html body #page-coach#page-coach .c45 .k56o .k56r{display:flex!important;align-items:center!important;justify-content:space-between!important;gap:12px!important;width:100%!important;min-height:56px!important;padding:8px 0!important;border:0!important;border-bottom:1px solid var(--k-line)!important}
+html body #page-coach#page-coach .c45 .k56sep+.k56r{border-top:1px solid var(--k-line)!important}
+html body #page-coach#page-coach .c45 .k56rt{display:flex!important;flex-direction:column!important;min-width:0!important;font-size:16px!important;line-height:22px!important}
+html body #page-coach#page-coach .c45 .k56rt small{font-size:14px!important;line-height:20px!important;color:var(--k-sub)!important}
+html body #page-coach#page-coach .c45 .k56rt .k56w{display:block!important}
+html body #page-coach#page-coach .c45 .k56v{display:flex!important;align-items:center!important;gap:4px!important;flex:none!important;font-size:14px!important;color:var(--k-sub)!important;white-space:nowrap!important}
+html body #page-coach#page-coach .c45 .k56ch{display:inline-grid!important;place-items:center!important;color:var(--k-sub)!important}
+html body #page-coach#page-coach .c45 .k56mus>div{margin-top:12px!important}
+html body #page-coach#page-coach .c45 .k56mus [data-c186]{height:34px!important;min-height:34px!important;min-width:104px!important;padding:0!important;border-radius:17px!important}
+html body #page-coach#page-coach .c45 .k56mus>div>div:first-child{display:none!important}
+html.tt55c body #page-coach#page-coach .c45 .k56mus [data-c186]{background:var(--k-card)!important;border-color:var(--k-line)!important}
+html.tt55c body #page-coach#page-coach .c45 .k56mus [data-c186] span:first-child{color:var(--k-ink)!important}
+html.tt55c body #page-coach#page-coach .c45 .k56mus [data-c186] span+span{color:var(--k-sub)!important}
+
+/* Trang Hồ sơ */
+html body #k55#k55 .k56ph{padding-left:4px!important}
+html body #k55#k55 .k56pt{flex:1 1 auto!important;min-width:0!important;display:flex!important;flex-direction:column!important}
+html body #k55#k55 .k56pt small{font-size:12px!important;line-height:16px!important;font-weight:500!important;color:var(--k-sub)!important}
+html body #k55#k55 .k56ed{height:44px!important;padding:0 12px!important;border:0!important;background:transparent!important;font-size:16px!important;font-weight:500!important;color:var(--k-ink)!important}
+html body #k55#k55 .k56pv{font-size:16px!important;font-weight:500!important;color:var(--k-ink)!important;text-align:right!important}
+html body #k55#k55 .k56nt{padding:4px 0 12px!important;border-bottom:1px solid var(--k-line)!important;font-size:16px!important;line-height:24px!important;color:var(--k-ink)!important;white-space:pre-wrap!important}
+html body #k55#k55 .k56nt.m{color:var(--k-sub)!important}
+html body #k55#k55 .k56del{color:var(--k-err)!important}
+}
 </style>

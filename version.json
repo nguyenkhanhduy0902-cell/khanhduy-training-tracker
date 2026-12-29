@@ -1,7 +1,7 @@
 {
- "latest": "18.55",
+ "latest": "18.56",
  "minRequired": "",
  "maintenance": false,
  "maintenanceMessage": "",
- "notes": "18.55: Coach gọn hơn: thanh dưới phẳng, danh sách Khách mới có nút Bắt đầu, màn Thêm khách và TDEE mới, chỉnh % dư hoặc thiếu calo riêng từng khách. Thoát buổi kèm chưa ghi gì thì không giữ buổi dở."
+ "notes": "18.56: Coach: màn Tổng quan khách và Hồ sơ khách mới, gọn hơn, nút Bắt đầu nằm trong thẻ buổi hôm nay."
 }
