@@ -4819,7 +4819,7 @@ body.auth-locked #appShell[data-tt-master-ui]{display:none}
   <div class="toast" id="toast"></div>
 
   <script>
-    const APP_VERSION = '18.53';
+    const APP_VERSION = '18.54';
     // V11.1.1 Desktop Stability: core scope is intentionally global so legacy patch layers can extend the same runtime.
     const STORAGE_KEY = 'gymTrackerV1';
     const CLOUD_KEY = 'gymTrackerCloudV1';
@@ -24508,10 +24508,11 @@ html body :is(#tt46#tt46#tt46,#tt46ov#tt46ov#tt46ov) button.lk{display:inline-fl
 html body :is(#tt46#tt46#tt46,#tt46ov#tt46ov#tt46ov) button.lk.big{justify-content:center;margin-top:6px}
 html body :is(#tt46#tt46#tt46,#tt46ov#tt46ov#tt46ov) button.lk:disabled{opacity:.4}
 html body :is(#tt46#tt46#tt46,#tt46ov#tt46ov#tt46ov) .mut{font-size:13px;color:#92978e}
-html body #appShell #tt46#tt46#tt46 .tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#17191c;border-radius:14px;overflow:hidden}
-html body #appShell #tt46#tt46#tt46 .tabs button{height:46px;text-align:center;font-size:13px;font-weight:600;color:#92978e;border-bottom:2px solid transparent}
-html body #appShell #tt46#tt46#tt46 .tabs button.on{color:#f2f3f1;border-color:#c6ff3d}
-html body #appShell #tt46#tt46#tt46 .pg{padding:14px 6px 0}
+/* 18.54 · T1: chữ + gạch chân, dùng chung cho cả 4 tab */
+html body #appShell #tt46#tt46#tt46 .tabs{display:flex;justify-content:space-between;margin:0 0 16px;border-bottom:1px solid var(--a-line)}
+html body #appShell #tt46#tt46#tt46 .tabs button{display:flex;align-items:center;justify-content:center;min-width:44px;height:44px;margin-bottom:-1px;font-size:14px;font-weight:500;white-space:nowrap;color:var(--a-sub);border-bottom:2px solid transparent}
+html body #appShell #tt46#tt46#tt46 .tabs button.on{color:var(--a-ink);font-weight:600;border-color:var(--a-oki)}
+html body #appShell #tt46#tt46#tt46 .pg{padding:0 6px}
 html body #appShell #tt46#tt46#tt46 .pg.log{padding:0}
 html body #appShell #tt46#tt46#tt46 .wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));margin:6px 8px 0}
 html body #appShell #tt46#tt46#tt46 .wk button{height:44px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;font-size:12px;color:#92978e}
@@ -24625,7 +24626,7 @@ html body #tt46ov#tt46ov#tt46ov#tt46ov .w .g3 button{height:52px;border:1px soli
 html body #tt46ov#tt46ov#tt46ov#tt46ov .ml{display:flex;gap:8px;margin-top:8px}html body #tt46ov#tt46ov#tt46ov#tt46ov .ml input{flex:1;height:50px;border:1px solid;--ic:#2a2d31;--ib:#0c0d0f;border-radius:12px;padding:0 14px;font-size:16px}html body #tt46ov#tt46ov#tt46ov#tt46ov .go{width:96px;text-align:center;border-radius:12px;background:#4db8ff;color:#06121c;font-weight:700}
 html body #tt46ov#tt46ov#tt46ov#tt46ov .ft{display:flex;justify-content:space-between;align-items:center;margin-top:6px;font-size:13px;color:#92978e}html body #tt46ov#tt46ov#tt46ov#tt46ov .ft .lk{font-size:13px}html body #tt46ov#tt46ov#tt46ov#tt46ov .ft input{width:52px;height:44px;text-align:right;font-size:16px;--ix:#4db8ff}
 #tt46note{position:fixed;left:16px;right:16px;bottom:calc(98px + env(safe-area-inset-bottom,0px));z-index:9200;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:12px;background:#f2f3f1;color:#0c0d0f;font:500 14px/1.4 Inter,Archivo,system-ui,sans-serif;box-shadow:0 8px 24px rgba(0,0,0,.5);opacity:0;transform:translateY(8px);pointer-events:none;transition:opacity .2s,transform .2s}
-#tt46note.hi{bottom:calc(152px + env(safe-area-inset-bottom,0px))}#tt46note.on{opacity:1;transform:none}#tt46note.on button{pointer-events:auto}#tt46note button{flex:none;min-height:32px;padding:0 4px;border:0;background:none;color:#0c0d0f;font:700 14px/1 inherit;font-family:inherit;text-decoration:underline}
+#tt46note.hi{bottom:calc(76px + env(safe-area-inset-bottom,0px))}#tt46note.on{opacity:1;transform:none}#tt46note.on button{pointer-events:auto}#tt46note button{flex:none;min-height:32px;padding:0 4px;border:0;background:none;color:#0c0d0f;font:700 14px/1 inherit;font-family:inherit;text-decoration:underline}
 /* 18.49 · Home ít thẻ */
 html body #appShell #page-dashboard#page-dashboard#page-dashboard .t27-d i{width:auto;height:24px;background:none!important;border:0!important;box-shadow:none!important;border-radius:0;font-size:17px}
 html body #appShell #page-dashboard#page-dashboard#page-dashboard .t27-d{position:relative;gap:3px;padding:4px 0 9px}
@@ -24723,6 +24724,11 @@ function solve(T,F){
  a=r5(a);o=r5(o);if(a&&a<20)a=0;
  c=r5((T.c-(P?a*P.carb:0)/100-(O?o*O.carb:0)/100)/C.carb*100);if(c&&c<20)c=0;
  return [['p',P,a],['c',C,c],['f',O,o]].filter(x=>x[1]&&x[2]>0).map(x=>item(x[1],x[2],x[0]));}
+/* 18.54 · Số gam từng món theo P C F của bữa, đã trừ phần chất lẫn trong các món kia. off[k]: bỏ chất đó khỏi bữa. */
+function byMacro(T,F,off){const n={p:'protein',c:'carb',f:'fat'},x={p:0,c:0,f:0};off=off||{};
+ const on=K3.filter(k=>!off[k]&&F[k]&&N(F[k][n[k]])>0&&N(T[k])>=3);
+ for(let t=0;t<80;t++)on.forEach(k=>{let r=N(T[k]);on.forEach(j=>{if(j!==k)r-=x[j]*N(F[j][n[k]])/100;});x[k]=Math.min(1500,Math.max(0,r/N(F[k][n[k]])*100));});
+ on.forEach(k=>{const v=N(F[k][n[k]])>=80?R(x[k]):R(x[k]/5)*5;x[k]=v<(N(F[k][n[k]])>=80?1:5)?0:v;});return x;}
 function item(f,g,key){const r=v=>R(N(v)*g/10)/10;return {key:key||'',id:f.id,n:f.short||f.name,g:g,k:R(N(f.kcal)*g/100),p:r(f.protein),c:r(f.carb),f:r(f.fat)};}
 const sum=a=>a.reduce((t,m)=>({k:t.k+N(m.k),p:t.p+N(m.p),c:t.c+N(m.c),f:t.f+N(m.f)}),{k:0,p:0,c:0,f:0});
 /* x: {G:{k,p,c,f} mục tiêu gốc, D: mục tiêu hôm nay đã bù tuần, n, lock, eaten:[{slot,k,p,c,f}], foods:(slot,need)=>({p,c,f})} */
@@ -24752,11 +24758,11 @@ function planDay(x){
  const willSnack=!full&&(reserve+over>=SNACK),lc=(x.lock&&x.lock.c)||{};
  open.forEach((i,j)=>{const lastOne=j===open.length-1&&!willSnack&&(lc[i]===undefined||lc[i]===null);const T=fit({k:full?0:Math.max(0,K[i]+(lastOne?carry:0)),p:Math.min(base[i].p*CAP,base[i].p+dp),f:Math.min(base[i].f*CAP,base[i].f+df)});
   const items=full||T.k<40?[]:solve(T,x.foods(i,T)),s=sum(items);if(!full)carry+=K[i]-s.k;
-  gp+=s.p;gf+=s.f;gk+=s.k;out[i]={slot:i,items,full:!items.length,k:s.k,p:s.p,c:s.c,f:s.f};});
+  gp+=s.p;gf+=s.f;gk+=s.k;out[i]={slot:i,items,full:!items.length,k:s.k,p:s.p,c:s.c,f:s.f,t:{k:T.k,p:T.p,c:T.c,f:T.f}};});
  /* bữa phụ tối đa 600 kcal: dư nữa thì để bù calo tuần lo, không ép ăn hết trong hôm nay */
  let snack=null;const sk=full?0:reserve+over;
  if(sk>=SNACK&&(!snackDone||over>=SNACK)){const need=rem.k-gk,T=fit({k:Math.min(Math.max(SNACK,need),Math.max(600,reserve)),p:Math.max(0,rem.p-gp),f:Math.max(0,rem.f-gf)});
-  const items=solve(T,x.foods('x',T)),s=sum(items);if(items.length)snack={slot:'x',items,full:false,k:s.k,p:s.p,c:s.c,f:s.f};}
+  const items=solve(T,x.foods('x',T)),s=sum(items);if(items.length)snack={slot:'x',items,full:false,k:s.k,p:s.p,c:s.c,f:s.f,t:{k:T.k,p:T.p,c:T.c,f:T.f}};}
  return {split:sp,meals:out,open,snack,full,left:rem.k,changed:x.eaten.length>0&&(Math.abs(drift)>=50||Math.abs(driftP)>=8)};}
 /* ---------- kết luận tuần ---------- */
 const DAY=864e5,at=k=>Date.UTC(+k.slice(0,4),+k.slice(5,7)-1,+k.slice(8,10)),ago=(t,k)=>R((at(t)-at(k))/DAY);
@@ -24794,7 +24800,7 @@ function weekly(x){
  return Object.assign(r,{code:d>0?'up':'down',delta:d});}
 /* đổi kcal: giữ protein, chia phần chênh cho carb và fat theo tỉ lệ kcal đang có */
 function shift(t,d){const C=N(t.carb),F=N(t.fat),e=C*4+F*9;return {calories:R(N(t.calories)+d),protein:R(N(t.protein)),carb:e?Math.max(0,R(C+d*(C*4/e)/4)):R(C),fat:e?Math.max(0,R(F+d*(F*9/e)/9)):R(F)};}
-const api={split,gaps,freeze,scale,solve,item,sum,planDay,e1rm,strength,weekly,shift,ago,kc};
+const api={split,gaps,freeze,scale,solve,byMacro,item,sum,planDay,e1rm,strength,weekly,shift,ago,kc};
 if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.TT1848=Object.assign({version:'18.50'},api);
 })(typeof window!=='undefined'?window:globalThis);
 </script>
@@ -24864,23 +24870,53 @@ const waterRow=()=>'<div class="wat"><span>Nước</span><span><b>'+D2(waterOf()
 function dots(){const W=g(()=>T22().week(),null);if(!W)return '';return '<div class="wk">'+W.days.map(d=>'<button type="button" data-a="day" data-v="'+d.k+'"'+(d.past?'':' disabled')+' class="'+(d.today?'now':'')+(d.has&&!d.blank?' on':d.kcal?' lo':'')+'" aria-label="'+WD[d.d.getDay()]+' '+d.date+(d.past?(d.has?', '+d.kcal+' kcal, chạm để xem':', chưa ghi, chạm để ghi bù'):'')+'">'+d.name+'<i></i></button>').join('')+'</div>';}
 function eatenRow(q){const on=U.row===q.key;return '<div class="eat"><button type="button" class="hd" data-a="row" data-v="'+esc(q.key)+'" aria-expanded="'+on+'"><span><i>✓</i> <b>'+esc(q.name)+'</b> <small>đã ăn'+(q.time&&q.time!=='—'?' '+esc(q.time):'')+'</small></span><span><b class="k">'+VN(q.k)+'</b><em>'+(on?'⌃':'⌄')+'</em></span></button>'+(on?'<div class="bd"><p>'+q.rows.map(e=>esc(short({id:e.foodId,name:e.foodName||e.name}))+(e.manual?'':' '+R(num(e.grams))+' g')).join(', ')+'</p><small>'+mline(q)+'</small><div class="two">'+btn('editmeal','Sửa','ol',' data-v="'+esc(q.key)+'"')+btn('delmeal','Bỏ đã ăn','ol',' data-v="'+esc(q.key)+'"')+'</div></div>':'')+'</div>';}
 function sugList(P){if(!P)return [];const a=P.open.map(i=>P.meals[i]);if(P.snack)a.push(P.snack);return a;}
-/* 18.53 · Ghi món theo mockup đã chốt: cung calo to, mỗi bữa một thẻ tô nền theo trạng thái, bỏ dãy thứ (ghi bù ngày cũ nằm trong Lịch sử). */
-const arc53=(v,t,over)=>{const L=2*Math.PI*75,A=L*.75,p=t>0?Math.min(1,v/t):0;return '<svg viewBox="0 0 164 164" aria-hidden="true"><circle cx="82" cy="82" r="75" class="tr" stroke-dasharray="'+A.toFixed(1)+' '+L.toFixed(1)+'" transform="rotate(135 82 82)"/>'+(p>0?'<circle cx="82" cy="82" r="75" class="fi'+(over?' ov':'')+'" stroke-dasharray="'+(A*p).toFixed(1)+' '+L.toFixed(1)+'" transform="rotate(135 82 82)"/>':'')+'</svg>';};
+/* 18.54 · Ghi món kiểu dòng thời gian (C1). Bữa đã đổi món trong Thực đơn thì hiện món sẵn; bữa chưa đổi thì hiện đạm, tinh bột, béo và mở bảng gợi ý theo macro. */
 const li53=(n,g)=>'<div class="li53"><span>'+esc(n)+'</span><b>'+g+'</b></div>';
-function eat53(q){const on=U.row===q.key;return '<div class="m53 done"><button type="button" class="hd" data-a="row" data-v="'+esc(q.key)+'" aria-expanded="'+on+'"><span class="t"><b>'+esc(q.name)+'</b><em>✓ Đã ăn</em></span><span class="k"><b>'+VN(q.k)+'</b> kcal</span></button><button type="button" class="its" data-a="row" data-v="'+esc(q.key)+'" tabindex="-1" aria-hidden="true">'+q.rows.map(e=>li53(short({id:e.foodId,name:e.foodName||e.name}),e.manual?VN(e.calories)+' kcal':R(num(e.grams))+' g')).join('')+'</button>'
- +(on?'<div class="ex"><small>Đạm '+R(q.p)+' g · Tinh bột '+R(q.c)+' g · Béo '+R(q.f)+' g'+(q.time&&q.time!=='—'?' · lúc '+esc(q.time):'')+'</small><div class="two">'+btn('editmeal','Sửa','s2',' data-v="'+esc(q.key)+'"')+btn('delmeal','Bỏ đã ăn','s2',' data-v="'+esc(q.key)+'"')+'</div></div>':'')+'</div>';}
-function logHtml(){const D=dayGoal(),G=groups(today()),S=C.sum(G),P=dayPlan(),nw=isNew(),lab=P&&P.changed?'Ăn theo gợi ý mới':'Ăn theo gợi ý',left=D.k-S.k,wt=waterOf(),wg=waterGoal();
- let h='<div class="n53"><section class="cal53"><div class="arc">'+arc53(S.k,D.k,left<0&&!nw)+'<div><b class="'+(VN(nw?S.k:Math.abs(left)).length>4?'sm':'')+'">'+VN(nw?S.k:Math.abs(left))+'</b><small>'+(nw?'kcal đã ăn':left<0?'kcal vượt':'kcal còn lại')+'</small></div></div><div class="mac">'
-  +['p','c','f'].map(k=>'<button type="button" data-a="tip" data-v="'+k+'"'+(nw?' disabled':'')+' aria-label="'+MAC[k][0]+' '+R(S[k])+(nw?'':' trên '+D[k])+' g'+(nw?'':', chạm xem món gợi ý')+'"><small>'+MAC[k][0]+'</small><span><b>'+R(S[k])+'</b>'+(nw?' g':' / '+D[k]+' g')+'</span><u><i style="width:'+(D[k]>0?Math.min(100,S[k]/D[k]*100):0).toFixed(1)+'%"></i></u></button>').join('')+'</div></section>'
-  +'<div class="c53 wa53"><button type="button" class="wl" data-a="water" aria-label="Nước '+D2(wt/1000)+' trên '+D2(wg/1000)+' lít, chạm để sửa"><span>Nước <b>'+D2(wt/1000)+' / '+D2(wg/1000)+' L</b></span><u><i style="width:'+Math.min(100,wg?wt/wg*100:0).toFixed(1)+'%"></i></u></button>'+btn('w250','+ 250 ml','wp')+'</div>';
- h+=G.map(eat53).join('');
- sugList(P).forEach((m,j)=>{const nm=slotName(m.slot),shut=j>0&&U.peek!==m.slot,its=m.items||[];
-  if(shut)h+='<button type="button" class="m53 later" data-a="peek" data-v="'+m.slot+'" aria-expanded="false"><span class="t"><b>'+nm+'</b><small>'+(m.full?'Đã đủ calo hôm nay':esc(its.map(x=>x.n).join(', ')))+'</small></span><span class="k"><b>'+VN(m.k)+'</b> kcal ▾</span></button>';
-  else h+='<div class="m53 next'+(j>0?' pk':'')+'">'+(j>0?'<button type="button" class="hd" data-a="peek" data-v="'+m.slot+'" aria-expanded="true">':'<div class="hd">')+'<span class="t"><b>'+nm+'</b>'+(j>0?'':'<em>Tiếp theo</em>')+'</span><span class="k"><b>'+VN(m.k)+'</b> kcal'+(j>0?' ▴':'')+'</span>'+(j>0?'</button>':'</div>')
-   +(m.full?'<div class="its"><small>Đã đủ calo hôm nay</small></div>':'<div class="its">'+its.map(x=>li53(x.n,x.g+' g')).join('')+li53('Rau','tùy ý')+'</div><div class="two w">'+btn('eat',lab,'p2',' data-v="'+m.slot+'"')+btn('swap','Đổi món','s2',' data-v="'+m.slot+'"')+'</div>')+'</div>';});
+const hasPick=v=>{const p=g(()=>pn().mealPlan.pick[v],null);return !!p&&['p','c','f'].some(k=>p[k]&&byId(p[k]));};
+const kOf=m=>hasPick(m.slot)||!m.t?m.k:m.t.k;
+const nd54=(c,body)=>'<div class="nd '+c+'"><i class="dt" aria-hidden="true"></i><div class="bx">'+body+'</div></div>';
+const kc54=v=>'<span class="k"><b>'+VN(v)+'</b> kcal</span>';
+function eat54(q){const on=U.row===q.key,nm=e=>short({id:e.foodId,name:e.foodName||e.name}),tm=q.time&&q.time!=='—'?' '+esc(q.time):'';
+ return nd54('done','<button type="button" class="hd" data-a="row" data-v="'+esc(q.key)+'" aria-expanded="'+on+'"><span class="r"><span class="t"><b>'+esc(q.name)+'</b><em>✓ đã ăn'+tm+'</em></span>'+kc54(q.k)+'</span>'+(on?'':'<small>'+esc(q.rows.map(nm).join(', '))+'</small>')+'</button>'
+ +(on?q.rows.map(e=>li53(nm(e),e.manual?VN(e.calories)+' kcal':R(num(e.grams))+' g')).join('')+'<small class="mm">Đạm '+R(q.p)+' g · Tinh bột '+R(q.c)+' g · Béo '+R(q.f)+' g</small><div class="two">'+btn('editmeal','Sửa','s2',' data-v="'+esc(q.key)+'"')+btn('delmeal','Bỏ đã ăn','s2',' data-v="'+esc(q.key)+'"')+'</div>':''));}
+const pcf54=t=>'<div class="pc">'+['p','c','f'].map(k=>'<span><small>'+MAC[k][0]+'</small><b>'+R(t[k])+' g</b></span>').join('')+'</div>';
+function sug54(m,j,lab){const nm=slotName(m.slot),shut=j>0&&U.peek!==m.slot,its=m.items||[],pick=hasPick(m.slot)||!m.t,main=j>0?'s2 f':'p2 f',tail=m.full?'Đã đủ calo hôm nay':pick?its.map(x=>x.n).join(', '):['p','c','f'].map(k=>MAC[k][0]+' '+R(m.t[k])+' g').join(', ');
+ const hd='<span class="r"><span class="t"><b>'+nm+'</b>'+(j>0?'':'<em>tiếp theo</em>')+'</span>'+kc54(kOf(m))+'</span>';
+ if(shut)return nd54('later','<button type="button" class="hd" data-a="peek" data-v="'+m.slot+'" aria-expanded="false">'+hd+'<small>'+esc(tail)+'</small></button>');
+ return nd54(j>0?'later':'next',(j>0?'<button type="button" class="hd" data-a="peek" data-v="'+m.slot+'" aria-expanded="true">'+hd+'</button>':'<div class="hd">'+hd+'</div>')
+  +(m.full?'<small>Đã đủ calo hôm nay</small>':pick?its.map(x=>li53(x.n,x.g+' g')).join('')+li53('Rau','tùy ý')+btn('eat',lab,main,' data-v="'+m.slot+'"')+(m.t?btn('mac','Xem gợi ý theo macro','tx',' data-v="'+m.slot+'"'):'')
+   :pcf54(m.t)+btn('mac','Xem gợi ý',main,' data-v="'+m.slot+'"')));}
+function logHtml(){const D=dayGoal(),G=groups(today()),S=C.sum(G),P=dayPlan(),nw=isNew(),lab=P&&P.changed?'Ăn theo gợi ý mới':'Ăn theo gợi ý',left=D.k-S.k,wt=waterOf(),wg=waterGoal(),L=sugList(P);
+ let h='<div class="n53"><section class="cal54"><div class="nb'+(left<0&&!nw?' ov':'')+'"><b>'+VN(nw?S.k:Math.abs(left))+'</b><span>'+(nw?'kcal đã ăn':left<0?'kcal vượt':'kcal còn lại')+'</span></div>'+(nw?'':'<u class="'+(left<0?'ov':'')+'"><i style="width:'+(D.k>0?Math.min(100,S.k/D.k*100):0).toFixed(1)+'%"></i></u>')+'<div class="mac">'
+  +['p','c','f'].map(k=>'<button type="button" data-a="tip" data-v="'+k+'"'+(nw?' disabled':'')+' aria-label="'+MAC[k][0]+' '+R(S[k])+(nw?'':' trên '+D[k])+' g'+(nw?'':', chạm xem món gợi ý')+'">'+MAC[k][0]+' <b>'+R(S[k])+(nw?'':'/'+D[k])+'</b></button>').join('')+'</div></section>'
+  +'<div class="wa54"><button type="button" class="wl" data-a="water" aria-label="Nước '+D2(wt/1000)+' trên '+D2(wg/1000)+' lít, chạm để sửa">Nước <b>'+D2(wt/1000)+'/'+D2(wg/1000)+' L</b></button>'+btn('w250','+250 ml','wp')+'</div>';
+ if(G.length||L.length)h+='<div class="tl54">'+G.map(eat54).join('')+L.map((m,j)=>sug54(m,j,lab)).join('')+'</div>';
  if(nw)h+='<div class="c53 em53"><b>Chưa có mục tiêu calo</b><small>Đặt mục tiêu để app tính bạn còn ăn được bao nhiêu. Ghi món trước vẫn được.</small>'+btn('gotdee','Đặt mục tiêu','p2')+'</div>';
- else if(!P)h+='<div class="c53 em53"><b>Chưa có thực đơn gợi ý</b><small>Chia bữa một lần, mỗi ngày app gợi ý sẵn từng bữa.</small>'+btn('gosplit','Chia bữa','p2')+'</div>';
- return h+btn('add','+ Thêm món','ad53')+'</div>';}
+ else if(!P)h+='<div class="c53 em53"><b>Chưa chia bữa</b><small>Chia bữa một lần, mỗi ngày app tính sẵn đạm, tinh bột, béo cho từng bữa.</small>'+btn('gosplit','Chia bữa','p2')+'</div>';
+ return h+btn('add','+ Thêm món','ad54')+'</div>';}
+/* ---------- 18.54 · bảng gợi ý theo macro ---------- */
+const POOL54={p:['chicken_breast_cooked','lean_beef_95','tilapia_cooked','pork_tenderloin','shrimp_cooked','whole_egg'],c:['white_rice_cooked','sweet_potato_cooked','bun_rice_vermicelli','banana','banh_mi_baguette'],f:['canola_oil','peanuts','avocado','cashews']};
+const IC54={find:'<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>',x:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg>',plus:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>',back:'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg>'};
+function openMac(slot){const P=dayPlan(),m=P&&(slot==='x'?P.snack:P.meals[slot]);if(!m||m.full||!m.t){paint(true);return;}
+ const T=m.t,df=menuFoods(slot,T),pick={},list={};['p','c','f'].forEach(k=>{const first=df[k]?[df[k].id]:[],a=[...new Set(first.concat(POOL54[k]))].filter((id,i)=>{const f=byId(id);return f&&f[MAC[k][1]]>0&&((i===0&&first.length)||T[k]/f[MAC[k][1]]*100<=600);}).slice(0,3);list[k]=a;pick[k]=a[0];});
+ U.sheet={type:'mac',slot,T,pick,list,off:{},find:null,q:'',man:null};paintOv();}
+const macF=(s,k,id)=>{const F={};['p','c','f'].forEach(j=>{F[j]=byId(j===k&&id?id:s.pick[j]);});return F;};
+const macG=(s,k,id)=>C.byMacro(s.T,macF(s,k,id),s.off);
+function macItems(s){const F=macF(s),G=macG(s),out=[];['p','c','f'].forEach(k=>{if(!(G[k]>0))return;const o=out.find(x=>x.id===F[k].id);if(o)Object.assign(o,C.item(F[k],o.g+G[k],o.key));else out.push(C.item(F[k],G[k],k));});return out;}
+const row54=(s,k,f)=>{const v=macG(s,k,f.id)[k],on=s.pick[k]===f.id;return '<button type="button" class="mr'+(on?' on':'')+'" data-a="mpick" data-v="'+k+'" data-id="'+esc(f.id)+'" aria-pressed="'+on+'"><i aria-hidden="true"></i><span>'+esc(f.short)+'</span><b>'+(v?v+' g':'không cần thêm')+'</b></button>';};
+function findRows(s){const k=s.find,q=String(s.q||'').trim(),M=window.TRUE_TRAIN_V179_MEAL,key=MAC[k][1];
+ const fit=f=>{const p=num(f.protein),c=num(f.carb),t=num(f.fat);if(/^(Gia vị|Đồ uống)$/.test(f.category||''))return false;return k==='p'?p>=10&&p>=t:k==='c'?c>=5&&domi({protein:p,carb:c,fat:t})==='c':t>=5&&domi({protein:p,carb:c,fat:t})==='f';};
+ const a=(q&&M&&M.rank?M.rank(q):foods()).filter(f=>f&&num(f[key])>0&&fit(f)).slice(0,40);
+ return (a.length?a.map(f=>row54(s,k,wrap(f))).join(''):'<p class="mut">Không thấy món '+MAC[k][0].toLowerCase()+' nào khớp “'+esc(q)+'”.</p>')+btn('mnew','Không thấy món? Tự nhập','tx');}
+const manK=m=>R(num(m.p)*4+num(m.c)*4+num(m.f)*9);
+function macNote(s){const S=C.sum(macItems(s)),P=dayPlan(),more=!!P&&(P.open.some(i=>i!==s.slot)||(P.snack&&s.slot!=='x')),lo=[],hi=[];
+ ['p','c','f'].forEach(k=>{const d=R(s.T[k]-S[k]);if(s.off[k]&&d>=3)lo.push(d+' g '+MAC[k][0].toLowerCase());else if(d<=-8)hi.push(-d+' g '+MAC[k][0].toLowerCase());});
+ return '<p>Cả bữa: Đạm '+R(S.p)+', Tinh bột '+R(S.c)+', Béo '+R(S.f)+' · '+VN(S.k)+' kcal</p>'+(lo.length?'<p>'+(more?'Dồn sang bữa sau: ':'Hôm nay còn thiếu: ')+lo.join(', ')+'</p>':'')+(hi.length?'<p>Dư '+hi.join(', ')+(more?', các bữa sau tự bớt':'')+'</p>':'');}
+function macHtml(s){const ib=(a,k,ic,c,l)=>btn(a,IC54[ic],'ib '+c,' data-v="'+k+'" aria-label="'+l+'"'),nm=slotName(s.slot).toLowerCase(),hh=(t,bk)=>'<div class="hh">'+(bk?ib(bk,'','back','','Quay lại'):'')+'<b>'+t+'</b>'+btn('shut','Đóng','cl')+'</div>';let b;
+ if(s.man){const m=s.man,k=s.find,f=(i,l)=>'<label>'+l+inp('n.'+i,m[i],'inputmode="decimal" placeholder="0"')+'</label>';b=hh('Tự nhập món','mback')+'<label class="fl">Tên món'+inp('n.name',m.name,'type="text" maxlength="60" placeholder="Ví dụ: Chả cá"')+'</label><p class="mut">Số gam mỗi chất trong 100 g món, xem trên bao bì.</p><div class="g3">'+f('p','Đạm')+f('c','Tinh bột')+f('f','Béo')+'</div><p class="mut" data-l="nk">'+VN(manK(m))+' kcal trong 100 g</p><div class="sf">'+btn('msavenew','Lưu và dùng cho '+MAC[k][0].toLowerCase(),'go54')+'</div>';}
+ else if(s.find)b=hh('Tìm món '+MAC[s.find][0].toLowerCase(),'mback')+'<input class="sr" type="search" data-i="fq" value="'+esc(s.q)+'" placeholder="Gõ tên món" aria-label="Tên món" autocomplete="off"><div data-l="mfind">'+findRows(s)+'</div>';
+ else b=hh('Gợi ý '+nm)+['p','c','f'].map(k=>{const L=MAC[k][0],off=s.off[k],none=s.T[k]<3;return '<div class="gh"><small>'+L+' '+R(s.T[k])+' g'+(off?' · không ăn bữa này':none?' · đã đủ':'')+'</small>'+(none?'':off?ib('moff',k,'plus','ad','Thêm lại '+L.toLowerCase()):ib('mfind',k,'find','','Tìm món '+L.toLowerCase())+ib('moff',k,'x','rm','Bỏ '+L.toLowerCase()+' khỏi bữa'))+'</div>'+(off||none?'':s.list[k].map(byId).filter(Boolean).map(f=>row54(s,k,f)).join(''));}).join('')+'<div class="sf"><div aria-live="polite">'+macNote(s)+'</div>'+btn('msave','Lưu bữa này','go54')+'</div>';
+ return '<div class="bg mac54" data-a="shut"><div class="sh" role="dialog" aria-modal="true" aria-label="Gợi ý '+nm+'">'+b+'</div></div>';}
 function w250(){const e=g(()=>API().addWater(today(),250),null);if(!e){say('Chưa lưu được, thử lại');return;}g(()=>API().render());paint(true);g(()=>window.TRUE_TRAIN_V1631_DASH.paint(true));note('Đã thêm 250 ml nước',()=>{g(()=>API().removeWater(today(),e.id));g(()=>API().render());paint(true);g(()=>window.TRUE_TRAIN_V1631_DASH.paint(true));});}
 function menuHtml(){if(isNew())return '<div class="emp"><b>Chưa có mục tiêu calo</b><p>Có mục tiêu rồi app mới chia được thực đơn.</p>'+btn('gotdee','Đặt mục tiêu','ol')+'</div>';
  const P=dayPlan();if(!P)return '<div class="emp"><b>Chưa có thực đơn</b><p>Chọn số bữa và số gam mỗi bữa, app xếp món sẵn.</p>'+btn('gosplit','Chia bữa','li')+'</div>';
@@ -24976,6 +25012,7 @@ const POOL={p:['chicken_breast_cooked','lean_beef_95','tilapia_cooked','whole_eg
 function ovHtml(){
  if(U.ask)return '<div class="bg c"><div class="dl" role="dialog" aria-label="Xác nhận"><b>Xác nhận đã ăn '+esc(slotName(U.ask.slot).toLowerCase())+'?</b><div class="two">'+btn('no','Chưa','ol')+btn('yes','Đã ăn','li')+'</div></div></div>';
  const s=U.sheet;if(!s)return '';
+ if(s.type==='mac')return macHtml(s);
  if(s.type==='water'){const w=waterOf(),t=waterGoal();return '<div class="bg" data-a="shut"><div class="sh w" role="dialog" aria-label="Thêm nước"><div class="hh"><b>Thêm nước</b>'+btn('shut','×','',' aria-label="Đóng"')+'</div><div class="wn"><b>'+D2(w/1000)+'</b> / '+D2(t/1000)+' L</div><u><i style="width:'+Math.min(100,t?w/t*100:0).toFixed(1)+'%"></i></u><div class="g3">'+[200,250,500].map(n=>btn('cup','+'+n+' ml','',' data-v="'+n+'"')).join('')+'</div><div class="ml">'+inp('ml',s.ml||'','inputmode="numeric" placeholder="Số ml khác" aria-label="Số ml khác"')+btn('mladd','Thêm','go')+'</div><div class="ft">'+btn('wundo','Hoàn tác lần vừa thêm','lk',waterOf()?'':' disabled')+'<label>Mục tiêu (L)'+inp('wgoal',s.goal,'inputmode="decimal"')+'</label></div></div></div>';}
  if(s.type==='tip'){const D=dayGoal(),S=C.sum(groups(today())),left=Math.max(0,R(D[s.k]-S[s.k])),need=Math.min(left,PART[s.k]);return '<div class="bg" data-a="shut"><div class="sh" role="dialog" aria-label="Gợi ý món"><div class="hh"><b>'+(left?'Còn '+left+' g '+MAC[s.k][0].toLowerCase():'Đã đủ '+MAC[s.k][0].toLowerCase())+'</b>'+btn('shut','×','',' aria-label="Đóng"')+'</div>'+(need?'<p class="mut">Chọn 1 món cho khoảng '+need+' g.</p>'+POOL[s.k].map(byId).filter(Boolean).map(f=>{const gr=Math.max(5,R(need/f[MAC[s.k][1]]*100/5)*5),m=C.item(f,gr);return gr>600?'':'<button type="button" class="op" data-a="tipadd" data-v="'+f.id+'" data-g="'+need+'"><span><b>'+esc(f.short)+' '+gr+' g</b><small>'+VN(m.k)+' kcal · '+mline(m)+'</small></span><em>+</em></button>';}).join(''):'<p class="mut">Hôm nay không cần ăn thêm chất này.</p>')+'</div></div>';}
  return '';}
@@ -24984,7 +25021,7 @@ const nutActive=()=>mq.matches&&g(()=>activePage==='nutrition',false)&&!!g(()=>d
 const visible=()=>nutActive()&&g(()=>pn().activeTab,'')!=='library';
 const mark=el=>el.querySelectorAll('*').forEach(x=>x.setAttribute('data-tt-master-ui',''));
 function ensure(){const p=document.getElementById('page-nutrition');if(!p)return false;if(!root){root=document.createElement('section');root.id='tt46';root.setAttribute('data-tt-master-ui','');bind(root);}if(root.previousElementSibling!==p)p.after(root);if(!ov){ov=document.createElement('div');ov.id='tt46ov';ov.setAttribute('data-tt-master-ui','');bind(ov);document.body.appendChild(ov);}return true;}
-function paintOv(){if(!ensure())return;const h=ovHtml();if(ov._h===h)return;const a=document.activeElement,k=a&&ov.contains(a)&&a.dataset.i;ov._h=h;ov.innerHTML=h;mark(ov);if(k){const n=ov.querySelector('[data-i="'+k+'"]');if(n)n.focus();}}
+function paintOv(){if(!ensure())return;const h=ovHtml();if(ov._h===h)return;const a=document.activeElement,k=a&&ov.contains(a)&&a.dataset.i,ab=!k&&a&&ov.contains(a)&&a.dataset.a?[a.dataset.a,a.dataset.v||'',a.dataset.id||'']:null,o=ov.querySelector('.mac54 .sh'),sc=o?o.scrollTop:0,at=U.sheet&&U.sheet.type==='mac'?(U.sheet.man?'n':U.sheet.find||'m'):'',same=at&&ov._at===at;ov._at=at;ov._h=h;ov.innerHTML=h;mark(ov);const o2=ov.querySelector('.mac54 .sh');if(o2&&same)o2.scrollTop=sc;if(k){const n=ov.querySelector('[data-i="'+k+'"]');if(n)n.focus({preventScroll:true});}else if(ab){const n=[...ov.querySelectorAll('[data-a="'+ab[0]+'"]')].find(x=>(x.dataset.v||'')===ab[1]&&(x.dataset.id||'')===ab[2]);if(n)n.focus({preventScroll:true});}}
 function paint(force){if(!ensure())return;const on=visible(),de=document.documentElement;de.classList.toggle('tt46-on',on);
  if(!on){if(last){last='';root.innerHTML='';}if(U.sheet&&U.sheet.home&&g(()=>activePage==='dashboard',false)){paintOv();return;}if(U.sheet||U.ask){U.sheet=U.ask=null;}paintOv();return;}
  const at=g(()=>pn().activeTab,'today');if(at!==lastTab){lastTab=at;const m={today:U.tab==='menu'?'menu':'log',macro:'goal',tdee:'goal',history:'hist'}[at];if(m&&U.screen==='main')U.tab=m;}
@@ -25078,6 +25115,15 @@ const A={
   if(!setTarget(p.v,'plan',n=>{Object.assign(n.tdee,{mode:t.mode,sex:t.sex,age:t.age,height:t.height,weight:t.weight,activity:t.activity,activityModel:'v2',trainSessions:t.trainSessions,trainMinutes:t.trainMinutes,goal:gl});if(t.mode==='bodyfat')n.tdee.bodyFat=t.bodyFat;n.macro.calories=p.kcal;n.macro.weight=t.weight;n.weightPlan={v:1,type:W.type,target:W.type?num(W.target):t.weight,rate:W.type?num(W.rate):0,startW:t.weight,startDay:today(),adj:[]};if(n.mealPlan)n.mealPlan.lock=okLock();}))return;
   g(()=>{const q=TRUE_TRAIN_PROFILE.updateShared({sex:t.sex,age:t.age,height:t.height,weight:t.weight,activity:t.activity,goal:gl});if(q&&q.catch)q.catch(()=>{});});
   const had=!!plan();reset({tab:'goal'});setTab('goal');paint(true);top();note(had?'Đã đổi mục tiêu, thực đơn tự chia lại':'Đã đặt mục tiêu. Chia bữa để có gợi ý sẵn');},
+ mac:v=>openMac(S2(v)),
+ mpick:(k,b)=>{const s=U.sheet,id=b.dataset.id;s.pick[k]=id;if(!s.list[k].includes(id))s.list[k]=[id].concat(s.list[k]).slice(0,3);s.find=null;s.q='';paintOv();},
+ mfind:k=>{const s=U.sheet;s.find=k;s.q='';paintOv();},mback:()=>{const s=U.sheet;if(s.man)s.man=null;else s.find=null;paintOv();},
+ moff:k=>{const s=U.sheet;if(!s.off[k]&&['p','c','f'].filter(j=>!s.off[j]&&s.T[j]>=3).length<=1){say('Giữ lại ít nhất một chất');return;}s.off[k]=!s.off[k];paintOv();},
+ mnew:()=>{const s=U.sheet;s.man={name:String(s.q||'').trim(),p:'',c:'',f:''};paintOv();},
+ msavenew:()=>{const s=U.sheet,m=s.man,k=s.find,p=num(m.p),c=num(m.c),f=num(m.f),nm=String(m.name||'').trim();if(!nm){say('Nhập tên món');return;}if(p+c+f>100.5){say('Đạm, tinh bột, béo cộng lại không quá 100 g');return;}if(!(num(m[k])>=3)){say('Món này cần ít nhất 3 g '+MAC[k][0].toLowerCase()+' trong 100 g');return;}
+  const n=pn(),bk=clone(n.customFoods),o={name:nm,category:'Tự tạo',kcal:manK(m),protein:p,carb:c,fat:f,serving:100,aliases:'',custom:true};n.customFoods=n.customFoods||[];const old=n.customFoods.find(x=>String(x.name).trim().toLowerCase()===nm.toLowerCase());let id;if(old){Object.assign(old,o);id=old.id;}else{id='custom_'+newId();n.customFoods.push(Object.assign({id},o));}
+  if(!save()){n.customFoods=bk;say('Không lưu được, thử lại');return;}s.man=null;A.mpick(k,{dataset:{id}});},
+ msave:()=>{const s=U.sheet,it=macItems(s);if(!it.length){say('Chọn ít nhất một món');return;}const S=C.sum(it),T=s.T,ok=Math.abs(S.k-T.k)<50&&Math.abs(S.p-T.p)<8&&Math.abs(S.f-T.f)<6,r=commit(it,{slot:s.slot,ok});if(!r)return;U.sheet=null;U.open=undefined;U.peek=null;paint(true);paintOv();note(r.note||'Đã lưu '+slotName(s.slot).toLowerCase());},
  weigh:()=>g(()=>window.TRUE_TRAIN_V1631_DASH.logWeight())
 };
 function bind(el){
@@ -25085,8 +25131,11 @@ function bind(el){
  el.addEventListener('focusin',e=>{const i=e.target;if(i.dataset&&i.dataset.i&&/^(gram|s\.|h\.|t\.|w\.|wgoal)/.test(i.dataset.i))setTimeout(()=>{try{i.select();}catch(_){}},0);});
  el.addEventListener('input',e=>{const i=e.target.dataset&&e.target.dataset.i;if(!i)return;const raw=e.target.value;
   if(i==='q'){U.q=raw;const l=root.querySelector('[data-l="foods"]');if(l){l.innerHTML=foodRows();mark(l);}last='';return;}
+  if(i==='fq'&&U.sheet){U.sheet.q=raw;const l=ov.querySelector('[data-l="mfind"]');if(l){l.innerHTML=findRows(U.sheet);mark(l);}ov._h=ovHtml();return;}
+  if(i==='n.name'&&U.sheet&&U.sheet.man){U.sheet.man.name=raw;ov._h=ovHtml();return;}
   if(i==='m.name'){U.man.name=raw;return;}if(i==='time'){U.time=raw;return;}
   const v=raw.replace(/[^0-9.,]/g,'');if(v!==raw)e.target.value=v;
+  if(/^n\.[pcf]$/.test(i)&&U.sheet&&U.sheet.man){U.sheet.man[i[2]]=v;const l=ov.querySelector('[data-l="nk"]');if(l)l.textContent=VN(manK(U.sheet.man))+' kcal trong 100 g';ov._h=ovHtml();return;}
   if(i==='ml'){U.sheet.ml=v;return;}if(i==='wgoal'){U.sheet.goal=v;return;}
   const [a,b,c]=i.split('.');if(a==='gram')U.gram=v;else if(a==='m')U.man[b]=v;else if(a==='h')U.hand[b]=v;else if(a==='t')U.tdee[b]=v;else if(a==='w')U.wp[b]=v;
   else if(a==='s'){setSp(b,c,num(v));}
@@ -25101,7 +25150,7 @@ const M=window.TRUE_TRAIN_V179_MEAL;if(M){const oS=M.openSearch,oW=M.openWater;
  M.openSearch=function(meal,date){if(!mq.matches)return oS.apply(M,arguments);if(!nutActive())g(()=>showPage('nutrition'));if(pn().activeTab==='library')setTab('log');openAdd(date||null);};
  M.openWater=function(){if(!mq.matches)return oW.apply(M,arguments);openWater(true);};}
 function start(){ensure();const p=document.getElementById('page-nutrition');if(p)new MutationObserver(queue).observe(p,{attributes:true,attributeFilter:['class']});mq.addEventListener&&mq.addEventListener('change',queue);document.addEventListener('visibilitychange',queue);setInterval(queue,2000);queue();}
-window.TT1846={version:'18.53',w250,tab:v=>{reset();A.tab(v);},paint:()=>paint(true),openAdd,openTdee:()=>{g(()=>showPage('nutrition'));openTdee();},setTarget,weighs,curW,plan:wplan,dayPlan,groups,state:()=>U};
+window.TT1846={version:'18.54',w250,tab:v=>{reset();A.tab(v);},paint:()=>paint(true),openAdd,openTdee:()=>{g(()=>showPage('nutrition'));openTdee();},setTarget,weighs,curW,plan:wplan,dayPlan,groups,state:()=>U};
 if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',start,{once:true});else start();
 })();
 </script>
@@ -29254,60 +29303,95 @@ html body #appShell #page-schedule#page-schedule#page-schedule#page-schedule .s5
 html body #appShell #page-schedule#page-schedule#page-schedule#page-schedule .s53 .ex53 i{flex:none;width:14px;font-size:12px;color:var(--a-sub)}
 html body #appShell #page-schedule#page-schedule#page-schedule#page-schedule .s53 .ex53 b{flex:1;min-width:0;font-size:13px;line-height:18px;font-weight:700;color:var(--a-ink);overflow-wrap:anywhere}
 html body #appShell #page-schedule#page-schedule#page-schedule#page-schedule .s53 .ex53 small{flex:none;white-space:nowrap}
-html body #appShell #tt46#tt46#tt46#tt46 .n53{gap:7px}
 html.tt53 body #appShell #tt46#tt46#tt46#tt46{margin:0}
-html.tt53 body #appShell #tt46#tt46#tt46#tt46 .tabs{display:flex;padding:4px;border-radius:26px;background:var(--a-card);margin-bottom:8px;overflow:visible}
-html.tt53 body #appShell #tt46#tt46#tt46#tt46 .tabs button{flex:1;height:44px;border:0;border-radius:22px;font-family:Inter,system-ui,sans-serif;font-size:13px;font-weight:600;color:var(--a-sub);text-align:center;white-space:nowrap}
-html.tt53 body #appShell #tt46#tt46#tt46#tt46 .tabs button.on{background:#c6ff3d;color:#141518;font-weight:700}
-html body #appShell #tt46#tt46#tt46#tt46 .n53 .cal53{display:block}
-html body #appShell #tt46#tt46#tt46#tt46 .n53 .cal53 .arc{position:relative;width:164px;height:142px;margin:0 auto}
-html body #appShell #tt46#tt46#tt46#tt46 .n53 .cal53 .arc svg{display:block;width:164px;height:164px}
-html body #appShell #tt46#tt46#tt46#tt46 .n53 .arc .tr{fill:none;stroke:var(--a-track2);stroke-width:13}
-html body #appShell #tt46#tt46#tt46#tt46 .n53 .arc .fi{fill:none;stroke:var(--a-bar);stroke-width:13}
-html body #appShell #tt46#tt46#tt46#tt46 .n53 .arc .fi.ov{stroke:var(--a-red)}
-html body #appShell #tt46#tt46#tt46#tt46 .n53 .cal53 .arc>div{position:absolute;left:0;right:0;top:46px;text-align:center}
-html body #appShell #tt46#tt46#tt46#tt46 .n53 .cal53 .arc b{display:block;font-size:46px;line-height:52px;font-weight:700}
-html body #appShell #tt46#tt46#tt46#tt46 .n53 .cal53 .arc b.sm{font-size:38px}
-html body #appShell #tt46#tt46#tt46#tt46 .n53 .cal53 .arc small{display:block}
-html body #appShell #tt46#tt46#tt46#tt46 .n53 .cal53 .mac{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;padding:0 6px}
-html body #appShell #tt46#tt46#tt46#tt46 .n53 .cal53 .mac button{display:block;min-height:48px;text-align:center;white-space:nowrap}
-html body #appShell #tt46#tt46#tt46#tt46 .n53 .cal53 .mac small{display:block;line-height:17px}
-html body #appShell #tt46#tt46#tt46#tt46 .n53 .cal53 .mac span{display:block;font-size:12px;line-height:23px;color:var(--a-sub)}
-html body #appShell #tt46#tt46#tt46#tt46 .n53 .cal53 .mac b{font-size:18px;font-weight:700;color:var(--a-ink)}
-html body #appShell #tt46#tt46#tt46#tt46 .n53 .cal53 .mac u{margin-top:3px;background:var(--a-track2)}
-html body #appShell #tt46#tt46#tt46#tt46 .n53 .wa53 .wl{display:flex;text-align:left}
-html body #appShell #tt46#tt46#tt46#tt46 .n53 .m53{display:block;border:3px solid transparent;border-radius:22px;padding:5px 12px 7px;background:var(--a-card);color:var(--a-ink)}
-html body #appShell #tt46#tt46#tt46#tt46 .n53 .m53.done{background:var(--a-done)}
-html body #appShell #tt46#tt46#tt46#tt46 .n53 .m53.next{border-color:var(--a-bar);padding-bottom:9px}
-html body #appShell #tt46#tt46#tt46#tt46 .n53 .m53.next.pk{border-color:var(--a-line)}
-html body #appShell #tt46#tt46#tt46#tt46 .n53 .m53.later{width:100%;min-height:48px;padding:4px 12px;border:2px dashed var(--a-dash);background:transparent;display:flex;justify-content:space-between;align-items:center;gap:10px}
-html body #appShell #tt46#tt46#tt46#tt46 .n53 .m53 .hd{width:100%;min-height:32px;display:flex;justify-content:space-between;align-items:center;gap:8px;text-align:left}
-html body #appShell #tt46#tt46#tt46#tt46 .n53 .m53 .t{flex:1;min-width:0;display:flex;align-items:center;gap:8px}
-html body #appShell #tt46#tt46#tt46#tt46 .n53 .m53 .t>b{flex:none;font-size:18px;line-height:24px;font-weight:700}
-html body #appShell #tt46#tt46#tt46#tt46 .n53 .m53.later .t>b{font-size:16px}
-html body #appShell #tt46#tt46#tt46#tt46 .n53 .m53 .t small{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-html body #appShell #tt46#tt46#tt46#tt46 .n53 .m53 .t em{flex:none;padding:2px 8px;border-radius:10px;font-size:12px;line-height:17px;font-weight:700;background:var(--a-inv);color:var(--a-invt)}
-html body #appShell #tt46#tt46#tt46#tt46 .n53 .m53.done .t em{background:var(--a-card);color:var(--a-oki)}
-html body #appShell #tt46#tt46#tt46#tt46 .n53 .m53 .k{flex:none;font-size:12px;color:var(--a-sub);white-space:nowrap}
-html body #appShell #tt46#tt46#tt46#tt46 .n53 .m53 .k b{font-size:18px;font-weight:700;color:var(--a-ink)}
-html body #appShell #tt46#tt46#tt46#tt46 .n53 .m53 .its{display:block;width:100%;text-align:left}
-html body #appShell #tt46#tt46#tt46#tt46 .n53 .li53{display:flex;justify-content:space-between;gap:12px;min-height:21px;font-size:14px;line-height:21px;color:var(--a-ink)}
-html body #appShell #tt46#tt46#tt46#tt46 .n53 .li53 span{min-width:0}
-html body #appShell #tt46#tt46#tt46#tt46 .n53 .li53 b{flex:none;font-weight:600}
-html body #appShell #tt46#tt46#tt46#tt46 .n53 .m53 .ex{margin-top:6px;padding-top:6px;border-top:1px solid var(--a-line2)}
-html body #appShell #tt46#tt46#tt46#tt46 .n53 .m53 .two{display:flex;gap:8px;margin-top:8px}
-html body #appShell #tt46#tt46#tt46#tt46 .n53 .m53 .two button{flex:1}
-html body #appShell #tt46#tt46#tt46#tt46 .n53 .m53 .two.w .p2{flex:1}
-html body #appShell #tt46#tt46#tt46#tt46 .n53 .m53 .two.w .s2{flex:none;padding:0 16px}
-html body #appShell #tt46#tt46#tt46#tt46 .n53 button:is(.p2,.s2){min-height:44px;padding:0 14px;border-radius:22px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:14px;font-weight:600}
-html body #appShell #tt46#tt46#tt46#tt46 .n53 button.p2{background:var(--a-inv);color:var(--a-invt)}
-html body #appShell #tt46#tt46#tt46#tt46 .n53 button.s2{background:var(--a-soft);color:var(--a-ink)}
-html body #appShell #tt46#tt46#tt46#tt46 .n53 .m53.done button.s2{background:var(--a-card)}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 button:is(.p2,.s2){min-height:44px;padding:0 16px;border-radius:24px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:14px;font-weight:600}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 button.p2{min-height:48px;background:var(--a-cta,#c6ff3d);color:var(--a-ctat,#14180a);font-size:16px}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 button.s2{background:var(--a-card);color:var(--a-ink)}
 html body #appShell #tt46#tt46#tt46#tt46 .n53 .em53{padding:16px;text-align:center}
 html body #appShell #tt46#tt46#tt46#tt46 .n53 .em53>b{display:block;font-size:16px;line-height:22px;font-weight:700}
 html body #appShell #tt46#tt46#tt46#tt46 .n53 .em53>small{display:block;margin:4px 0 12px}
 html body #appShell #tt46#tt46#tt46#tt46 .n53 .em53 button.p2{width:100%}
-html body #appShell #tt46#tt46#tt46#tt46 .n53 button.ad53{width:100%;min-height:48px;border-radius:24px;background:#c6ff3d;color:#141518;text-align:center;font-size:15px;font-weight:700}
+html body #appShell #tt46#tt46#tt46#tt46 .n53{gap:0}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .cal54 .nb{display:flex;align-items:baseline;gap:8px;margin-top:8px}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .cal54 .nb b{font-size:40px;line-height:44px;font-weight:500}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .cal54 .nb span{font-size:14px;color:var(--a-sub)}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .cal54 .nb.ov b{color:var(--a-redi)}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .cal54 u{height:8px;border-radius:4px;margin:12px 0 0}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .cal54 u.ov i{background:var(--a-red)}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .cal54 .mac{display:flex;justify-content:space-between;gap:8px;margin-top:4px}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .cal54 .mac button{min-height:44px;font-size:14px;color:var(--a-sub);white-space:nowrap}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .cal54 .mac b{font-weight:500;color:var(--a-ink)}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .wa54{display:flex;justify-content:space-between;align-items:center;min-height:48px;border-bottom:1px solid var(--a-line);font-size:14px}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .wa54 button{min-height:44px;display:flex;align-items:center;gap:4px}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .wa54 b{font-weight:500}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .wa54 .wl{flex:1;text-align:left}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .wa54 .wp{padding-left:16px;font-weight:600}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .tl54{margin-top:16px}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .nd{position:relative;padding:0 0 16px 24px}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .nd::before{content:"";position:absolute;left:5px;top:32px;bottom:-8px;border-left:2px solid var(--a-line)}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .nd:last-child::before{display:none}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .nd.next::before{border-color:var(--a-bar)}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .nd.later::before{border-left-style:dashed;border-color:var(--a-track)}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .nd .dt{position:absolute;left:0;top:16px;width:12px;height:12px;border-radius:50%;background:var(--a-sub)}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .nd.next .dt{background:var(--a-bar)}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .nd.later .dt{background:var(--a-bg);border:2px solid var(--a-sub)}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .nd .hd{display:flex;flex-direction:column;justify-content:flex-start;width:100%;min-height:44px;padding-top:8px;text-align:left}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .nd .r{display:flex;justify-content:space-between;align-items:baseline;gap:8px;line-height:28px}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .nd .t{min-width:0;display:flex;align-items:baseline;flex-wrap:wrap;gap:0 8px}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .nd .t b{font-size:18px;font-weight:600;overflow-wrap:anywhere}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .nd .t em{font-size:12px;font-weight:500;color:var(--a-sub)}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .nd .k{flex:none;font-size:12px;color:var(--a-sub);white-space:nowrap}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .nd .k b{font-size:16px;font-weight:500;color:var(--a-ink)}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .nd:is(.done,.later) :is(.t,.k) b{color:var(--a-sub)}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .nd small{display:block;font-size:14px;line-height:20px}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .li53{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:32px;font-size:16px;line-height:22px;color:var(--a-ink)}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .li53 span{min-width:0;overflow-wrap:anywhere}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .li53 b{flex:none;font-size:14px;font-weight:400;color:var(--a-sub)}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .nd .mm{margin-top:4px}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .nd .two{display:flex;gap:8px;margin-top:8px}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .nd .two button{flex:1}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .nd button.f{width:100%;margin-top:12px}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 button.tx{width:100%;min-height:44px;margin-top:4px;text-align:center;font-size:14px;color:var(--a-link)}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .nd .pc{display:flex;justify-content:space-between;gap:8px;margin-top:4px}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .nd .pc small{font-size:12px;line-height:16px}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .nd .pc b{font-size:18px;line-height:24px;font-weight:600}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 .em53{margin-top:16px;border-radius:16px}
+html body #appShell #tt46#tt46#tt46#tt46 .n53 button.ad54{width:100%;min-height:48px;margin-top:8px;border:1px solid var(--a-track);border-radius:24px;text-align:center;font-size:16px;font-weight:500}
+/* màu bản sáng của màn Ghi món theo DESIGN.md; các màn khác chưa đổi */
+html.tt53l.tt46-on{--a-bg:#f7f1e8;--a-card:#fff;--a-ink:#1c1b1a;--a-sub:#5f5e5a;--a-link:#4a4945;--a-line:#e1dcd3;--a-track:#d5cec1;--a-soft:#efe8dc;--a-bar:#224228;--a-oki:#224228;--a-cta:#224228;--a-ctat:#fff;--a-red:#b3261e;--a-redi:#b3261e}
+html.tt53l.tt46-on body #appShell #tt46#tt46#tt46#tt46 .n53 .cal54 u{background:#e1dcd3}
+html body #tt46ov .mac54{--m-card:#1a1c1f;--m-ink:#f2f2f2;--m-sub:#9a9da3;--m-line:#2c2f33;--m-in:#0c0d0f;--m-ac:#c6ff3d;--m-act:#14180a;--m-red:#ff6b57}
+html.tt53l body #tt46ov#tt46ov>.mac54{filter:none;--m-card:#fff;--m-ink:#1c1b1a;--m-sub:#5f5e5a;--m-line:#e1dcd3;--m-in:#f7f1e8;--m-ac:#224228;--m-act:#fff;--m-red:#b3261e}
+html body #tt46ov#tt46ov#tt46ov#tt46ov .mac54 .sh{max-height:88vh;max-height:88dvh;padding:8px 16px 0;border-radius:16px 16px 0 0;background:var(--m-card);color:var(--m-ink)}
+html body #tt46ov#tt46ov#tt46ov#tt46ov .mac54 .hh{gap:4px}
+html body #tt46ov#tt46ov#tt46ov#tt46ov .mac54 .hh b{flex:1;font-size:18px;font-weight:600;line-height:44px}
+html body #tt46ov#tt46ov#tt46ov#tt46ov .mac54 .hh button{width:44px;height:44px;margin:0;display:flex;align-items:center;justify-content:center;font-size:14px;line-height:20px;color:var(--m-sub)}
+html body #tt46ov#tt46ov#tt46ov#tt46ov .mac54 .hh .ib{margin-left:-12px}
+html body #tt46ov#tt46ov#tt46ov#tt46ov .mac54 .gh{display:flex;align-items:center;min-height:44px;margin-top:4px}
+html body #tt46ov#tt46ov#tt46ov#tt46ov .mac54 .gh small{flex:1;font-size:12px;font-weight:500;color:var(--m-sub)}
+html body #tt46ov#tt46ov#tt46ov#tt46ov .mac54 .ib{width:44px;height:44px;display:flex;align-items:center;justify-content:center;color:var(--m-sub)}
+html body #tt46ov#tt46ov#tt46ov#tt46ov .mac54 .gh .ib:last-child{margin-right:-12px}
+html body #tt46ov#tt46ov#tt46ov#tt46ov .mac54 .ib.rm{color:var(--m-red)}
+html body #tt46ov#tt46ov#tt46ov#tt46ov .mac54 .ib.ad{color:var(--m-ac)}
+html body #tt46ov#tt46ov#tt46ov#tt46ov .mac54 .ib svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+html body #tt46ov#tt46ov#tt46ov#tt46ov .mac54 .mr{display:flex;align-items:center;gap:12px;width:100%;min-height:44px;border-bottom:1px solid var(--m-line);font-size:16px;line-height:22px;text-align:left}
+html body #tt46ov#tt46ov#tt46ov#tt46ov .mac54 .mr i{flex:none;width:18px;height:18px;border:2px solid var(--m-sub);border-radius:50%}
+html body #tt46ov#tt46ov#tt46ov#tt46ov .mac54 .mr.on i{border:6px solid var(--m-ac)}
+html body #tt46ov#tt46ov#tt46ov#tt46ov .mac54 .mr span{flex:1;min-width:0;overflow-wrap:anywhere}
+html body #tt46ov#tt46ov#tt46ov#tt46ov .mac54 .mr.on span{font-weight:600}
+html body #tt46ov#tt46ov#tt46ov#tt46ov .mac54 .mr b{flex:none;font-size:14px;font-weight:400;color:var(--m-sub)}
+html body #tt46ov#tt46ov#tt46ov#tt46ov .mac54 .mr.on b{color:var(--m-ink)}
+html body #tt46ov#tt46ov#tt46ov#tt46ov .mac54 .sf{position:sticky;bottom:0;margin:0 -16px;padding:12px 16px calc(16px + env(safe-area-inset-bottom,0px));background:var(--m-card)}
+html body #tt46ov#tt46ov#tt46ov#tt46ov .mac54 .sf p{margin:0 0 4px;font-size:14px;line-height:20px;color:var(--m-sub)}
+html body #tt46ov#tt46ov#tt46ov#tt46ov .mac54 .go54{width:100%;min-height:48px;margin-top:8px;border-radius:24px;background:var(--m-ac);color:var(--m-act);text-align:center;font-size:16px;font-weight:600}
+html body #tt46ov#tt46ov#tt46ov#tt46ov .mac54 .tx{width:100%;min-height:48px;text-align:center;font-size:14px;color:var(--m-sub)}
+html body #tt46ov#tt46ov#tt46ov#tt46ov .mac54 .mut{margin:8px 0;font-size:14px;color:var(--m-sub)}
+html body #tt46ov#tt46ov#tt46ov#tt46ov .mac54 input{display:block;width:100%;height:48px;padding:0 12px;border:1px solid;border-radius:8px;font-size:16px;--ib:var(--m-in);--ic:var(--m-line);--ix:var(--m-ink)}
+html body #tt46ov#tt46ov#tt46ov#tt46ov .mac54 input:focus{--ic:var(--m-ink)}
+html body #tt46ov#tt46ov#tt46ov#tt46ov .mac54 label{font-size:14px;color:var(--m-sub)}
+html body #tt46ov#tt46ov#tt46ov#tt46ov .mac54 label input{margin-top:4px}
+html body #tt46ov#tt46ov#tt46ov#tt46ov .mac54 .fl{display:block;margin-top:8px}
+html body #tt46ov#tt46ov#tt46ov#tt46ov .mac54 [data-l="mfind"]{min-height:50vh;padding:8px 0 16px}
 html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30{font-family:Inter,TT30Inter,system-ui,sans-serif!important;background:var(--a-bg);color:var(--a-ink);padding:calc(env(safe-area-inset-top,0px) + 12px) 0 calc(var(--tt30-nav,90px) + 150px)}
 html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 *{font-family:Inter,TT30Inter,system-ui,sans-serif!important}
 html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .top{display:flex;flex-wrap:nowrap;align-items:center;gap:6px}
@@ -29435,18 +29519,19 @@ html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .
 html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .sheet .stp small{font-size:12px;color:var(--a-sub)}
 html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .sheet .it{height:52px;border-top-color:var(--a-line);color:var(--a-ink)!important}
 html body #appShell #page-workout#page-workout#page-workout#page-workout .tt30 .sheet .it :is(small,svg){color:var(--a-sub)}
-html body #appShell #bottomNav#bottomNav#bottomNav#bottomNav.tt37c1:not(.m116-coach-nav){--n-bar:#1f2226;--n-tx:#c9cbd1;--n-on:#c6ff3d;--n-ont:#141518;left:12px!important;right:12px!important;bottom:calc(12px + env(safe-area-inset-bottom,0px))!important;height:60px!important;padding:6px!important;border-radius:32px!important;background:var(--n-bar)!important;overflow:hidden!important;box-shadow:0 6px 20px rgba(0,0,0,.18)!important}
+/* 18.54 · B2: phẳng, đường kẻ trên, icon + chữ */
+html body #appShell #bottomNav#bottomNav#bottomNav#bottomNav.tt37c1:not(.m116-coach-nav){left:0!important;right:0!important;bottom:0!important;height:calc(64px + env(safe-area-inset-bottom,0px))!important;padding:0 4px env(safe-area-inset-bottom,0px)!important;border:0!important;border-top:1px solid var(--a-line)!important;border-radius:0!important;background:var(--a-bg)!important;overflow:hidden!important;box-shadow:none!important}
 html body #appShell #bottomNav#bottomNav#bottomNav#bottomNav.tt37c1:not(.m116-coach-nav)>:is(.tt37bg,.tt37fab){display:none!important}
-html body #appShell #bottomNav#bottomNav#bottomNav#bottomNav.tt37c1:not(.m116-coach-nav) button{height:48px!important;min-height:48px!important;padding:0!important;flex:1 1 0!important;border-radius:24px!important;justify-content:center!important;background:transparent!important}
-html body #appShell #bottomNav#bottomNav#bottomNav#bottomNav.tt37c1:not(.m116-coach-nav) button.active{flex:1.3 1 0!important;background:var(--n-on)!important}
-html body #appShell #bottomNav#bottomNav#bottomNav#bottomNav.tt37c1:not(.m116-coach-nav) button .bn-icon{display:none!important}
-html body #appShell #bottomNav#bottomNav#bottomNav#bottomNav.tt37c1:not(.m116-coach-nav) button .bn-label{font-family:Inter,TT30Inter,system-ui,sans-serif!important;font-size:12px!important;font-weight:400!important;color:var(--n-tx)!important}
-html body #appShell #bottomNav#bottomNav#bottomNav#bottomNav.tt37c1:not(.m116-coach-nav) button.active .bn-label{font-weight:700!important;color:var(--n-ont)!important}
-html body #appShell #bottomNav#bottomNav#bottomNav#bottomNav.tt37c1:not(.m116-coach-nav) button:not(.active):has(.tt1625-on) .bn-icon{display:grid!important;visibility:visible!important;width:42px!important;height:42px!important}
+html body #appShell #bottomNav#bottomNav#bottomNav#bottomNav.tt37c1:not(.m116-coach-nav) button{height:63px!important;min-height:63px!important;padding:0!important;flex:1 1 0!important;border-radius:0!important;justify-content:center!important;gap:4px!important;background:transparent!important}
+html body #appShell #bottomNav#bottomNav#bottomNav#bottomNav.tt37c1:not(.m116-coach-nav) button .bn-icon.bn-icon{visibility:visible!important;width:24px!important;height:24px!important}
+html body #appShell #bottomNav#bottomNav#bottomNav#bottomNav.tt37c1:not(.m116-coach-nav) button .bn-icon.bn-icon .tt1633-ico{width:24px;height:24px}
+html body #appShell #bottomNav#bottomNav#bottomNav#bottomNav.tt37c1:not(.m116-coach-nav) button:not(.active) .bn-icon.bn-icon,html body #appShell #bottomNav#bottomNav#bottomNav#bottomNav.tt37c1:not(.m116-coach-nav) button:not(.active) .bn-icon.bn-icon *{color:var(--a-sub)!important;--icon-color:var(--a-sub)!important}
+html body #appShell #bottomNav#bottomNav#bottomNav#bottomNav.tt37c1:not(.m116-coach-nav) button.active .bn-icon.bn-icon,html body #appShell #bottomNav#bottomNav#bottomNav#bottomNav.tt37c1:not(.m116-coach-nav) button.active .bn-icon.bn-icon *{color:var(--a-oki)!important;--icon-color:var(--a-oki)!important}
+html body #appShell #bottomNav#bottomNav#bottomNav#bottomNav.tt37c1:not(.m116-coach-nav) button .bn-label{font-family:Inter,TT30Inter,system-ui,sans-serif!important;font-size:12px!important;line-height:16px!important;font-weight:500!important;color:var(--a-sub)!important}
+html body #appShell #bottomNav#bottomNav#bottomNav#bottomNav.tt37c1:not(.m116-coach-nav) button.active .bn-label{font-weight:600!important;color:var(--a-oki)!important}
+html body #appShell #bottomNav#bottomNav#bottomNav#bottomNav.tt37c1:not(.m116-coach-nav) button:not(.active):has(.tt1625-on) .bn-icon.bn-icon{display:grid!important;width:42px!important;height:42px!important}
 html body #appShell #bottomNav#bottomNav#bottomNav#bottomNav.tt37c1:not(.m116-coach-nav) button:not(.active):has(.tt1625-on) .bn-label{display:none!important}
-html body #appShell #bottomNav#bottomNav#bottomNav#bottomNav.tt37c1:not(.m116-coach-nav) button:not(.active) .bn-icon.bn-icon .tt1625-ring b{color:var(--n-tx)!important;font-size:12px!important}
-html.tt53l body #appShell #bottomNav#bottomNav#bottomNav#bottomNav.tt37c1:not(.m116-coach-nav){--n-bar:#141518}
-html.tt-light:not(.tt53l) body #appShell #bottomNav#bottomNav#bottomNav#bottomNav.tt37c1:not(.m116-coach-nav){--n-bar:#ebeae7;--n-tx:#36342e;--n-on:#003400;--n-ont:#ebeae7;box-shadow:none!important}
+html body #appShell #bottomNav#bottomNav#bottomNav#bottomNav.tt37c1:not(.m116-coach-nav) button:not(.active) .bn-icon.bn-icon .tt1625-ring b{color:var(--a-ink)!important;font-size:12px!important}
 html body #confirmModal#confirmModal#confirmModal#confirmModal{padding:0 10px calc(10px + env(safe-area-inset-bottom,0px))!important;align-items:flex-end!important;background:rgba(20,21,24,.55)!important}
 html body #confirmModal#confirmModal#confirmModal#confirmModal .modal-box{width:100%!important;max-width:460px!important;margin:0 auto!important;padding:22px!important;border:0!important;border-radius:26px!important;background:var(--a-card)!important;background-image:none!important;box-shadow:none!important;font-family:Inter,TT30Inter,system-ui,sans-serif!important}
 html body #confirmModal#confirmModal#confirmModal#confirmModal h3{margin:0 0 6px!important;font-family:inherit!important;font-size:20px!important;line-height:26px!important;font-weight:700!important;letter-spacing:0!important;color:var(--a-ink)!important}
@@ -29469,10 +29554,8 @@ html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard
 html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .mac b{font-size:14px}
 html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .st{padding:5px 10px;gap:8px}
 html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53 .st .tx em{margin-left:0;display:block;line-height:16px}
-html body #appShell #tt46#tt46#tt46#tt46 .n53 .cal53 .mac{gap:8px;padding:0}
 :is(html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53,html body #appShell #page-schedule#page-schedule#page-schedule#page-schedule .s53,html body #appShell #tt46#tt46#tt46#tt46 .n53) .k53 .cta{padding:0 16px}
 :is(html body #appShell #page-dashboard#page-dashboard#page-dashboard#page-dashboard .h53,html body #appShell #page-schedule#page-schedule#page-schedule#page-schedule .s53,html body #appShell #tt46#tt46#tt46#tt46 .n53) .w53{gap:4px}
-html.tt53 body #appShell #tt46#tt46#tt46#tt46 .tabs button{font-size:12px}
 }
 </style>
 <script id="tt1853-js">

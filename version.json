@@ -1,7 +1,7 @@
 {
- "latest": "18.53",
+ "latest": "18.54",
  "minRequired": "",
  "maintenance": false,
  "maintenanceMessage": "",
- "notes": "18.53: Giao diện mới cho Hôm nay, Lịch tập, màn đang tập và Ghi món, thanh dưới bo tròn nổi. Bản sáng có màu riêng: Thêm, Cài đặt, Giao diện, chọn Sáng."
+ "notes": "18.54: Ghi món mới theo dòng thời gian, xem gợi ý món theo đạm, tinh bột, béo của từng bữa. Thanh dưới và thanh trên gọn hơn."
 }
