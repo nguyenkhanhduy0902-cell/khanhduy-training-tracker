@@ -1,7 +1,7 @@
 {
- "latest": "18.56",
+ "latest": "18.58",
  "minRequired": "",
  "maintenance": false,
  "maintenanceMessage": "",
- "notes": "18.56: Coach: màn Tổng quan khách và Hồ sơ khách mới, gọn hơn, nút Bắt đầu nằm trong thẻ buổi hôm nay."
+ "notes": "18.58: Coach: màn Kèm trực tiếp, Ghi sau, Ăn uống, Tiến độ, Lịch sử, Chương trình và Thêm mới. Sửa được buổi đã lưu."
 }
