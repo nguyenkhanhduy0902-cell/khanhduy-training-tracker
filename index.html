@@ -4819,7 +4819,7 @@ body.auth-locked #appShell[data-tt-master-ui]{display:none}
   <div class="toast" id="toast"></div>
 
   <script>
-    const APP_VERSION = '18.60';
+    const APP_VERSION = '18.62';
     // V11.1.1 Desktop Stability: core scope is intentionally global so legacy patch layers can extend the same runtime.
     const STORAGE_KEY = 'gymTrackerV1';
     const CLOUD_KEY = 'gymTrackerCloudV1';
@@ -20825,7 +20825,7 @@ function key(n){return String(n||'').toLowerCase().replace(/[-\s]+/g,' ').trim()
 function file(n){var m=window.TRUE_TRAIN_EX_IMAGES&&window.TRUE_TRAIN_EX_IMAGES.map;return m?m[key(n)]:'';}
 function esc(s){return String(s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function open(f,name){var E=en(),inf=(E?INFO_EN:INFO)[f]||['',''],s=document.getElementById('v1639Detail');if(!s){s=document.createElement('div');s.id='v1639Detail';document.body.appendChild(s);s.addEventListener('click',function(e){if(e.target===s||e.target.closest('[data-x]'))s.classList.remove('on');});}
- s.innerHTML='<div class="pn"><div class="gr"></div><div class="im"><img src="./ex/'+f+'-lg.webp" alt=""><button type="button" class="x" data-x aria-label="Close">×</button></div><div class="bd"><div class="k">'+esc(inf[0])+'</div><h2>'+esc(name)+'</h2><div class="mu"><i></i><b style="font-weight:600">'+(E?'Main muscles:':'Cơ chính:')+'</b><span>'+esc(inf[1])+'</span></div><div class="nt">'+(E?'Lime = main working muscles. Grey = secondary or not involved.':'Vùng lime là cơ làm việc chính. Vùng xám là cơ phụ hoặc không tham gia.')+'</div><button type="button" class="ok" data-x>'+(E?'Done':'Xong')+'</button></div></div>';s.classList.add('on');}
+ s.innerHTML='<div class="pn"><div class="gr"></div><div class="im"><img src="./ex/'+f+'-lg.webp" alt=""><button type="button" class="x" data-x aria-label="Close">×</button></div><div class="bd"><div class="k">'+esc(inf[0])+'</div><h2>'+esc(name)+'</h2><div class="mu"><i></i><b style="font-weight:600">'+(E?'Main muscles:':'Cơ chính:')+'</b><span>'+esc(inf[1])+'</span></div><div class="nt">'+(E?'Solid colour = primary muscle. Light colour = secondary.':'Màu đậm là cơ chính, màu nhạt là cơ phụ.')+'</div><button type="button" class="ok" data-x>'+(E?'Done':'Xong')+'</button></div></div>';s.classList.add('on');}
 function run(){q=0;if(!mq.matches)return;
  document.querySelectorAll('#page-schedule .v1630-ex').forEach(function(b){var t=b.querySelector('b');if(!t)return;var f=file(t.textContent),ex=b.querySelector('.v1639-t');if(!f){if(ex)ex.remove();return;}if(ex&&ex.dataset.f===f)return;if(ex)ex.remove();var sp=document.createElement('span');sp.className='v1639-t';sp.dataset.f=f;sp.innerHTML='<img src="./ex/'+f+'.webp" alt="" loading="lazy" decoding="async">';var n=b.querySelector('.v1630-n');if(n)n.after(sp);else b.prepend(sp);});
  var cur=document.querySelector('#page-workout .tt16-cur');
@@ -22242,7 +22242,7 @@ function open(f,name){
  var s=document.getElementById('v1639Detail');
  if(!s){s=document.createElement('div');s.id='v1639Detail';document.body.appendChild(s);
   s.addEventListener('click',function(e){if(e.target===s||(e.target.closest&&e.target.closest('[data-x]'))){s.classList.remove('on');return;}var t=e.target.closest&&e.target.closest('[data-t]');if(t){tab=t.dataset.t;paint();}});}
- s.innerHTML='<div class="pn"><div class="gr"></div><div class="im"><img src="./ex/'+f+'-lg.webp" alt=""><button type="button" class="x" data-x aria-label="Đóng">×</button></div><div class="bd"><div class="k">'+esc(g.k||'')+'</div><h2>'+esc(name)+'</h2><div class="tb"><button type="button" data-t="how">Cách làm</button><button type="button" data-t="tips">Mẹo</button><button type="button" data-t="mist">Lỗi hay gặp</button></div><div class="ct"></div></div></div>';
+ s.innerHTML='<div class="pn"><div class="gr"></div><div class="im"><img src="./ex/'+f+'-lg.webp" alt=""><button type="button" class="x" data-x aria-label="Đóng">×</button></div><div class="bd"><div class="k">'+esc(g.k||'')+'</div><h2>'+esc(name)+'</h2>'+'<div class="tb"><button type="button" data-t="how">Cách làm</button><button type="button" data-t="tips">Mẹo</button><button type="button" data-t="mist">Lỗi hay gặp</button></div><div class="ct"></div></div></div>';
  s.classList.add('on');paint();
 }
 window.TRUE_TRAIN_V50_DETAIL=open;
@@ -22733,7 +22733,7 @@ function paint(){q=0;if(!mq.matches)return;var pg=document.getElementById('page-
   if(sum.nextElementSibling!==sb)card.insertBefore(sum,sb);
   var ex=exOf(card),m=ex?muscles(ex):{p:'',s:[]},ms=m.p+'|'+m.s.join(','),mu=card.querySelector(':scope>.v78-mus');
   if(m.p){if(!mu){mu=document.createElement('div');mu.className='v78-mus';}if(sb.nextElementSibling!==mu)sb.after(mu);
-   if(mu.dataset.s!==ms){mu.dataset.s=ms;mu.innerHTML='<div class="r p"><span class="n">'+E(m.p)+'</span><span class="b"><i></i></span><span class="l">CHÍNH</span></div>'+m.s.map(function(x){return '<div class="r"><span class="n">'+E(x)+'</span><span class="b"><i></i></span><span class="l">PHỤ</span></div>';}).join('');}}
+   if(mu.dataset.s!==ms){mu.dataset.s=ms;var C=function(n,l){return window.TT1861?' style="'+window.TT1861.css(n,l)+'"':'';};mu.innerHTML='<div class="r p"><span class="n">'+E(m.p)+'</span><span class="b"><i'+C(m.p)+'></i></span><span class="l">CHÍNH</span></div>'+m.s.map(function(x){return '<div class="r"><span class="n">'+E(x)+'</span><span class="b"><i'+C(x,true)+'></i></span><span class="l">PHỤ</span></div>';}).join('');}}
   else if(mu)mu.remove();
   var up=card.querySelector(':scope>.v78-up'),after=card.querySelector(':scope>.v78-mus')||sb;
   if(!up){up=document.createElement('button');up.type='button';up.className='v78-up';up.setAttribute('aria-label','Thu gọn');up.innerHTML=UP;}
@@ -22804,9 +22804,11 @@ function E(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {
 function add(name){var s=document.getElementById('v1639Detail');if(!s)return;var h=s.querySelector('.bd h2');if(!h)return;
  var old=s.querySelector('.v80-mus');if(old)old.remove();
  var L=(typeof EXERCISE_LIBRARY!=='undefined'&&EXERCISE_LIBRARY)||[],x=L.find(function(a){return key(a.name)===key(name);}),M=window.TRUE_TRAIN_V170&&window.TRUE_TRAIN_V170.muscles({name:name});if(M&&M.p)x={group:M.p,secondary:M.s.join(', ')};
+ var im=s.querySelector('.im img'),f=im&&String(im.getAttribute('src')).replace(/^.*\/|-lg\.webp$/g,''),T=window.TT1861,pm=T&&T.mus[f];if(pm)x={group:pm[0][0],secondary:pm[1].join(', ')};
+ var C=function(n,l){return T?' style="'+T.css(n,l)+'"':'';};
  if(x&&x.group){var sec=String(x.secondary||'').split(/\s*[,;·]\s*/).filter(function(v){return v&&v!==x.group;}).slice(0,3);
   var d=document.createElement('div');d.className='v80-mus';
-  d.innerHTML='<div class="r p"><span class="n">'+E(x.group)+'</span><span class="b"><i></i></span><span class="l">CHÍNH</span></div>'+sec.map(function(m){return '<div class="r"><span class="n">'+E(m)+'</span><span class="b"><i></i></span><span class="l">PHỤ</span></div>';}).join('');
+  d.innerHTML='<div class="r p"><span class="n">'+E(x.group)+'</span><span class="b"><i'+C(x.group)+'></i></span><span class="l">CHÍNH</span></div>'+sec.map(function(m){return '<div class="r"><span class="n">'+E(m)+'</span><span class="b"><i'+C(m,true)+'></i></span><span class="l">PHỤ</span></div>';}).join('');
   h.after(d);}
  var ct=s.querySelector('.ct'),tb=s.querySelector('.tb'),none=ct&&/Chưa có nội dung/.test(ct.textContent)&&!ct.querySelector('ol');
  if(tb)tb.classList.toggle('v80-off',!!none);if(ct)ct.classList.toggle('v80-off',!!none);}
@@ -27074,6 +27076,15 @@ html body #appShell #page-dashboard#page-dashboard .t27-ch small{font-size:12px;
 .t28-pn .t29-reset{display:block;margin:24px auto 0;height:44px;padding:0 12px;border:0;background:none;color:#a39b8d;font-size:14px;font-weight:600;text-decoration:underline;text-underline-offset:4px}
 }
 </style>
+<script id="tt1861-mus-js">
+/* 18.62 · Hình bài tập và thanh CHÍNH/PHỤ: đỏ = cơ chính, đỏ nhạt = cơ phụ. Mô hình cơ thể vẫn theo màu nhóm. */
+(()=>{const C={'Ngực':[255,92,98],'Xô/Lưng':[77,163,255],'Trap':[150,128,255],'Vai trước':[255,176,46],'Vai giữa':[255,224,72],'Vai sau':[255,128,48],'Tay trước':[46,230,166],'Tay sau':[255,95,176],'Cẳng tay':[54,209,224],'Đùi trước':[88,214,92],'Đùi sau':[31,168,154],'Mông':[217,107,255],'Khép đùi':[255,170,200],'Bắp chân':[160,190,255],'Core':[235,238,240]};
+const P={chest_up:'Ngực',chest_mid:'Ngực',chest_lo:'Ngực',lats:'Xô/Lưng',traps:'Trap',delt_front:'Vai trước',delt_side:'Vai giữa',delt_rear:'Vai sau',biceps:'Tay trước',triceps:'Tay sau',forearm:'Cẳng tay',quads:'Đùi trước',hams:'Đùi sau',glutes:'Mông',adductors:'Khép đùi',calves:'Bắp chân',core:'Core'};
+const M={'flat-barbell-bench-press':[['Ngực'],['Vai trước','Tay sau']],'incline-dumbbell-press':[['Ngực'],['Vai trước','Tay sau']],'lat-pulldown':[['Xô/Lưng'],['Tay trước']],'bayesian-cable-curl':[['Tay trước'],[]]};
+const part={};Object.keys(P).forEach(k=>part[k]=C[P[k]]);
+const css=(n,light)=>'background:'+(light?'#F4A9AB':'#E5484D');
+window.TT1861={part,mus:M,css};})();
+</script>
 <style id="tt1859-str">
 /* 18.59 · Trang Sức mạnh nhóm cơ. Dùng bảng màu --a-*. */
 #tt59{position:fixed;inset:0;z-index:9000;overflow-y:auto;background:var(--a-bg);color:var(--a-ink);font-family:Inter,TT30Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px calc(env(safe-area-inset-bottom,0px) + 24px);-webkit-font-smoothing:antialiased}
@@ -27709,7 +27720,7 @@ class MM25 {
   draw(v, delta, ctx, alpha) {
     const { CW, H } = this, { rgb, al, dep, e } = v, L = CW * H - 1;
     if (!this.buf) { this.buf = document.createElement('canvas'); this.buf.width = CW; this.buf.height = H; this.bimg = this.buf.getContext('2d').createImageData(CW, H); }
-    const od = this.bimg.data; od.fill(0); const mm = v.key && this.masks[v.key], mk = mm ? (this.ids || []).map(id => mm[id] ? { m: mm[id], w: (this.wt && this.wt[id] != null ? this.wt[id] : 1), c: (this.col && this.col[id]) || null } : null).filter(Boolean) : null;
+    const od = this.bimg.data; od.fill(0); const mm = v.key && this.masks[v.key], mk = mm ? (this.ids || []).map(id => mm[id] ? { m: mm[id], w: (this.wt && this.wt[id] != null ? this.wt[id] : 1), c: (this.col && this.col[id]) || (window.TT1861 && window.TT1861.part[id]) || null } : null).filter(Boolean) : null;
     const amp = 60 / 100, sh = Math.sin(delta) * amp * 40 * this.sc, dx = Math.sin(delta) * amp;
     for (let y = 0; y < H; y++) for (let x = 0; x < CW; x++) {
       const i = y * CW + x; let xi = Math.round(x - sh * (dep[i] - 0.5));

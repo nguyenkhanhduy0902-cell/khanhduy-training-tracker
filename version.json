@@ -1,7 +1,1 @@
-{
- "latest": "18.60",
- "minRequired": "",
- "maintenance": false,
- "maintenanceMessage": "",
- "notes": "18.60: Sức mạnh nhóm cơ có trên máy tính; chỉ tính set tối đa 12 rep."
-}
+{"latest": "18.62", "minRequired": "", "maintenance": false, "maintenanceMessage": "", "notes": "18.62: Hình bài tập tô đỏ (cơ chính) và đỏ nhạt (cơ phụ), có chữ chỉ nhóm cơ; ảnh Lat Pulldown mới."}
