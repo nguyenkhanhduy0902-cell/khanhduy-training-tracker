@@ -4819,7 +4819,7 @@ body.auth-locked #appShell[data-tt-master-ui]{display:none}
   <div class="toast" id="toast"></div>
 
   <script>
-    const APP_VERSION = '18.59';
+    const APP_VERSION = '18.60';
     // V11.1.1 Desktop Stability: core scope is intentionally global so legacy patch layers can extend the same runtime.
     const STORAGE_KEY = 'gymTrackerV1';
     const CLOUD_KEY = 'gymTrackerCloudV1';
@@ -16869,6 +16869,7 @@ html body #appShell #page-dashboard .ttds-dash *{box-sizing:border-box}
     page.querySelectorAll('.ttds-dash,.ttds-dash *').forEach(e=>e.setAttribute('data-tt-master-ui',''));
     bind(page,t);
     try{window.TRUE_TRAIN_DS_TREND?.mount?.();}catch(e){console.error('tt-ds trend mount',e);}
+    try{window.TT1859?.card?.();}catch(e){console.error('tt-ds strength card',e);}
   }
   function bind(page,t){
     page.querySelector('[data-ttds-primary]')?.addEventListener('click',()=>{
@@ -27074,7 +27075,7 @@ html body #appShell #page-dashboard#page-dashboard .t27-ch small{font-size:12px;
 }
 </style>
 <style id="tt1859-str">
-/* 18.59 · Trang Sức mạnh nhóm cơ. Chỉ điện thoại, dùng bảng màu --a-*. */
+/* 18.59 · Trang Sức mạnh nhóm cơ. Dùng bảng màu --a-*. */
 #tt59{position:fixed;inset:0;z-index:9000;overflow-y:auto;background:var(--a-bg);color:var(--a-ink);font-family:Inter,TT30Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums;padding:calc(env(safe-area-inset-top,0px) + 12px) 16px calc(env(safe-area-inset-bottom,0px) + 24px);-webkit-font-smoothing:antialiased}
 html.tt-light body>#tt59#tt59{filter:none!important}
 #tt59 *{box-sizing:border-box}
@@ -27108,15 +27109,34 @@ html.tt-light body>#tt59#tt59{filter:none!important}
 #tt59 .dt small{display:block;font-size:12px;line-height:17px;color:var(--a-sub)}
 #tt59 .dt em{flex:none;font-style:normal;font-size:14px;font-weight:700}
 #tt59 .nt{margin:12px 2px 0;font-size:12px;line-height:19px;color:var(--a-sub)}
+/* 18.60 · Sức mạnh nhóm cơ trên desktop */
+@media(max-width:760px){#page-dashboard .ttds-dash .dg>.str60{display:none}}
+@media(min-width:761px){
+#page-dashboard .ttds-dash .dg{grid-template-areas:"hero hero" "str str" "nut trend"}
+#page-dashboard .ttds-dash .dg>.str60{grid-area:str}
+#page-dashboard .str60 .h{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:8px}
+#page-dashboard .str60 .h .ch{margin:0}
+#page-dashboard .str60 .h small{font-size:12px;color:var(--a-sub)}
+#page-dashboard .str60 .g{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));column-gap:24px}
+#page-dashboard#page-dashboard .str60 .g button{display:flex;justify-content:space-between;align-items:center;gap:8px;min-height:48px;margin:0;padding:0 4px;border:0;border-top:1px solid var(--a-line);border-radius:0;background:none;box-shadow:none;color:var(--a-ink);font:inherit;font-size:14px;text-transform:none;letter-spacing:0;cursor:pointer}
+#page-dashboard .str60 button:focus-visible{outline:2px solid var(--a-bar);outline-offset:2px}
+#page-dashboard .str60 button b{font-weight:600}
+#page-dashboard .str60 button span{font-size:16px;font-weight:700;font-variant-numeric:tabular-nums}
+#page-dashboard .str60 button span small{display:inline-block;min-width:58px;margin-left:8px;text-align:right;font-size:12px;font-weight:400}
+#page-dashboard .str60 .up{color:var(--a-oki)}#page-dashboard .str60 .dn{color:var(--a-redi)}#page-dashboard .str60 .fl{color:var(--a-sub)}
+#page-dashboard .str60 button span.no{font-size:13px;font-weight:400;color:var(--a-sub)}
+#tt59#tt59{padding-left:max(16px,calc((100% - 640px)/2));padding-right:max(16px,calc((100% - 640px)/2));padding-top:32px}
+#tt59,#page-dashboard .ttds-dash .dg>.str60{--a-cs:dark;--a-bg:#0e0d0c;--a-card:#1b1916;--a-ink:#f3eee4;--a-sub:#a39b8d;--a-link:#d9d1c3;--a-line:#332f28;--a-line2:rgba(243,238,228,.14);--a-soft:#27231d;--a-strong:#35312b;--a-hero:#2a2314;--a-heroln:#5a4d33;--a-heroink:#f3eee4;--a-herosub:#b5ab99;--a-cta:#d4b77a;--a-ctat:#111111;--a-track:#332f28;--a-track2:#332f28;--a-dash:#575248;--a-bar:#d4b77a;--a-oki:#d4b77a;--a-done:#33291a;--a-inv:#f3eee4;--a-invt:#111111;--a-sel:#f3eee4;--a-selt:#111111;--a-seld:#80622a;--a-amb:#e0a45c;--a-ambi:#e0a45c;--a-red:#ff6b5e;--a-redi:#ff7f72;--a-water:#8fb1c4;--a-wt:#1e2a31;--a-ia:#33291a;--a-ib:#33291a;--a-ic:#33291a}
+}
 </style>
 <script id="tt1859-str-js">
 /* 18.59 · Sức mạnh nhóm cơ. Chỉ đọc lịch sử tập, không ghi gì.
-   1RM ước lượng = tạ × (1 + (rep + RIR) / 30), chỉ lấy set đủ KG, REP, RIR, tối đa 15 rep và RIR 0 đến 3.
+   1RM ước lượng = tạ × (1 + (rep + RIR) / 30), chỉ lấy set đủ KG, REP, RIR, tối đa 12 rep và RIR 0 đến 3.
    Mỗi bài: set tốt nhất trong khoảng gần đây so với khoảng mốc. Nhóm cơ = trung bình % các bài có nhóm đó là cơ chính.
    Lệch từ 2,5% trở lên mới tính là lên hoặc tụt. */
 (()=>{'use strict';
 const g=(f,d)=>{try{const v=f();return v==null?d:v;}catch(_){return d;}};
-const UP=2.5,MAXREP=15,MAXRIR=3;
+const UP=2.5,MAXREP=12,MAXRIR=3; /* 18.60: 15 -> 12 */
 const GR=[['Ngực',['Ngực']],['Lưng',['Xô/Lưng','Trap']],['Vai',['Vai trước','Vai giữa','Vai sau','Vai']],['Tay',['Tay trước','Tay sau','Cẳng tay']],['Chân',['Đùi trước','Đùi sau','Đùi sau/Mông','Mông','Khép đùi','Bắp chân']],['Bụng',['Core']]];
 const big=n=>{n=String(n||'').trim();const x=GR.find(r=>r[1].includes(n));return x?x[0]:'';};
 const MODE={w1:['Tuần trước',[0,6],[7,13]],w4:['4 tuần',[0,13],[28,41]],w12:['12 tuần',[0,13],[84,97]],all:['Từ đầu',[0,13],null]};
@@ -27163,18 +27183,30 @@ function html(){
   return '<div class="hd"><button type="button" data-x aria-label="Quay lại"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button><h2>Sức mạnh nhóm cơ</h2></div>'
     +'<div class="tb">'+Object.keys(MODE).map(k=>'<button type="button" data-m="'+k+'" class="'+(k===mode?'on':'')+'" aria-pressed="'+(k===mode)+'">'+MODE[k][0]+'</button>').join('')+'</div>'
     +'<div class="bx">'+(L.length?L.map(row).join(''):'<div class="r no"><span></span><span>Chưa có buổi tập nào để so</span></div>')+'</div>'
-    +'<p class="nt">'+nt+' Lệch dưới 2,5% tính là đứng. Chỉ tính set ghi đủ KG, REP, RIR, tối đa 15 rep và RIR 0 đến 3. Số set là set trực tiếp tuần này trên kế hoạch.</p>';
+    +'<p class="nt">'+nt+' Lệch dưới 2,5% tính là đứng. Chỉ tính set ghi đủ KG, REP, RIR, tối đa '+MAXREP+' rep và RIR 0 đến 3. Số set là set trực tiếp tuần này trên kế hoạch.</p>';
 }
 function paint(){if(!el)return;el.innerHTML=html();el.querySelectorAll('*').forEach(x=>x.setAttribute('data-tt-master-ui',''));}
-function open(){if(el)return;mode='w4';const w=data('w4').filter(x=>x.st).sort((a,b)=>a.pc-b.pc)[0];op=w&&w.st==='dn'?w.n:null;
+/* 18.60 · Thẻ trên Dashboard desktop. Điện thoại dùng dòng riêng ở Home nên CSS ẩn thẻ này. */
+function card(){
+  const d=document.querySelector('#page-dashboard .ttds-dash .dg');if(!d)return;
+  let c=d.querySelector(':scope > .str60');
+  if(!c){c=document.createElement('section');c.className='card str60';c.setAttribute('data-tt-master-ui','');d.appendChild(c);
+    c.addEventListener('click',e=>{const b=e.target.closest('[data-g]');if(b)open(b.dataset.g);});}
+  const T={up:'lên',dn:'tụt',fl:cutting()?'giữ được':'đứng'};
+  c.innerHTML='<div class="h"><h2 class="ch">Sức mạnh nhóm cơ</h2><small>4 tuần · bấm để xem chi tiết</small></div><div class="g">'
+    +data('w4').map(x=>'<button type="button" data-g="'+x.n+'" aria-label="'+x.n+': '+(x.st?T[x.st]+' '+pct(x.pc):'chưa đủ dữ liệu')+'. Mở chi tiết"><b>'+x.n+'</b>'+(x.st?'<span class="'+x.st+'">'+pct(x.pc)+'<small>'+T[x.st]+'</small></span>':'<span class="no">Chưa đủ dữ liệu</span>')+'</button>').join('')+'</div>';
+  c.querySelectorAll('*').forEach(x=>x.setAttribute('data-tt-master-ui',''));
+}
+function open(group){if(el)return;mode='w4';const w=data('w4').filter(x=>x.st).sort((a,b)=>a.pc-b.pc)[0];op=group||(w&&w.st==='dn'?w.n:null);
   el=document.createElement('div');el.id='tt59';el.setAttribute('role','dialog');el.setAttribute('aria-modal','true');el.setAttribute('aria-label','Sức mạnh nhóm cơ');el.setAttribute('data-tt-master-ui','');
   el.addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;if(b.hasAttribute('data-x')){back();return;}if(b.dataset.m){mode=b.dataset.m;paint();const n=el.querySelector('[data-m="'+mode+'"]');if(n)n.focus({preventScroll:true});}else if(b.dataset.op){const k=b.dataset.op;op=op===k?null:k;paint();const n=el.querySelector('[data-op="'+k+'"]');if(n)n.focus({preventScroll:true});}});
   paint();document.body.appendChild(el);const b=el.querySelector('[data-x]');if(b)b.focus({preventScroll:true});try{history.pushState({t59:1},'');}catch(_){}}
-function close(){if(!el)return;el.remove();el=null;const b=document.querySelector('[data-v1631="str59"]');if(b)b.focus({preventScroll:true});}
+function close(){if(!el)return;el.remove();el=null;const b=document.querySelector(matchMedia('(max-width:760px)').matches?'[data-v1631="str59"]':'#page-dashboard .str60 [data-g]');if(b)b.focus({preventScroll:true});}
 function back(){try{if(history.state&&history.state.t59){history.back();return;}}catch(_){}close();}
 window.addEventListener('popstate',close);
 document.addEventListener('keydown',e=>{if(el&&e.key==='Escape')back();});
-window.TT1859={version:'18.59',compute,home,open,close};
+window.TT1859={version:'18.60',compute,home,open,close,card};
+g(()=>card());
 })();
 </script>
 <script id="v1631-dash-js">

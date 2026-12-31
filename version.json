@@ -1,7 +1,7 @@
 {
- "latest": "18.59",
+ "latest": "18.60",
  "minRequired": "",
  "maintenance": false,
  "maintenanceMessage": "",
- "notes": "18.59: Giao diện mới màu đen và vàng champagne, có bản sáng nền kem. Home thêm biểu đồ cân 4 tuần và sức mạnh từng nhóm cơ."
+ "notes": "18.60: Sức mạnh nhóm cơ có trên máy tính; chỉ tính set tối đa 12 rep."
 }
