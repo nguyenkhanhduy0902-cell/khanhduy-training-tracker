@@ -3890,7 +3890,7 @@ body.auth-locked #appShell[data-tt-master-ui]{display:none}
   <div class="toast" id="toast"></div>
 
   <script>
-    const APP_VERSION = '18.64';
+    const APP_VERSION = '18.65';
     // V11.1.1 Desktop Stability: core scope is intentionally global so legacy patch layers can extend the same runtime.
     const STORAGE_KEY = 'gymTrackerV1';
     const CLOUD_KEY = 'gymTrackerCloudV1';
@@ -19593,7 +19593,7 @@ html body #appShell .v150-lib-thumb img.v1639-img{width:48px!important;height:48
 <script id="v1639-ex-img-js">
 /* 16.39 · Ảnh bài tập nhân vật TRUE TRAIN (ex/*.webp, 144px; bản lớn -lg 600px). Thêm bài: thêm một dòng vào MAP. */
 (function(){'use strict';
-var MAP={'incline dumbbell press':'incline-dumbbell-press','incline db press':'incline-dumbbell-press','flat barbell bench press':'flat-barbell-bench-press','lat pulldown':'lat-pulldown','wide grip lpd':'lat-pulldown','wide grip lat pulldown':'lat-pulldown','bayesian cable curl':'bayesian-cable-curl'};
+var MAP={'incline dumbbell press':'incline-dumbbell-press','incline db press':'incline-dumbbell-press','flat barbell bench press':'flat-barbell-bench-press','lat pulldown':'lat-pulldown','wide grip lpd':'lat-pulldown','wide grip lat pulldown':'lat-pulldown','bayesian cable curl':'bayesian-cable-curl','back squat':'back-squat','romanian deadlift':'romanian-deadlift','leg press':'leg-press','lying leg curl':'lying-leg-curl','barbell hip thrust':'barbell-hip-thrust','barbell bent over row':'barbell-bent-over-row','seated cable row':'seated-cable-row','seated dumbbell shoulder press':'seated-dumbbell-shoulder-press','dumbbell lateral raise':'dumbbell-lateral-raise','rope triceps pushdown':'rope-triceps-pushdown'};
 function key(n){return String(n||'').toLowerCase().replace(/[-\s]+/g,' ').trim();}
 function run(){document.querySelectorAll('#page-exercise-library .v150-library-card').forEach(function(card){var b=card.querySelector('.v150-lib-copy b'),t=card.querySelector('.v150-lib-thumb');if(!b||!t)return;var f=MAP[key(b.textContent)];if(!f)return;var img=t.querySelector('img.v1639-img');if(img&&img.dataset.f===f)return;t.innerHTML='<img class="v1639-img" data-f="'+f+'" src="./ex/'+f+'.webp" srcset="./ex/'+f+'.webp 144w, ./ex/'+f+'-lg.webp 600w" sizes="48px" alt="" loading="lazy" decoding="async">';});}
 var q=0;function queue(){if(!q)q=requestAnimationFrame(function(){q=0;run();});}
